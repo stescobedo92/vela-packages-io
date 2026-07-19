@@ -1,0 +1,38 @@
+@if (owner(); as profile) {
+  <section class="page">
+    <div class="container">
+      <header class="profile panel">
+        <div class="avatar" [style.--hue]="profile.avatarHue">{{ profile.displayName.charAt(0) }}</div>
+        <div>
+          <h1>{{ profile.displayName }}</h1>
+          <p class="handle">@{{ profile.handle }}</p>
+          <p class="muted">{{ profile.bio }}</p>
+          <div class="meta">
+            <span class="chip">{{ profile.packagesCount }} packages</span>
+            <span class="chip chip-muted"
+              >{{ profile.totalDownloads | compactNumber }} downloads</span
+            >
+            @if (profile.website) {
+              <a class="chip chip-ember" [href]="profile.website" target="_blank" rel="noopener"
+                >Website</a
+              >
+            }
+          </div>
+        </div>
+      </header>
+
+      <h2 class="section-title">Packages</h2>
+      <div class="grid-packages cols-3">
+        @for (pkg of ownedPackages(); track pkg.id) {
+          <app-package-card [package]="pkg" />
+        }
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="missing container">
+    <h1>Profile not found</h1>
+    <p class="muted">No publisher matches that handle.</p>
+    <a class="btn btn-primary" routerLink="/packages">Browse packages</a>
+  </section>
+}

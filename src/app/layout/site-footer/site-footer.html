@@ -1,0 +1,39 @@
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <p class="footer__title">Vela Packages</p>
+      <p class="muted">
+        The package gallery for Vela — discover, evaluate, and publish Native AOT modules with a
+        clear surface.
+      </p>
+    </div>
+
+    <div>
+      <p class="footer__heading">Explore</p>
+      <a routerLink="/packages">Browse packages</a>
+      <a routerLink="/stats">Gallery statistics</a>
+      <a routerLink="/publish">Upload a package</a>
+    </div>
+
+    <div>
+      <p class="footer__heading">Learn</p>
+      <a routerLink="/docs">Documentation</a>
+      <a href="https://stescobedo92.github.io/VelaMiniCompiler/" target="_blank" rel="noopener"
+        >Vela language</a
+      >
+      <a routerLink="/docs" fragment="cli">CLI reference</a>
+    </div>
+
+    <div>
+      <p class="footer__heading">Policies</p>
+      <a routerLink="/docs" fragment="policies">Package policies</a>
+      <a routerLink="/docs" fragment="security">Security</a>
+      <a routerLink="/docs" fragment="terms">Terms of use</a>
+    </div>
+  </div>
+
+  <div class="container footer__bottom">
+    <span>© {{ year }} Vela Packages</span>
+    <span class="muted">Inspired by the NuGet Gallery experience, built for Vela.</span>
+  </div>
+</footer>

@@ -1,0 +1,100 @@
+<section class="page">
+  <div class="container">
+    <header class="page__head">
+      <div>
+        <h1 class="page__title">Packages</h1>
+        <p class="muted">
+          {{ results().length | compactNumber }} packages
+          @if (filters().query) {
+            matching “{{ filters().query }}”
+          }
+        </p>
+      </div>
+      <button type="button" class="btn btn-secondary filters-toggle" (click)="toggleFilters()">
+        {{ filtersOpen ? 'Hide filters' : 'Filters' }}
+      </button>
+    </header>
+
+    <div class="layout" [class.filters-open]="filtersOpen">
+      <aside class="filters panel" aria-label="Advanced search filters">
+        <div class="filters__block">
+          <label class="filters__label" for="pkg-query">Search</label>
+          <input
+            id="pkg-query"
+            type="search"
+            [ngModel]="filters().query"
+            (ngModelChange)="onQuery($event)"
+            placeholder="id, tag:, author:…"
+          />
+        </div>
+
+        <div class="filters__block">
+          <label class="filters__label" for="pkg-type">Package type</label>
+          <select
+            id="pkg-type"
+            [ngModel]="filters().packageType"
+            (ngModelChange)="onType($event)"
+          >
+            @for (type of packageTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filters__block">
+          <p class="filters__label">Target platforms</p>
+          <div class="filters__checks">
+            @for (target of targetOptions; track target.value) {
+              <label class="check">
+                <input
+                  type="checkbox"
+                  [checked]="filters().targets.includes(target.value)"
+                  (change)="toggleTarget(target.value, $any($event.target).checked)"
+                />
+                <span>{{ target.label }}</span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <div class="filters__block">
+          <label class="filters__label" for="pkg-sort">Sort by</label>
+          <select id="pkg-sort" [ngModel]="filters().sort" (ngModelChange)="onSort($event)">
+            <option value="relevance">Relevance</option>
+            <option value="downloads">Downloads</option>
+            <option value="updated">Recently updated</option>
+          </select>
+        </div>
+
+        <label class="check prerelease">
+          <input
+            type="checkbox"
+            [checked]="filters().includePrerelease"
+            (change)="onPrerelease($any($event.target).checked)"
+          />
+          <span>Include prerelease</span>
+        </label>
+
+        <button type="button" class="btn btn-ghost clear" (click)="clearFilters()">
+          Clear filters
+        </button>
+      </aside>
+
+      <div class="results">
+        @if (results().length === 0) {
+          <div class="empty panel">
+            <h2>No packages found</h2>
+            <p class="muted">Try a broader query or clear filters.</p>
+            <button type="button" class="btn btn-primary" (click)="clearFilters()">Reset</button>
+          </div>
+        } @else {
+          <div class="grid-packages">
+            @for (pkg of results(); track pkg.id) {
+              <app-package-card [package]="pkg" />
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

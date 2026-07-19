@@ -1,0 +1,84 @@
+<section class="page">
+  <div class="container docs">
+    <aside class="toc panel">
+      <p class="toc__title">On this page</p>
+      <a href="#getting-started">Getting started</a>
+      <a href="#cli">CLI reference</a>
+      <a href="#search">Search syntax</a>
+      <a href="#publish">Publishing</a>
+      <a href="#policies">Package policies</a>
+      <a href="#security">Security</a>
+      <a href="#terms">Terms of use</a>
+    </aside>
+
+    <article class="content">
+      <h1>Documentation</h1>
+      <p class="lead muted">
+        Everything you need to consume and publish packages on Vela Packages — modeled after the
+        NuGet Gallery experience.
+      </p>
+
+      <section id="getting-started">
+        <h2>Getting started</h2>
+        <p>
+          Install the Vela toolchain, then add the gallery as a package source. Browse
+          <a routerLink="/packages">packages</a> or search from the home hero.
+        </p>
+        <pre><code>vela source add vela https://packages.vela.dev/v3/index.json
+vela add vela.core.console</code></pre>
+      </section>
+
+      <section id="cli">
+        <h2>CLI reference</h2>
+        <ul>
+          <li><code>vela add &lt;id&gt;</code> — restore a package into the current project</li>
+          <li><code>vela pack</code> — produce a <code>.vpkg</code> artifact</li>
+          <li><code>vela push</code> — upload to the gallery</li>
+          <li><code>vela outdated</code> — list updates across dependencies</li>
+        </ul>
+      </section>
+
+      <section id="search">
+        <h2>Search syntax</h2>
+        <p>Advanced filters work from the gallery search box and the packages page:</p>
+        <ul>
+          <li><code>tag:adapter</code> — filter by tag</li>
+          <li><code>author:vela</code> — filter by author name</li>
+          <li><code>id:vela.json</code> — match package id</li>
+        </ul>
+      </section>
+
+      <section id="publish">
+        <h2>Publishing</h2>
+        <p>
+          Follow the guided flow on the <a routerLink="/publish">Upload</a> page. Listed packages
+          require a README, license, and at least one stable SemVer version.
+        </p>
+      </section>
+
+      <section id="policies">
+        <h2>Package policies</h2>
+        <p>
+          Packages must not include malware, credential harvesting, or license-incompatible redistributions.
+          Reserved prefixes (for example <code>vela.*</code> official modules) require verified ownership.
+        </p>
+      </section>
+
+      <section id="security">
+        <h2>Security</h2>
+        <p>
+          Report vulnerable packages to the maintainers and the gallery security team. High-severity
+          advisories surface on package version rows once triage completes.
+        </p>
+      </section>
+
+      <section id="terms">
+        <h2>Terms of use</h2>
+        <p>
+          Vela Packages is provided for the Vela community. By uploading, you affirm you have rights to
+          distribute the contents and that metadata is accurate.
+        </p>
+      </section>
+    </article>
+  </div>
+</section>

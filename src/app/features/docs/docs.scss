@@ -1,0 +1,91 @@
+.page {
+  padding: 2.5rem 0 3rem;
+}
+
+.docs {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.toc {
+  padding: 1.1rem 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+  height: fit-content;
+  position: sticky;
+  top: calc(var(--header-h) + 1rem);
+}
+
+.toc__title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.toc a {
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--text);
+  padding: 0.35rem 0;
+}
+
+.toc a:hover {
+  color: var(--accent-deep);
+}
+
+.content h1 {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+}
+
+.lead {
+  font-size: 1.05rem;
+  margin-bottom: 2rem;
+}
+
+.content section {
+  margin-bottom: 2.25rem;
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.content h2 {
+  font-size: 1.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.content ul {
+  padding-left: 1.15rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+pre {
+  margin: 1rem 0 0;
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #d7fff7;
+  overflow-x: auto;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+}
+
+p code,
+li code {
+  background: rgba(7, 16, 25, 0.06);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  color: var(--ink);
+}
+
+@media (min-width: 960px) {
+  .docs {
+    grid-template-columns: 14rem 1fr;
+    align-items: start;
+  }
+}

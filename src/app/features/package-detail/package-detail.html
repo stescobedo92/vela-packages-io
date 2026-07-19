@@ -1,0 +1,206 @@
+@if (pkg(); as package) {
+  <section class="detail">
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a routerLink="/packages">Packages</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ package.id }}</span>
+      </nav>
+
+      <header class="detail__hero panel">
+        <div
+          class="detail__icon"
+          [style.--hue]="package.iconHue"
+          aria-hidden="true"
+        >
+          {{ package.iconGlyph }}
+        </div>
+
+        <div class="detail__intro">
+          <div class="detail__title-row">
+            <h1>{{ package.id }}</h1>
+            @if (package.verified) {
+              <span class="badge-verified">Verified</span>
+            }
+          </div>
+          <p class="detail__summary">{{ package.description }}</p>
+
+          <div class="detail__chips">
+            <span class="chip">{{ package.packageType }}</span>
+            <span class="chip chip-muted">{{ package.license }}</span>
+            @for (tag of package.tags; track tag) {
+              <a class="chip chip-ember" routerLink="/packages" [queryParams]="{ q: 'tag:' + tag }"
+                >{{ tag }}</a
+              >
+            }
+          </div>
+        </div>
+
+        <aside class="detail__aside">
+          <div class="install">
+            <label class="sr-only" for="install-cmd">Install command</label>
+            <code id="install-cmd">{{ installCommand() }}</code>
+            <button type="button" class="btn btn-secondary" (click)="copyInstall()">Copy</button>
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt>Version</dt>
+              <dd>{{ version() }}</dd>
+            </div>
+            <div>
+              <dt>Downloads</dt>
+              <dd>{{ package.totalDownloads | compactNumber }}</dd>
+            </div>
+            <div>
+              <dt>Updated</dt>
+              <dd>{{ package.updatedAt | relativeDate }}</dd>
+            </div>
+            <div>
+              <dt>Authors</dt>
+              <dd>{{ package.authors.join(', ') }}</dd>
+            </div>
+          </dl>
+
+          <div class="owners">
+            <p class="owners__label">Owners</p>
+            @for (owner of owners(); track owner.id) {
+              <a class="owner" [routerLink]="['/profiles', owner.handle]">
+                <span class="owner__avatar" [style.--hue]="owner.avatarHue">{{
+                  owner.displayName.charAt(0)
+                }}</span>
+                <span>{{ owner.displayName }}</span>
+              </a>
+            }
+          </div>
+
+          <div class="links">
+            @if (package.projectUrl) {
+              <a [href]="package.projectUrl" target="_blank" rel="noopener">Project website</a>
+            }
+            @if (package.repositoryUrl) {
+              <a [href]="package.repositoryUrl" target="_blank" rel="noopener">Source repository</a>
+            }
+          </div>
+        </aside>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Package details">
+        <button
+          type="button"
+          role="tab"
+          [class.is-active]="tab() === 'readme'"
+          [attr.aria-selected]="tab() === 'readme'"
+          (click)="setTab('readme')"
+        >
+          README
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.is-active]="tab() === 'versions'"
+          [attr.aria-selected]="tab() === 'versions'"
+          (click)="setTab('versions')"
+        >
+          Versions
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.is-active]="tab() === 'dependencies'"
+          [attr.aria-selected]="tab() === 'dependencies'"
+          (click)="setTab('dependencies')"
+        >
+          Dependencies
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.is-active]="tab() === 'targets'"
+          [attr.aria-selected]="tab() === 'targets'"
+          (click)="setTab('targets')"
+        >
+          Targets
+        </button>
+      </div>
+
+      <div class="panel tab-panel">
+        @switch (tab()) {
+          @case ('readme') {
+            <pre class="readme">{{ package.readme }}</pre>
+          }
+          @case ('versions') {
+            <div class="versions-toolbar">
+              <label class="check">
+                <input
+                  type="checkbox"
+                  [checked]="showPrerelease()"
+                  (change)="togglePrerelease()"
+                />
+                <span>Include prerelease</span>
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Version</th>
+                    <th>Downloads</th>
+                    <th>Last updated</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of versions(); track v.version) {
+                    <tr>
+                      <td>
+                        <strong>{{ v.version }}</strong>
+                        @if (v.prerelease) {
+                          <span class="chip chip-ember">prerelease</span>
+                        }
+                      </td>
+                      <td>{{ v.downloads | compactNumber }}</td>
+                      <td>{{ v.publishedAt | relativeDate }}</td>
+                      <td>{{ v.releaseNotes || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          @case ('dependencies') {
+            @if (package.dependencies.length === 0) {
+              <p class="muted">This package has no dependencies.</p>
+            } @else {
+              <ul class="dep-list">
+                @for (dep of package.dependencies; track dep.id) {
+                  <li>
+                    <a [routerLink]="['/packages', dep.id]">{{ dep.id }}</a>
+                    <span class="chip chip-muted">{{ dep.versionRange }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+          @case ('targets') {
+            <p class="muted">Explicit asset targets published with this package.</p>
+            <div class="target-grid">
+              @for (target of package.targets; track target) {
+                <div class="target-card">
+                  <strong>{{ target }}</strong>
+                  <span>Compatible with Vela 0.3+ runtimes on this platform.</span>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="missing container">
+    <h1>Package not found</h1>
+    <p class="muted">That package id is not in the gallery.</p>
+    <a class="btn btn-primary" routerLink="/packages">Browse packages</a>
+  </section>
+}

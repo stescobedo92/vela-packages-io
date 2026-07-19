@@ -1,0 +1,110 @@
+<section class="hero">
+  <div class="hero__atmosphere" aria-hidden="true">
+    <div class="hero__orb hero__orb--a"></div>
+    <div class="hero__orb hero__orb--b"></div>
+    <div class="hero__grid"></div>
+  </div>
+
+  <div class="container hero__content">
+    <p class="hero__brand animate-rise">Vela Packages</p>
+    <h1 class="hero__title animate-rise animate-rise-delay-1">
+      Ship native modules<br />with a clear surface
+    </h1>
+    <p class="hero__lead animate-rise animate-rise-delay-2">
+      The package gallery for Vela — find libraries, adapters, tools, and templates the same way
+      you trust NuGet, purpose-built for Native AOT.
+    </p>
+
+    <form class="hero__search animate-rise animate-rise-delay-3" (ngSubmit)="search()" role="search">
+      <label class="sr-only" for="hero-search">Search Vela packages</label>
+      <input
+        id="hero-search"
+        name="q"
+        type="search"
+        placeholder="Search packages, tags, or authors…"
+        [(ngModel)]="query"
+        autocomplete="off"
+      />
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+
+    <div class="hero__hints animate-rise animate-rise-delay-3">
+      <span class="muted">Try</span>
+      <a routerLink="/packages" [queryParams]="{ q: 'gui' }">gui</a>
+      <a routerLink="/packages" [queryParams]="{ q: 'tag:adapter' }">tag:adapter</a>
+      <a routerLink="/packages" [queryParams]="{ q: 'author:vela' }">author:vela</a>
+    </div>
+  </div>
+</section>
+
+<section class="stats-band">
+  <div class="container stats-band__grid">
+    <div>
+      <strong>{{ stats.packages | compactNumber }}</strong>
+      <span>packages</span>
+    </div>
+    <div>
+      <strong>{{ stats.downloads | compactNumber }}</strong>
+      <span>downloads</span>
+    </div>
+    <div>
+      <strong>{{ stats.authors | compactNumber }}</strong>
+      <span>authors</span>
+    </div>
+    <div>
+      <strong>{{ stats.lastDayDownloads | compactNumber }}</strong>
+      <span>downloads yesterday</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <h2 class="section-title">Trending packages</h2>
+        <p class="muted">Most downloaded modules across the Vela ecosystem.</p>
+      </div>
+      <a class="btn btn-secondary" routerLink="/packages">Browse all</a>
+    </div>
+    <div class="grid-packages cols-3">
+      @for (pkg of trending(); track pkg.id) {
+        <app-package-card [package]="pkg" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container feature-strip panel">
+    <div>
+      <h2 class="section-title">Built like NuGet. Tuned for Vela.</h2>
+      <p class="muted">
+        Search with advanced syntax, filter by package type and target platforms, inspect versions
+        and dependencies, then install with the Vela CLI.
+      </p>
+    </div>
+    <ul>
+      <li>Verified publishers & security scanning posture</li>
+      <li>Native AOT, Windows, Linux, macOS, and Wasm targets</li>
+      <li>Adapters stay opt-in — GUI, HTTP, GraphQL, gRPC</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <h2 class="section-title">Recently updated</h2>
+        <p class="muted">Fresh releases from the gallery.</p>
+      </div>
+      <a class="btn btn-ghost" routerLink="/publish">Upload yours →</a>
+    </div>
+    <div class="grid-packages cols-3">
+      @for (pkg of recent(); track pkg.id) {
+        <app-package-card [package]="pkg" />
+      }
+    </div>
+  </div>
+</section>

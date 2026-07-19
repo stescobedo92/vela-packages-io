@@ -1,0 +1,79 @@
+<header class="header">
+  <div class="container header__inner">
+    <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="Vela Packages home">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path
+            class="brand__orbit"
+            d="M8 22c4-10 20-14 24-4"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+          <circle cx="20" cy="20" r="5.5" fill="currentColor" />
+          <path
+            d="M12 28h16"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            opacity="0.55"
+          />
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">Vela</span>
+        <span class="brand__suffix">Packages</span>
+      </span>
+    </a>
+
+    <form class="header__search" (ngSubmit)="submitSearch()" role="search">
+      <label class="sr-only" for="global-search">Search packages</label>
+      <input
+        id="global-search"
+        name="q"
+        type="search"
+        placeholder="Search packages…"
+        [(ngModel)]="query"
+        autocomplete="off"
+      />
+      <button type="submit" class="header__search-btn" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" />
+          <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+
+    <button
+      type="button"
+      class="header__menu-btn"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="primary-nav"
+      (click)="toggleMenu()"
+    >
+      <span class="sr-only">Menu</span>
+      <span class="header__burger" [class.is-open]="menuOpen()" aria-hidden="true"></span>
+    </button>
+
+    <nav
+      id="primary-nav"
+      class="nav"
+      [class.is-open]="menuOpen()"
+      aria-label="Primary"
+    >
+      <a routerLink="/packages" routerLinkActive="is-active" (click)="closeMenu()">Packages</a>
+      <a routerLink="/publish" routerLinkActive="is-active" (click)="closeMenu()">Upload</a>
+      <a routerLink="/stats" routerLinkActive="is-active" (click)="closeMenu()">Statistics</a>
+      <a routerLink="/docs" routerLinkActive="is-active" (click)="closeMenu()">Docs</a>
+      <a
+        class="nav__cta"
+        href="https://stescobedo92.github.io/VelaMiniCompiler/"
+        target="_blank"
+        rel="noopener"
+        (click)="closeMenu()"
+      >
+        Get Vela
+      </a>
+    </nav>
+  </div>
+</header>

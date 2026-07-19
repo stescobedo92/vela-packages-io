@@ -1,0 +1,64 @@
+<section class="page">
+  <div class="container">
+    <header class="page__head">
+      <h1>Gallery statistics</h1>
+      <p class="muted">A live snapshot of the Vela package ecosystem.</p>
+    </header>
+
+    <div class="stat-grid">
+      <article class="panel">
+        <strong>{{ stats.packages | compactNumber }}</strong>
+        <span>Unique packages</span>
+      </article>
+      <article class="panel">
+        <strong>{{ stats.versions | compactNumber }}</strong>
+        <span>Published versions</span>
+      </article>
+      <article class="panel">
+        <strong>{{ stats.downloads | compactNumber }}</strong>
+        <span>Total downloads</span>
+      </article>
+      <article class="panel">
+        <strong>{{ stats.authors | compactNumber }}</strong>
+        <span>Authors & publishers</span>
+      </article>
+    </div>
+
+    <div class="columns">
+      <section>
+        <h2>Top downloads</h2>
+        <ol class="rank panel">
+          @for (pkg of top(); track pkg.id; let i = $index) {
+            <li>
+              <span class="rank__n">{{ i + 1 }}</span>
+              <a [routerLink]="['/packages', pkg.id]">{{ pkg.id }}</a>
+              <span class="muted">{{ pkg.totalDownloads | compactNumber }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section>
+        <h2>Active publishers</h2>
+        <ul class="publishers panel">
+          @for (owner of owners; track owner.id) {
+            <li>
+              <a [routerLink]="['/profiles', owner.handle]">
+                <span class="avatar" [style.--hue]="owner.avatarHue">{{
+                  owner.displayName.charAt(0)
+                }}</span>
+                <span>
+                  <strong>{{ owner.displayName }}</strong>
+                  <small class="muted"
+                    >{{ owner.packagesCount }} packages ·
+                    {{ owner.totalDownloads | compactNumber }} downloads</small
+                  >
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>

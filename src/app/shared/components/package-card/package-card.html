@@ -1,0 +1,43 @@
+<article class="card">
+  <a class="card__link" [routerLink]="['/packages', package.id]">
+    <div
+      class="card__icon"
+      [style.--hue]="package.iconHue"
+      aria-hidden="true"
+    >
+      {{ package.iconGlyph }}
+    </div>
+
+    <div class="card__body">
+      <div class="card__title-row">
+        <h3 class="card__title">{{ package.id }}</h3>
+        @if (package.verified) {
+          <span class="badge-verified" title="Verified publisher">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M8 0l1.8 1.2L12 1l.8 2.2L15 4.5l-.6 2.3.6 2.3-2.2 1.3L12 13l-2.2-.2L8 14.5l-1.8-1.7L4 13l-.8-2.2L1 9.1l.6-2.3L1 4.5l2.2-1.3L4 1l2.2.2L8 0zm-.2 9.8l3.6-3.6-.9-.9-2.7 2.7-1.3-1.3-.9.9 2.2 2.2z"
+              />
+            </svg>
+            Verified
+          </span>
+        }
+      </div>
+
+      <p class="card__desc">{{ package.description }}</p>
+
+      <div class="card__meta">
+        <span class="chip">{{ package.packageType }}</span>
+        <span class="chip chip-muted">v{{ version() }}</span>
+        <span class="meta-item">{{ package.totalDownloads | compactNumber }} downloads</span>
+        <span class="meta-item">Updated {{ package.updatedAt | relativeDate }}</span>
+      </div>
+
+      <div class="card__targets">
+        @for (target of package.targets; track target) {
+          <span class="target">{{ target }}</span>
+        }
+      </div>
+    </div>
+  </a>
+</article>

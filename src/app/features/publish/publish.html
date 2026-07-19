@@ -1,0 +1,38 @@
+<section class="page">
+  <div class="container-narrow">
+    <h1>Upload a package</h1>
+    <p class="lead muted">
+      Publish libraries, adapters, tools, templates, and symbol packs to the Vela gallery — the same
+      workflow developers expect from NuGet.org, tuned for Native AOT.
+    </p>
+
+    <ol class="steps">
+      <li class="panel">
+        <h2>1. Pack your module</h2>
+        <p class="muted">Create a package from your project manifest.</p>
+        <pre><code>vela pack ./src/MyLib --version 1.0.0</code></pre>
+      </li>
+      <li class="panel">
+        <h2>2. Authenticate</h2>
+        <p class="muted">Use an API key from your publisher profile.</p>
+        <pre><code>vela nuget login --source https://packages.vela.dev/v3/index.json</code></pre>
+      </li>
+      <li class="panel">
+        <h2>3. Push</h2>
+        <p class="muted">Upload the <code>.vpkg</code> artifact to the gallery.</p>
+        <pre><code>vela push ./artifacts/MyLib.1.0.0.vpkg</code></pre>
+      </li>
+    </ol>
+
+    <div class="panel tip">
+      <h2>Gallery requirements</h2>
+      <ul>
+        <li>Unique package id using reverse-domain or dotted Vela style</li>
+        <li>SemVer 2.0 versions (prerelease suffixes supported)</li>
+        <li>Declared target platforms and package type</li>
+        <li>License expression and README for listed packages</li>
+      </ul>
+      <a class="btn btn-primary" routerLink="/docs" fragment="publish">Read full docs</a>
+    </div>
+  </div>
+</section>
