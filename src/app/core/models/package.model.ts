@@ -37,7 +37,8 @@ export interface VelaPackage {
   title: string;
   description: string;
   summary: string;
-  iconGlyph: string;
+  /** Custom glyph; when empty/omitted the default package icon is shown. */
+  iconGlyph?: string;
   iconHue: number;
   authors: string[];
   owners: string[];

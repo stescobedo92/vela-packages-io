@@ -1,0 +1,15 @@
+{
+  "version": "3.0.0",
+  "resources": [
+    {
+      "@id": "./query/packages.json",
+      "@type": "PackageBaseAddress/3.0.0",
+      "comment": "Vela static package index for GitHub Pages"
+    },
+    {
+      "@id": "./query/packages.json",
+      "@type": "SearchQueryService",
+      "comment": "Flat search document regenerated on publish"
+    }
+  ]
+}

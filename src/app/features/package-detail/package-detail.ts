@@ -4,12 +4,13 @@ import { PackageService } from '../../core/services/package.service';
 import { VelaPackage } from '../../core/models/package.model';
 import { CompactNumberPipe } from '../../shared/pipes/format-number.pipe';
 import { RelativeDatePipe } from '../../shared/pipes/relative-date.pipe';
+import { PackageIcon } from '../../shared/components/package-icon/package-icon';
 
 type DetailTab = 'readme' | 'versions' | 'dependencies' | 'targets';
 
 @Component({
   selector: 'app-package-detail',
-  imports: [RouterLink, CompactNumberPipe, RelativeDatePipe],
+  imports: [RouterLink, CompactNumberPipe, RelativeDatePipe, PackageIcon],
   templateUrl: './package-detail.html',
   styleUrl: './package-detail.scss',
 })

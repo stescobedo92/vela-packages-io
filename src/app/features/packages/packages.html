@@ -21,9 +21,11 @@
           <label class="filters__label" for="pkg-query">Search</label>
           <input
             id="pkg-query"
+            name="pkgQuery"
             type="search"
             [ngModel]="filters().query"
             (ngModelChange)="onQuery($event)"
+            [ngModelOptions]="{ standalone: true }"
             placeholder="id, tag:, author:…"
           />
         </div>
@@ -32,11 +34,13 @@
           <label class="filters__label" for="pkg-type">Package type</label>
           <select
             id="pkg-type"
+            name="pkgType"
             [ngModel]="filters().packageType"
             (ngModelChange)="onType($event)"
+            [ngModelOptions]="{ standalone: true }"
           >
             @for (type of packageTypes; track type.value) {
-              <option [value]="type.value">{{ type.label }}</option>
+              <option [ngValue]="type.value">{{ type.label }}</option>
             }
           </select>
         </div>
@@ -48,7 +52,7 @@
               <label class="check">
                 <input
                   type="checkbox"
-                  [checked]="filters().targets.includes(target.value)"
+                  [checked]="isTargetSelected(target.value)"
                   (change)="toggleTarget(target.value, $any($event.target).checked)"
                 />
                 <span>{{ target.label }}</span>
@@ -59,10 +63,16 @@
 
         <div class="filters__block">
           <label class="filters__label" for="pkg-sort">Sort by</label>
-          <select id="pkg-sort" [ngModel]="filters().sort" (ngModelChange)="onSort($event)">
-            <option value="relevance">Relevance</option>
-            <option value="downloads">Downloads</option>
-            <option value="updated">Recently updated</option>
+          <select
+            id="pkg-sort"
+            name="pkgSort"
+            [ngModel]="filters().sort"
+            (ngModelChange)="onSort($event)"
+            [ngModelOptions]="{ standalone: true }"
+          >
+            <option [ngValue]="'relevance'">Relevance</option>
+            <option [ngValue]="'downloads'">Downloads</option>
+            <option [ngValue]="'updated'">Recently updated</option>
           </select>
         </div>
 

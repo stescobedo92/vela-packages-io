@@ -1,0 +1,4 @@
+# Placeholder Vela package artifact for registry smoke tests.
+# Replace with a real .vpkg binary when publishing production packages.
+id=vela.sample.hello
+version=0.1.0

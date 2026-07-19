@@ -4,10 +4,11 @@ import { VelaPackage } from '../../../core/models/package.model';
 import { PackageService } from '../../../core/services/package.service';
 import { CompactNumberPipe } from '../../pipes/format-number.pipe';
 import { RelativeDatePipe } from '../../pipes/relative-date.pipe';
+import { PackageIcon } from '../package-icon/package-icon';
 
 @Component({
   selector: 'app-package-card',
-  imports: [RouterLink, CompactNumberPipe, RelativeDatePipe],
+  imports: [RouterLink, CompactNumberPipe, RelativeDatePipe, PackageIcon],
   templateUrl: './package-card.html',
   styleUrl: './package-card.scss',
 })

@@ -1,0 +1,63 @@
+name: Validate package upload
+
+# Runs when packages are added under registry/packages/.
+# The Deploy GitHub Pages workflow rebuilds the feed and publishes the site.
+on:
+  pull_request:
+    paths:
+      - 'registry/packages/**'
+      - 'scripts/build-registry-index.mjs'
+  push:
+    branches: [master, main]
+    paths:
+      - 'registry/packages/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate registry packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build feed index (smoke)
+        run: node scripts/build-registry-index.mjs
+
+      - name: Ensure each version has a .vpkg and manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          missing=0
+          for dir in registry/packages/*/*; do
+            [ -d "$dir" ] || continue
+            manifests=("$dir"/manifest.json)
+            pkgs=("$dir"/*.vpkg)
+            if [ ! -f "${manifests[0]}" ]; then
+              echo "::error file=$dir::Missing manifest.json"
+              missing=1
+            fi
+            if [ ${#pkgs[@]} -eq 0 ]; then
+              echo "::error file=$dir::Missing .vpkg artifact"
+              missing=1
+            else
+              echo "OK $dir → ${pkgs[0]##*/}"
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          echo "All package versions look valid."
+
+      - name: Show generated feed summary
+        run: |
+          node -e "const f=require('./registry/v3/query/packages.json'); console.log('packages:', f.count); console.log(f.data.map(p=>p.id+'@'+p.latestVersion).join('\n'))"

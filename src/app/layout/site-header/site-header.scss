@@ -13,7 +13,7 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .brand {
@@ -21,7 +21,7 @@
   align-items: center;
   gap: 0.65rem;
   text-decoration: none;
-  color: var(--ink);
+  color: var(--text);
   min-width: 0;
 }
 
@@ -79,6 +79,7 @@
   width: 100%;
   border: 1px solid var(--line-strong);
   background: var(--surface-elevated);
+  color: var(--text);
   border-radius: 999px;
   padding: 0.65rem 2.75rem 0.65rem 1rem;
   outline: none;
@@ -109,16 +110,33 @@
   cursor: pointer;
 }
 
-.header__menu-btn {
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   justify-self: end;
+}
+
+.theme-toggle,
+.header__menu-btn {
   width: 2.6rem;
   height: 2.6rem;
   border: 1px solid var(--line-strong);
   border-radius: 0.75rem;
   background: var(--surface-elevated);
+  color: var(--text);
   display: grid;
   place-items: center;
   cursor: pointer;
+  transition:
+    border-color 160ms var(--ease-out),
+    background 160ms var(--ease-out);
+}
+
+.theme-toggle:hover,
+.header__menu-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-deep);
 }
 
 .header__burger,
@@ -127,9 +145,11 @@
   display: block;
   width: 1.1rem;
   height: 2px;
-  background: var(--ink);
+  background: currentColor;
   border-radius: 2px;
-  transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  transition:
+    transform 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
 }
 
 .header__burger {
@@ -175,6 +195,7 @@
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(16px);
+  z-index: 39;
 }
 
 .nav.is-open {
@@ -204,7 +225,7 @@
 
 @media (min-width: 900px) {
   .header__inner {
-    grid-template-columns: auto minmax(12rem, 1fr) auto;
+    grid-template-columns: auto minmax(12rem, 1fr) auto auto;
   }
 
   .header__search {

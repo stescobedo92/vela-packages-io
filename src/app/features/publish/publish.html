@@ -2,8 +2,9 @@
   <div class="container-narrow">
     <h1>Upload a package</h1>
     <p class="lead muted">
-      Publish libraries, adapters, tools, templates, and symbol packs to the Vela gallery — the same
-      workflow developers expect from NuGet.org, tuned for Native AOT.
+      Publish libraries, adapters, tools, templates, and symbol packs to the Vela gallery. Today the
+      feed is hosted on GitHub Pages under <code>/registry</code>; each upload redeploys with the
+      site.
     </p>
 
     <ol class="steps">
@@ -13,14 +14,24 @@
         <pre><code>vela pack ./src/MyLib --version 1.0.0</code></pre>
       </li>
       <li class="panel">
-        <h2>2. Authenticate</h2>
-        <p class="muted">Use an API key from your publisher profile.</p>
-        <pre><code>vela nuget login --source https://packages.vela.dev/v3/index.json</code></pre>
+        <h2>2. Drop it into the registry</h2>
+        <p class="muted">
+          Commit the artifact under
+          <code>registry/packages/&lt;id&gt;/&lt;version&gt;/</code> with a
+          <code>manifest.json</code>. Pushing to <code>master</code> validates the upload and
+          redeploys GitHub Pages.
+        </p>
+        <pre><code>registry/packages/vela.sample.lib/1.0.0/
+  manifest.json
+  vela.sample.lib.1.0.0.vpkg</code></pre>
       </li>
       <li class="panel">
-        <h2>3. Push</h2>
-        <p class="muted">Upload the <code>.vpkg</code> artifact to the gallery.</p>
-        <pre><code>vela push ./artifacts/MyLib.1.0.0.vpkg</code></pre>
+        <h2>3. Authenticate &amp; push (CLI — upcoming)</h2>
+        <p class="muted">
+          The gallery source will accept direct CLI pushes. Until then use the git layout above.
+        </p>
+        <pre><code>vela package login --source https://stescobedo92.github.io/vela-packages-io/registry/v3/index.json
+vela push ./artifacts/MyLib.1.0.0.vpkg</code></pre>
       </li>
     </ol>
 
@@ -29,8 +40,8 @@
       <ul>
         <li>Unique package id using reverse-domain or dotted Vela style</li>
         <li>SemVer 2.0 versions (prerelease suffixes supported)</li>
-        <li>Declared target platforms and package type</li>
-        <li>License expression and README for listed packages</li>
+        <li>Declared target platforms and package type in <code>manifest.json</code></li>
+        <li>License expression and a <code>.vpkg</code> artifact per version</li>
       </ul>
       <a class="btn btn-primary" routerLink="/docs" fragment="publish">Read full docs</a>
     </div>

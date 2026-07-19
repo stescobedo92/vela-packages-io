@@ -20,8 +20,18 @@ export class Home {
   protected readonly recent = this.packages.recentlyUpdated;
   protected readonly stats = this.packages.getStats();
 
-  search(): void {
-    const q = this.query.trim();
-    void this.router.navigate(['/packages'], { queryParams: q ? { q } : {} });
+  search(event?: Event): void {
+    event?.preventDefault();
+    const form = event?.target as HTMLFormElement | null;
+    const input = form?.elements?.namedItem('q') as HTMLInputElement | null;
+    const q = (input?.value ?? this.query).trim();
+    this.query = q;
+
+    this.packages.resetFilters();
+    this.packages.patchFilters({ query: q });
+
+    void this.router.navigate(['/packages'], {
+      queryParams: q ? { q } : {},
+    });
   }
 }

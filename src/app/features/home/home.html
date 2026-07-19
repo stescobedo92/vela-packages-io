@@ -15,7 +15,11 @@
       you trust NuGet, purpose-built for Native AOT.
     </p>
 
-    <form class="hero__search animate-rise animate-rise-delay-3" (ngSubmit)="search()" role="search">
+    <form
+      class="hero__search animate-rise animate-rise-delay-3"
+      (ngSubmit)="search($event)"
+      role="search"
+    >
       <label class="sr-only" for="hero-search">Search Vela packages</label>
       <input
         id="hero-search"
@@ -23,6 +27,7 @@
         type="search"
         placeholder="Search packages, tags, or authors…"
         [(ngModel)]="query"
+        [ngModelOptions]="{ standalone: true }"
         autocomplete="off"
       />
       <button class="btn btn-primary" type="submit">Search</button>

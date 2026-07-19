@@ -24,23 +24,6 @@
   margin-bottom: 1.25rem;
 }
 
-.detail__icon {
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 1.1rem;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.4rem;
-  color: #fff;
-  background: linear-gradient(
-    145deg,
-    hsl(var(--hue) 55% 38%) 0%,
-    hsl(calc(var(--hue) + 24) 60% 28%) 100%
-  );
-}
-
 .detail__title-row {
   display: flex;
   flex-wrap: wrap;

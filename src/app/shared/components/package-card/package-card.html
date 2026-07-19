@@ -1,12 +1,6 @@
 <article class="card">
   <a class="card__link" [routerLink]="['/packages', package.id]">
-    <div
-      class="card__icon"
-      [style.--hue]="package.iconHue"
-      aria-hidden="true"
-    >
-      {{ package.iconGlyph }}
-    </div>
+    <app-package-icon [hue]="package.iconHue" [packageType]="package.packageType" />
 
     <div class="card__body">
       <div class="card__title-row">

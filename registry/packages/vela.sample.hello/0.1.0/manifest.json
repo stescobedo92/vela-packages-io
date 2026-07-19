@@ -1,0 +1,13 @@
+{
+  "id": "vela.sample.hello",
+  "version": "0.1.0",
+  "title": "Vela.Sample.Hello",
+  "description": "Sample package used to validate the static GitHub Pages registry feed.",
+  "authors": ["Vela Team"],
+  "license": "MIT",
+  "packageType": "library",
+  "targets": ["native-aot", "windows", "linux", "macos"],
+  "tags": ["sample", "hello"],
+  "listed": true,
+  "projectUrl": "https://stescobedo92.github.io/VelaMiniCompiler/"
+}

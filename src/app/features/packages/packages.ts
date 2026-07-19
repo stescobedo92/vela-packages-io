@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -19,6 +20,7 @@ import { CompactNumberPipe } from '../../shared/pipes/format-number.pipe';
 export class Packages implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly packageService = inject(PackageService);
 
   protected readonly packageTypes = PACKAGE_TYPES;
@@ -28,63 +30,90 @@ export class Packages implements OnInit {
   protected filtersOpen = false;
 
   ngOnInit(): void {
-    this.route.queryParamMap.subscribe((params) => {
-      const q = params.get('q') ?? '';
-      const type = (params.get('type') as PackageType | 'all' | null) ?? 'all';
-      const sort = (params.get('sort') as PackageSort | null) ?? 'relevance';
-      const prerelease = params.get('prerelease') === '1';
-      const targets = (params.get('targets') ?? '')
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean) as TargetPlatform[];
-
-      this.packageService.patchFilters({
-        query: q,
-        packageType: type,
-        sort,
-        includePrerelease: prerelease,
-        targets,
-      });
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.applyParams(params.get('q'), params.get('type'), params.get('sort'), params.get('prerelease'), params.get('targets'));
     });
   }
 
   onQuery(value: string): void {
-    this.sync({ q: value || null });
+    this.packageService.patchFilters({ query: value });
+    this.syncUrl({ q: value.trim() || null });
   }
 
   onType(value: string): void {
-    this.sync({ type: value === 'all' ? null : value });
+    const packageType = (value || 'all') as PackageType | 'all';
+    this.packageService.patchFilters({ packageType });
+    this.syncUrl({ type: packageType === 'all' ? null : packageType });
   }
 
   onSort(value: string): void {
-    this.sync({ sort: value === 'relevance' ? null : value });
+    const sort = (value || 'relevance') as PackageSort;
+    this.packageService.patchFilters({ sort });
+    this.syncUrl({ sort: sort === 'relevance' ? null : sort });
   }
 
   onPrerelease(checked: boolean): void {
-    this.sync({ prerelease: checked ? '1' : null });
+    this.packageService.patchFilters({ includePrerelease: checked });
+    this.syncUrl({ prerelease: checked ? '1' : null });
   }
 
   toggleTarget(target: TargetPlatform, checked: boolean): void {
     const current = new Set(this.filters().targets);
     if (checked) current.add(target);
     else current.delete(target);
-    const targets = [...current].join(',');
-    this.sync({ targets: targets || null });
+    const targets = [...current] as TargetPlatform[];
+    this.packageService.patchFilters({ targets });
+    this.syncUrl({ targets: targets.length ? targets.join(',') : null });
   }
 
   clearFilters(): void {
-    void this.router.navigate(['/packages']);
+    this.packageService.resetFilters();
+    void this.router.navigate(['/packages'], { queryParams: {} });
   }
 
   toggleFilters(): void {
     this.filtersOpen = !this.filtersOpen;
   }
 
-  private sync(patch: Record<string, string | null>): void {
+  isTargetSelected(target: TargetPlatform): boolean {
+    return this.filters().targets.includes(target);
+  }
+
+  private applyParams(
+    q: string | null,
+    type: string | null,
+    sort: string | null,
+    prerelease: string | null,
+    targetsRaw: string | null,
+  ): void {
+    const allowedTypes = new Set(PACKAGE_TYPES.map((t) => t.value));
+    const packageType = (type && allowedTypes.has(type as PackageType | 'all')
+      ? type
+      : 'all') as PackageType | 'all';
+    const allowedSort: PackageSort[] = ['relevance', 'downloads', 'updated'];
+    const nextSort = (allowedSort.includes(sort as PackageSort) ? sort : 'relevance') as PackageSort;
+    const targets = (targetsRaw ?? '')
+      .split(',')
+      .map((t) => t.trim())
+      .filter((t): t is TargetPlatform =>
+        TARGET_OPTIONS.some((option) => option.value === t),
+      );
+
+    this.packageService.patchFilters({
+      query: q ?? '',
+      packageType,
+      sort: nextSort,
+      includePrerelease: prerelease === '1',
+      targets,
+    });
+  }
+
+  private syncUrl(patch: Record<string, string | null>): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: patch,
       queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 }

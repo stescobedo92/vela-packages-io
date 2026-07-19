@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-07-19T21:11:25.955Z",
+  "count": 1,
+  "data": [
+    {
+      "id": "vela.sample.hello",
+      "title": "Vela.Sample.Hello",
+      "description": "Sample package used to validate the static GitHub Pages registry feed.",
+      "authors": [
+        "Vela Team"
+      ],
+      "license": "MIT",
+      "packageType": "library",
+      "targets": [
+        "native-aot",
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "tags": [
+        "sample",
+        "hello"
+      ],
+      "listed": true,
+      "latestVersion": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "listed": true,
+          "artifact": "vela.sample.hello.0.1.0.vpkg",
+          "downloadUrl": "../packages/vela.sample.hello/0.1.0/vela.sample.hello.0.1.0.vpkg",
+          "manifest": {
+            "id": "vela.sample.hello",
+            "version": "0.1.0",
+            "title": "Vela.Sample.Hello",
+            "description": "Sample package used to validate the static GitHub Pages registry feed.",
+            "authors": [
+              "Vela Team"
+            ],
+            "license": "MIT",
+            "packageType": "library",
+            "targets": [
+              "native-aot",
+              "windows",
+              "linux",
+              "macos"
+            ],
+            "tags": [
+              "sample",
+              "hello"
+            ],
+            "listed": true,
+            "projectUrl": "https://stescobedo92.github.io/VelaMiniCompiler/"
+          }
+        }
+      ],
+      "totalDownloads": 0
+    }
+  ]
+}

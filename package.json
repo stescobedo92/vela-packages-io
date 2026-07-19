@@ -5,6 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:pages": "node scripts/build-registry-index.mjs && ng build --configuration production --base-href /vela-packages-io/ && node scripts/prepare-pages.mjs",
+    "registry:index": "node scripts/build-registry-index.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

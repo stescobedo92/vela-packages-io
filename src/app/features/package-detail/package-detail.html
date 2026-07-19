@@ -8,13 +8,11 @@
       </nav>
 
       <header class="detail__hero panel">
-        <div
-          class="detail__icon"
-          [style.--hue]="package.iconHue"
-          aria-hidden="true"
-        >
-          {{ package.iconGlyph }}
-        </div>
+        <app-package-icon
+          [hue]="package.iconHue"
+          [packageType]="package.packageType"
+          size="lg"
+        />
 
         <div class="detail__intro">
           <div class="detail__title-row">

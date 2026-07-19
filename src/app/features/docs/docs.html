@@ -33,6 +33,10 @@ vela add vela.core.console</code></pre>
         <ul>
           <li><code>vela add &lt;id&gt;</code> — restore a package into the current project</li>
           <li><code>vela pack</code> — produce a <code>.vpkg</code> artifact</li>
+          <li>
+            <code>vela package login --source https://packages.vela.dev/v3/index.json</code> —
+            authenticate to publish
+          </li>
           <li><code>vela push</code> — upload to the gallery</li>
           <li><code>vela outdated</code> — list updates across dependencies</li>
         </ul>
@@ -51,8 +55,12 @@ vela add vela.core.console</code></pre>
       <section id="publish">
         <h2>Publishing</h2>
         <p>
-          Follow the guided flow on the <a routerLink="/publish">Upload</a> page. Listed packages
-          require a README, license, and at least one stable SemVer version.
+          Follow the guided flow on the <a routerLink="/publish">Upload</a> page. Commit packages
+          under <code>registry/packages/&lt;id&gt;/&lt;version&gt;/</code> with a
+          <code>manifest.json</code> and <code>.vpkg</code>. Pushing to <code>master</code>
+          validates the upload and redeploys GitHub Pages. CLI auth will use
+          <code>vela package login</code> against the static feed at
+          <code>/registry/v3/index.json</code>.
         </p>
       </section>
 

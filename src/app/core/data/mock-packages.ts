@@ -53,7 +53,7 @@ export const PACKAGES: VelaPackage[] = [
     description:
       'First-party console I/O for Vela. Write lines, read input, and format output with source-aware runtime errors.',
     summary: 'Console I/O for Vela programs',
-    iconGlyph: '⌘',
+    iconGlyph: '',
     iconHue: 168,
     authors: ['Vela Team'],
     owners: ['vela-team'],
@@ -225,7 +225,7 @@ Typed REST handlers for Vela services.
     description:
       'Fast, trim-friendly JSON encode/decode for Vela. Designed for AOT and explicit module boundaries.',
     summary: 'JSON encode & decode',
-    iconGlyph: '{ }',
+    iconGlyph: '',
     iconHue: 190,
     authors: ['Native Forge'],
     owners: ['native-forge'],
@@ -251,7 +251,7 @@ Typed REST handlers for Vela services.
     description:
       'Compact, trimmable Vela runtime with checked overflow, indexes, null access, casts, and boxing. The foundation every package builds on.',
     summary: 'Core Vela runtime',
-    iconGlyph: '◆',
+    iconGlyph: '',
     iconHue: 168,
     authors: ['Vela Team'],
     owners: ['vela-team'],
@@ -355,7 +355,7 @@ Typed REST handlers for Vela services.
     description:
       'Extended checked arithmetic helpers and numeric algorithms that respect Vela’s overflow and bounds guarantees.',
     summary: 'Checked math utilities',
-    iconGlyph: '∑',
+    iconGlyph: '',
     iconHue: 12,
     authors: ['Native Forge'],
     owners: ['native-forge'],
