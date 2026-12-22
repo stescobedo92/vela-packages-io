@@ -1,0 +1,70 @@
+:host {
+  display: grid;
+  gap: var(--s3);
+}
+
+.box {
+  --tab-line: rgb(168 181 207 / 0.3);
+  --tab-soft: var(--terminal-soft);
+  --tab-ink: var(--terminal-ink);
+  --tab-mark: var(--flag-yellow);
+  --focus: var(--flag-yellow);
+
+  padding: var(--s2) var(--s5) var(--s4);
+  border: 1px solid var(--terminal-line);
+  border-radius: var(--r-block);
+  background: var(--terminal);
+  color: var(--terminal-ink);
+}
+
+.panel {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 5.5rem;
+  padding-block: var(--s4) var(--s3);
+}
+
+pre {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  font-size: var(--t-l);
+  font-weight: 500;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.about {
+  min-height: 1.5em;
+  color: var(--terminal-soft);
+  font-size: var(--t-s);
+}
+
+summary {
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.once {
+  display: grid;
+  gap: var(--s3);
+  padding-top: var(--s3);
+}
+
+@media (max-width: 40rem) {
+  .box {
+    padding-inline: var(--s4);
+  }
+
+  .panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  pre {
+    font-size: var(--t-m);
+  }
+}

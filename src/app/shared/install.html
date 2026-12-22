@@ -1,0 +1,56 @@
+<section class="box" aria-label="Install" i18n-aria-label>
+  <app-tabs group="install" label="Ways to install" i18n-label [tabs]="tabs" [(selected)]="selected" />
+  <div id="install-panel" class="panel" role="tabpanel" [attr.aria-labelledby]="'install-' + selected()">
+    @if (info.error(); as error) {
+      <app-failure [error]="error" (retry)="info.load()" />
+    } @else {
+      <pre><code>{{ text() || ' ' }}</code></pre>
+      <app-copy [text]="text()" label="Copy the install command" i18n-label [main]="true" />
+    }
+  </div>
+  <p class="about">
+    @switch (selected()) {
+      @case ('manifest') {
+        <ng-container i18n>Add this to vela.toml, then run <code>vela package restore</code> or the command of the first tab.</ng-container>
+      }
+      @case ('restore') {
+        <ng-container i18n>Downloads and checks exactly this version, without changing your project. Unlisted versions work too.</ng-container>
+      }
+      @default {
+        @if (info.unsigned()) {
+          <ng-container i18n>Run it in your project's folder. It downloads the package and adds it to vela.toml.</ng-container>
+        } @else {
+          <ng-container i18n>Run it in your project's folder. It downloads the package, checks its signature and adds it to vela.toml.</ng-container>
+        }
+        &ngsp;<span i18n>If this registry is your default source, <code>{{ short() }}</code> is enough.</span>
+      }
+    }
+  </p>
+</section>
+
+@if (trust(); as command) {
+  <details>
+    <summary i18n>First time with this registry? Set it up once on this computer</summary>
+    <div class="once">
+      <p i18n>
+        Packages here are signed. This command tells Vela which signing key to accept.
+        <a routerLink="/docs" fragment="trust">What it does</a>
+      </p>
+      <app-command [text]="command" label="Copy the trust command" i18n-label />
+      <p i18n>Optional: make this registry your default, so that commands work without --source.</p>
+      <app-command [text]="info.commands()!.makeDefault()" label="Copy the default source command" i18n-label />
+    </div>
+  </details>
+} @else if (info.unsigned()) {
+  <div class="notice notice--warning unsigned">
+    <p class="notice__title" i18n>This registry does not sign its packages</p>
+    <p i18n>
+      Vela refuses unsigned packages unless you allow them. Set this variable in the terminal where you install and build.
+      It turns off signature checks for every source used in that terminal.
+    </p>
+    <p class="small soft">PowerShell</p>
+    <app-command [text]="powerShell" label="Copy the PowerShell command" i18n-label />
+    <p class="small soft">bash, zsh</p>
+    <app-command [text]="posix" label="Copy the shell command" i18n-label />
+  </div>
+}

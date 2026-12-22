@@ -1,0 +1,231 @@
+/* Page frame ------------------------------------------------------------- */
+
+.page {
+  padding-block: var(--s6) var(--s8);
+}
+
+.page__head {
+  display: grid;
+  gap: var(--s2);
+  margin-bottom: var(--s6);
+}
+
+.section {
+  display: grid;
+  gap: var(--s4);
+
+  & + .section {
+    margin-top: var(--s7);
+  }
+}
+
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+
+/* Labels ----------------------------------------------------------------- */
+
+.tag {
+  display: inline-block;
+  padding: 0.0625rem var(--s2);
+  border-radius: var(--r-control);
+  background: var(--sunken);
+  color: var(--ink);
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.tag:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.state {
+  display: inline-block;
+  padding: 0 var(--s2);
+  border: 1px solid currentColor;
+  border-radius: var(--r-control);
+  color: var(--ink-soft);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.state--warning {
+  color: var(--warning);
+}
+
+.state--danger {
+  color: var(--danger);
+}
+
+.state--success {
+  color: var(--success);
+}
+
+/* Messages --------------------------------------------------------------- */
+
+.notice {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-block);
+  background: var(--info-wash);
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.notice__title {
+  font-size: var(--t-m);
+  font-weight: 700;
+}
+
+.notice--warning {
+  border-color: var(--warning);
+  background: var(--warning-wash);
+}
+
+.notice--danger {
+  border-color: var(--danger);
+  background: var(--danger-wash);
+}
+
+.notice--success {
+  border-color: var(--success);
+  background: var(--success-wash);
+}
+
+/* Data ------------------------------------------------------------------- */
+
+.table-scroll {
+  /* Positioned, so that hidden texts inside scroll with it instead of widening the page. */
+  position: relative;
+  overflow-x: auto;
+  container-type: inline-size;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-s);
+
+  th,
+  td {
+    padding: var(--s3) var(--s4) var(--s3) 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  th {
+    color: var(--ink-soft);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  thead th {
+    border-bottom-color: var(--line-strong);
+  }
+
+  .num {
+    padding-right: var(--s5);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  :is(td, th):last-child {
+    padding-right: 0;
+  }
+}
+
+.facts {
+  display: grid;
+  gap: var(--s3);
+
+  dt {
+    color: var(--ink-soft);
+    font-size: var(--t-s);
+  }
+
+  dd {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.rows {
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+
+  > li {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* Loading ---------------------------------------------------------------- */
+
+.bone {
+  display: block;
+  height: 1em;
+  border-radius: var(--r-control);
+  background: var(--sunken);
+}
+
+.is-stale {
+  opacity: 0.55;
+  transition: opacity var(--quick) 150ms;
+}
+
+/* Tables with actions: in a narrow place every row becomes a block, so that no button hides beyond the edge. */
+@container (width < 36rem) {
+  .table--stack {
+    &,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr {
+      padding-block: var(--s4);
+      border-bottom: 1px solid var(--line);
+
+      &:first-child {
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    th,
+    td,
+    .num {
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+
+    td {
+      margin-top: var(--s2);
+    }
+
+    [data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--ink-soft);
+    }
+  }
+}
