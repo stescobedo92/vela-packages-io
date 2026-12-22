@@ -41,3 +41,11 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Tests and local deployment
+/test-results
+/playwright-report
+/deploy/.env
+/deploy/keys
+/deploy/backups
+/deploy/e2e/.work
