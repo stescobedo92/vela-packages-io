@@ -30,9 +30,9 @@ import { TextField } from '../../shared/text-field';
       <p i18n>It is on: signing in asks for a code from your authenticator app.</p>
       <form class="form" novalidate aria-labelledby="two-factor-title" (submit)="disable($event)">
         <app-form-error [message]="form.message()" />
-        <app-text-field id="off-password" label="Password" i18n-label type="password" autocomplete="current-password"
+        <app-text-field inputId="off-password" label="Password" i18n-label type="password" autocomplete="current-password"
           [(value)]="password" [error]="form.fields()['password']" />
-        <app-text-field id="off-code" label="Authentication or recovery code" i18n-label autocomplete="one-time-code" [mono]="true"
+        <app-text-field inputId="off-code" label="Authentication or recovery code" i18n-label autocomplete="one-time-code" [mono]="true"
           [(value)]="code" [error]="form.fields()['code']" />
         <div class="form__actions">
           <button type="submit" class="btn btn--danger" [disabled]="form.busy()" i18n>Turn off two-factor sign-in</button>
@@ -49,7 +49,7 @@ import { TextField } from '../../shared/text-field';
           <app-copy [text]="setup.secret" label="Copy the key" i18n-label />
         </div>
         <app-form-error [message]="form.message()" />
-        <app-text-field id="on-code" label="Code that the app shows" i18n-label autocomplete="one-time-code" inputmode="numeric" [mono]="true"
+        <app-text-field inputId="on-code" label="Code that the app shows" i18n-label autocomplete="one-time-code" inputmode="numeric" [mono]="true"
           [(value)]="code" [error]="form.fields()['code']" />
         <div class="form__actions">
           <button type="submit" class="btn btn--main" [disabled]="form.busy()" i18n>Turn on</button>

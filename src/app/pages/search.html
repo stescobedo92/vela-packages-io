@@ -1,7 +1,7 @@
 <div class="wrap page">
   <h1 class="sr-only" i18n>Search packages</h1>
   <app-search-box
-    id="results-search"
+    inputId="results-search"
     [value]="state().q"
     [keepsFilters]="true"
     (searched)="change({ q: $event })"

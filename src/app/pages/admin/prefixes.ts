@@ -25,9 +25,9 @@ import { TextField } from '../../shared/text-field';
     </header>
     <form class="form" novalidate (submit)="reserve($event)">
       <app-form-error [message]="form.message()" />
-      <app-text-field id="prefix" label="Prefix" i18n-label [mono]="true" [maxlength]="100" hint="For example, acme" i18n-hint
+      <app-text-field inputId="prefix" label="Prefix" i18n-label [mono]="true" [maxlength]="100" hint="For example, acme" i18n-hint
         [value]="prefix()" (valueChange)="prefix.set($event.toLowerCase())" [error]="form.fields()['prefix']" />
-      <app-text-field id="prefix-owner" label="Owner" i18n-label [mono]="true" [maxlength]="39" hint="A user name" i18n-hint
+      <app-text-field inputId="prefix-owner" label="Owner" i18n-label [mono]="true" [maxlength]="39" hint="A user name" i18n-hint
         [value]="owner()" (valueChange)="owner.set($event.toLowerCase())" [error]="form.fields()['owner']" />
       <div class="form__actions">
         <button type="submit" class="btn btn--main" [disabled]="form.busy()" i18n>Reserve prefix</button>

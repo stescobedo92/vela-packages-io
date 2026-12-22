@@ -14,11 +14,11 @@ import { TextField } from '../../shared/text-field';
     <h2 id="profile-title" i18n>Public profile</h2>
     <form class="form" novalidate aria-labelledby="profile-title" (submit)="save($event)">
       <app-form-error [message]="form.message()" />
-      <app-text-field id="display-name" label="Name" i18n-label autocomplete="name" [optional]="true" [maxlength]="100"
+      <app-text-field inputId="display-name" label="Name" i18n-label autocomplete="name" [optional]="true" [maxlength]="100"
         [(value)]="displayName" [error]="form.fields()['displayName']" />
-      <app-text-field id="bio" label="About you" i18n-label [optional]="true" [rows]="3" [maxlength]="500"
+      <app-text-field inputId="bio" label="About you" i18n-label [optional]="true" [rows]="3" [maxlength]="500"
         [(value)]="bio" [error]="form.fields()['bio']" />
-      <app-text-field id="website" label="Website" i18n-label type="url" autocomplete="url" placeholder="https://" [optional]="true" [maxlength]="300"
+      <app-text-field inputId="website" label="Website" i18n-label type="url" autocomplete="url" placeholder="https://" [optional]="true" [maxlength]="300"
         [(value)]="website" [error]="form.fields()['website']" />
       <div class="form__actions">
         <button type="submit" class="btn btn--main" [disabled]="form.busy()" i18n>Save profile</button>

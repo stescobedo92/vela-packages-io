@@ -25,15 +25,15 @@ import { TextField } from '../shared/text-field';
         <form class="form" novalidate (submit)="send($event)">
           <app-form-error [message]="form.message()" />
           <app-text-field
-            id="handle" label="User name" i18n-label autocomplete="username" [mono]="true" [maxlength]="39"
+            inputId="handle" label="User name" i18n-label autocomplete="username" [mono]="true" [maxlength]="39"
             hint="Public, and permanent. Lower-case letters, digits and hyphens." i18n-hint
             [value]="handle()" (valueChange)="handle.set($event.toLowerCase())" [error]="form.fields()['handle']" />
           <app-text-field
-            id="email" label="Email" i18n-label type="email" autocomplete="email"
+            inputId="email" label="Email" i18n-label type="email" autocomplete="email"
             hint="Only the administrators of this registry can see it." i18n-hint
             [(value)]="email" [error]="form.fields()['email']" />
           <app-text-field
-            id="password" label="Password" i18n-label type="password" autocomplete="new-password"
+            inputId="password" label="Password" i18n-label type="password" autocomplete="new-password"
             hint="At least 10 characters." i18n-hint
             [(value)]="password" [error]="form.fields()['password']" />
           <div class="form__actions">

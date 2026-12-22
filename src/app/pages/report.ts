@@ -41,7 +41,7 @@ const REASONS: readonly ReportReason[] = ['malware', 'vulnerability', 'copyright
               <p id="reason-error" class="field__error">{{ error }}</p>
             }
           </fieldset>
-          <app-text-field id="report-message" label="What you found" i18n-label [rows]="6" [maxlength]="4000"
+          <app-text-field inputId="report-message" label="What you found" i18n-label [rows]="6" [maxlength]="4000"
             hint="Say which version, and how to see the problem. Do not include passwords or keys." i18n-hint
             [(value)]="message" [error]="form.fields()['message']" />
           <div class="form__actions">

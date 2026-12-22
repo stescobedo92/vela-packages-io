@@ -2,7 +2,7 @@
   <div class="wrap">
     <app-hoist [text]="hoisted()" />
     <h1 i18n>Packages for the Vela language</h1>
-    <app-search-box id="home-search" (typed)="typed.set($event)" />
+    <app-search-box inputId="home-search" (typed)="typed.set($event)" />
     <p class="count">
       @if (stats.value(); as stats) {
         @if (stats.packages > 0) {

@@ -5,21 +5,21 @@ import { ChangeDetectionStrategy, Component, computed, input, model, signal } fr
   selector: 'app-text-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label [for]="id()">
+    <label [for]="inputId()">
       {{ label() }}
       @if (optional()) {
         <span class="optional" i18n>(optional)</span>
       }
     </label>
     @if (hint()) {
-      <p class="field__hint" [id]="id() + '-hint'">{{ hint() }}</p>
+      <p class="field__hint" [id]="inputId() + '-hint'">{{ hint() }}</p>
     }
     @if (rows()) {
       <textarea
         #area
         class="input"
-        [id]="id()"
-        [name]="name() || id()"
+        [id]="inputId()"
+        [name]="name() || inputId()"
         [rows]="rows()"
         [value]="value()"
         [attr.maxlength]="maxlength()"
@@ -34,8 +34,8 @@ import { ChangeDetectionStrategy, Component, computed, input, model, signal } fr
           #box
           class="input"
           [class.mono]="mono()"
-          [id]="id()"
-          [name]="name() || id()"
+          [id]="inputId()"
+          [name]="name() || inputId()"
           [type]="type() === 'password' && shown() ? 'text' : type()"
           [value]="value()"
           [attr.autocomplete]="autocomplete()"
@@ -51,7 +51,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, signal } fr
           (input)="value.set(box.value)"
         />
         @if (type() === 'password') {
-          <button type="button" class="btn" [attr.aria-controls]="id()" (click)="shown.set(!shown())">
+          <button type="button" class="btn" [attr.aria-controls]="inputId()" (click)="shown.set(!shown())">
             @if (shown()) {
               <ng-container i18n>Hide</ng-container>
             } @else {
@@ -63,7 +63,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, signal } fr
       </span>
     }
     @if (error()) {
-      <p class="field__error" [id]="id() + '-error'">{{ error() }}</p>
+      <p class="field__error" [id]="inputId() + '-error'">{{ error() }}</p>
     }
   `,
   styles: `
@@ -75,7 +75,8 @@ import { ChangeDetectionStrategy, Component, computed, input, model, signal } fr
   host: { class: 'field' },
 })
 export class TextField {
-  readonly id = input.required<string>();
+  /** Not `id`: Angular would leave that attribute on the host too, and the label would point at the host. */
+  readonly inputId = input.required<string>();
   readonly label = input.required<string>();
   readonly value = model('');
   readonly name = input('');
@@ -96,7 +97,7 @@ export class TextField {
   protected readonly plain = computed(() => this.type() !== 'text' || this.mono());
   protected readonly description = computed(
     () =>
-      [this.hint() && `${this.id()}-hint`, this.error() && `${this.id()}-error`]
+      [this.hint() && `${this.inputId()}-hint`, this.error() && `${this.inputId()}-error`]
         .filter(Boolean)
         .join(' ') || null,
   );

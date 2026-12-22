@@ -10,7 +10,7 @@ import { SearchBox } from '../shared/search-box';
     <div class="wrap page">
       <h1 i18n>This page does not exist</h1>
       <p i18n>The address may be misspelled, or the page moved. Search for a package or go to the <a routerLink="/">home page</a>.</p>
-      <app-search-box id="lost-search" />
+      <app-search-box inputId="lost-search" />
     </div>
   `,
   styles: `

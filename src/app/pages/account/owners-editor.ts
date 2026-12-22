@@ -45,7 +45,7 @@ import { TextField } from '../../shared/text-field';
     @if (editable()) {
       <form class="form" novalidate (submit)="invite($event)">
         <app-form-error [message]="form.message()" />
-        <app-text-field id="new-owner" label="Invite an owner" i18n-label [mono]="true" [maxlength]="39"
+        <app-text-field inputId="new-owner" label="Invite an owner" i18n-label [mono]="true" [maxlength]="39"
           hint="Their user name. They become an owner when they accept." i18n-hint
           [value]="handle()" (valueChange)="handle.set($event.toLowerCase())" [error]="form.fields()['handle']" />
         <div class="form__actions">

@@ -16,7 +16,7 @@ import { Icon } from './icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form role="search" (submit)="submit($event)" (focusout)="leave($event)">
-      <label class="sr-only" [for]="id()" i18n>Search packages</label>
+      <label class="sr-only" [for]="inputId()" i18n>Search packages</label>
       <span class="field">
         <app-icon name="search" />
         <input
@@ -30,23 +30,23 @@ import { Icon } from './icon';
           maxlength="200"
           role="combobox"
           aria-autocomplete="list"
-          [id]="id()"
+          [id]="inputId()"
           [placeholder]="placeholder()"
           [value]="text()"
           [attr.aria-expanded]="open()"
-          [attr.aria-controls]="open() ? id() + '-list' : null"
-          [attr.aria-activedescendant]="active() >= 0 ? id() + '-' + active() : null"
+          [attr.aria-controls]="open() ? inputId() + '-list' : null"
+          [attr.aria-activedescendant]="active() >= 0 ? inputId() + '-' + active() : null"
           (input)="type(box.value)"
           (keydown)="key($event)"
         />
       </span>
       <button type="submit" class="btn btn--main" i18n>Search</button>
       @if (open()) {
-        <ul role="listbox" [id]="id() + '-list'" aria-label="Packages" i18n-aria-label>
+        <ul role="listbox" [id]="inputId() + '-list'" aria-label="Packages" i18n-aria-label>
           @for (suggestion of suggestions(); track suggestion; let i = $index) {
             <li
               role="option"
-              [id]="id() + '-' + i"
+              [id]="inputId() + '-' + i"
               [attr.aria-selected]="i === active()"
               (mousedown)="$event.preventDefault()"
               (click)="choose(suggestion)"
@@ -67,7 +67,7 @@ export class SearchBox {
   private readonly client = inject(RegistryClient);
   private readonly router = inject(Router);
 
-  readonly id = input.required<string>();
+  readonly inputId = input.required<string>();
   /** The text of the current search. */
   readonly value = input('');
   readonly placeholder = input($localize`Name or keyword`);

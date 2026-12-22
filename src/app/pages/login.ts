@@ -22,14 +22,14 @@ import { TextField } from '../shared/text-field';
         <app-form-error [message]="form.message()" />
         @if (!needsCode()) {
           <app-text-field
-            id="login" label="User name or email" i18n-label autocomplete="username" [mono]="true"
+            inputId="login" label="User name or email" i18n-label autocomplete="username" [mono]="true"
             [(value)]="login" [error]="form.fields()['login']" />
           <app-text-field
-            id="password" label="Password" i18n-label type="password" autocomplete="current-password"
+            inputId="password" label="Password" i18n-label type="password" autocomplete="current-password"
             [(value)]="password" [error]="form.fields()['password']" />
         } @else {
           <app-text-field
-            id="code" label="Authentication code" i18n-label autocomplete="one-time-code" inputmode="numeric" [mono]="true"
+            inputId="code" label="Authentication code" i18n-label autocomplete="one-time-code" [mono]="true"
             hint="The six digits in your authenticator app, or one of your recovery codes." i18n-hint
             [(value)]="code" [error]="form.fields()['code']" />
         }

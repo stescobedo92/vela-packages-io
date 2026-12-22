@@ -43,28 +43,34 @@ export async function readArchive(file: Blob): Promise<ArchiveSummary> {
   const manifest = await readText(file, entries.get('vpkg.json'));
   if (manifest === null) throw new ArchiveError('no-manifest');
 
-  let content: { name?: unknown; version?: unknown; kind?: unknown };
-  try {
-    content = JSON.parse(manifest);
-  } catch {
-    throw new ArchiveError('bad-manifest');
-  }
-  if (typeof content?.name !== 'string' || typeof content.version !== 'string') {
-    throw new ArchiveError('bad-manifest');
-  }
+  const { name, version, kind } = readManifest(manifest);
+  if (typeof name !== 'string' || typeof version !== 'string') throw new ArchiveError('bad-manifest');
 
   const project = readPackageTable((await readText(file, entries.get('vela.toml'))) ?? '');
   const files = [...entries.keys()].filter((name) => !name.endsWith('/'));
   const readme = project.get('readme') ?? 'README.md';
   return {
-    id: content.name,
-    version: content.version,
-    kind: typeof content.kind === 'string' ? content.kind : 'source-library',
+    id: name,
+    version,
+    kind: typeof kind === 'string' ? kind : 'source-library',
     files,
     hasReadme: files.some((name) => name.toLowerCase() === readme.toLowerCase()),
     summary: project.get('summary') ?? project.get('description') ?? null,
     license: project.get('license') ?? null,
   };
+}
+
+/** The CLI writes `Name` and other tools write `name`: the registry accepts both, and so does this. */
+function readManifest(text: string): Record<string, unknown> {
+  try {
+    const content: unknown = JSON.parse(text);
+    if (typeof content === 'object' && content) {
+      return Object.fromEntries(Object.entries(content).map(([key, value]) => [key.toLowerCase(), value]));
+    }
+  } catch {
+    // Not JSON; the answer is the same.
+  }
+  throw new ArchiveError('bad-manifest');
 }
 
 async function readDirectory(file: Blob): Promise<Map<string, Entry>> {

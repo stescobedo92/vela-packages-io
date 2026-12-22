@@ -16,9 +16,9 @@ import { TextField } from '../../shared/text-field';
       <!-- Tells password managers which account this is. -->
       <input class="sr-only" type="text" autocomplete="username" [value]="session.user()?.handle" readonly tabindex="-1" aria-hidden="true" />
       <app-form-error [message]="form.message()" />
-      <app-text-field id="current-password" label="Current password" i18n-label type="password" autocomplete="current-password"
+      <app-text-field inputId="current-password" label="Current password" i18n-label type="password" autocomplete="current-password"
         [(value)]="current" [error]="form.fields()['currentPassword']" />
-      <app-text-field id="new-password" label="New password" i18n-label type="password" autocomplete="new-password"
+      <app-text-field inputId="new-password" label="New password" i18n-label type="password" autocomplete="new-password"
         hint="At least 10 characters." i18n-hint
         [(value)]="next" [error]="form.fields()['newPassword']" />
       <div class="form__actions">

@@ -21,7 +21,7 @@
   <form class="form" novalidate aria-labelledby="new-key-title" (submit)="create($event)">
     <app-form-error [message]="form.message()" />
     <app-text-field
-      id="key-name" label="Name" i18n-label hint="For example, the computer or the workflow that uses it." i18n-hint [maxlength]="100"
+      inputId="key-name" label="Name" i18n-label hint="For example, the computer or the workflow that uses it." i18n-hint [maxlength]="100"
       [(value)]="name" [error]="form.fields()['name']" />
 
     <fieldset class="field" [attr.aria-describedby]="form.fields()['scopes'] ? 'scopes-error' : null">
@@ -40,7 +40,7 @@
     </fieldset>
 
     <app-text-field
-      id="key-pattern" label="Packages" i18n-label hint="A package id, or a pattern such as acme.*. An asterisk alone means all of yours." i18n-hint
+      inputId="key-pattern" label="Packages" i18n-label hint="A package id, or a pattern such as acme.*. An asterisk alone means all of yours." i18n-hint
       [mono]="true" [maxlength]="200" [(value)]="pattern" [error]="form.fields()['pattern']" />
 
     <div class="field">

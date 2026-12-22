@@ -29,9 +29,9 @@ const REASONS: readonly DeprecationReason[] = ['legacy', 'critical-bugs', 'other
           </label>
         }
       </fieldset>
-      <app-text-field id="alternate" label="Package to use instead" i18n-label [optional]="true" [mono]="true" [maxlength]="200"
+      <app-text-field inputId="alternate" label="Package to use instead" i18n-label [optional]="true" [mono]="true" [maxlength]="200"
         [(value)]="alternate" [error]="form.fields()['alternateId']" />
-      <app-text-field id="deprecation-message" label="Message" i18n-label [optional]="reason() !== 'other'" [rows]="3" [maxlength]="1000"
+      <app-text-field inputId="deprecation-message" label="Message" i18n-label [optional]="reason() !== 'other'" [rows]="3" [maxlength]="1000"
         [(value)]="message" [error]="form.fields()['message']" />
       @if (versions().length > 1) {
         <label class="choice">
