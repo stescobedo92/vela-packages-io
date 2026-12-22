@@ -1,0 +1,80 @@
+.sail {
+  --focus: var(--sail-ink);
+  --flag: clamp(2.75rem, 9vw, 5.5rem);
+  --search: 3.5rem;
+  --search-button: var(--s5);
+
+  --rope: 100vw;
+
+  overflow-x: clip;
+  background: var(--sail);
+  color: var(--sail-ink);
+
+  .wrap {
+    display: grid;
+    gap: var(--s4);
+    padding-block: var(--s5) var(--s6);
+  }
+
+  h1 {
+    margin-block: var(--s4) var(--s2);
+    font-size: var(--t-3xl);
+    font-stretch: 118%;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+  }
+
+  app-search-box {
+    --search-line: light-dark(#0d1b33, #7788a8);
+    /* The usual yellow button would disappear on the yellow sail. */
+    --action: light-dark(#0d1b33, #ffc72c);
+    --action-hover: light-dark(#21375f, #ffd766);
+    --action-ink: light-dark(#ffffff, #0d1b33);
+
+    max-width: 46rem;
+    font-size: var(--t-l);
+  }
+}
+
+.count {
+  color: var(--sail-soft);
+}
+
+.lists {
+  display: grid;
+  gap: var(--s7);
+
+  .section + .section {
+    margin-top: 0;
+  }
+
+  > * {
+    align-content: start;
+    min-width: 0;
+  }
+}
+
+.publish {
+  margin-top: var(--s7);
+  align-items: center;
+  gap: var(--s4) var(--s7);
+
+  h2 {
+    margin-bottom: var(--s2);
+  }
+}
+
+.first {
+  max-width: 40rem;
+}
+
+@media (min-width: 62rem) {
+  .lists:not(.lists--one) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .publish {
+  margin-top: var(--s7);
+    grid-template-columns: 1fr 1fr;
+  }
+}

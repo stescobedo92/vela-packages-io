@@ -1,0 +1,61 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ALLOW_UNSIGNED_POSIX, ALLOW_UNSIGNED_POWERSHELL, PACK } from '../core/commands';
+import { SiteInfo } from '../core/site';
+import { Command } from '../shared/command';
+import { Failure } from '../shared/failure';
+
+const ID = 'acme.math';
+const VERSION = '1.0.0';
+
+@Component({
+  selector: 'app-docs',
+  imports: [RouterLink, Command, Failure],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './docs.html',
+  styleUrl: './docs.scss',
+})
+export class Docs {
+  protected readonly info = inject(SiteInfo);
+
+  protected readonly commands = computed(() => {
+    const commands = this.info.commands();
+    const fingerprint = this.info.fingerprint();
+    return (
+      commands && {
+        trust: fingerprint ? commands.trust(fingerprint) : null,
+        makeDefault: commands.makeDefault(),
+        search: commands.search('math'),
+        add: commands.add(ID, VERSION),
+        manifest: commands.manifest(ID, VERSION),
+        login: commands.login('YOUR_KEY'),
+        push: commands.push(ID, VERSION),
+      }
+    );
+  });
+
+  protected readonly pack = PACK;
+  protected readonly posix = ALLOW_UNSIGNED_POSIX;
+  protected readonly powerShell = ALLOW_UNSIGNED_POWERSHELL;
+  protected readonly create = `vela new package ${ID}\ncd ${ID}`;
+  protected readonly library = `fn math_double(value: Int) -> Int {
+    return value * 2;
+}`;
+  protected readonly use = `include vela.core;
+include ${ID} as math;
+
+fn main() -> Int {
+    print(math.double(21));
+    return 0;
+}`;
+  protected readonly manifest = `[package]
+name = "${ID}"
+version = "${VERSION}"
+kind = "source-library"
+summary = "Vector and matrix math"
+authors = "Acme"
+license = "MIT"
+tags = "math, vectors"
+repository_url = "https://github.com/acme/vela-math"
+release_notes = "First version."`;
+}

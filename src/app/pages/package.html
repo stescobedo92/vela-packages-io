@@ -1,0 +1,314 @@
+<div class="wrap page">
+  @if (detail.status() === 'missing') {
+    <section class="section missing">
+      <h1 i18n>There is no package called <span class="mono">{{ id() }}</span></h1>
+      <p i18n>The name may be misspelled, or the package was never published here.</p>
+      <p><a class="btn" routerLink="/packages" [queryParams]="{ q: id() }" i18n>Search for it</a></p>
+    </section>
+  } @else if (detail.error(); as error) {
+    <app-failure [error]="error" (retry)="detail.reload(); requested.reload()" />
+  } @else if (version() && requested.status() === 'missing') {
+    <section class="section missing">
+      <h1 i18n><span class="mono">{{ id() }}</span> has no version {{ version() }}</h1>
+      <p><a class="btn" [routerLink]="['/packages', id()]" i18n>See the latest version</a></p>
+    </section>
+  } @else if (requested.error(); as error) {
+    <app-failure [error]="error" (retry)="requested.reload()" />
+  } @else if (shown(); as shown) {
+    <header class="top">
+      <app-package-icon [package]="shown" />
+      <div class="title">
+        <h1 class="mono">{{ shown.id }}</h1>
+        <p class="facts-line">
+          <span class="mono">{{ shown.version }}</span>
+          @if (shown.prerelease) {
+            <span class="state" i18n>Prerelease</span>
+          }
+          @if (!shown.listed) {
+            <span class="state" i18n>Unlisted</span>
+          }
+          @if (shown.deprecation) {
+            <span class="state state--warning" i18n>Deprecated</span>
+          }
+          @if (detail.value()?.verified) {
+            <span class="verified" title="The id starts with a prefix reserved for its owner" i18n-title>
+              <app-icon name="verified" /><span i18n>Verified</span>
+            </span>
+          }
+        </p>
+      </div>
+      @if (shown.description || shown.summary; as text) {
+        <p class="description">{{ text }}</p>
+      }
+    </header>
+
+    @if (shown.deprecation; as deprecation) {
+      <div class="notice notice--warning banner">
+        <p class="notice__title" i18n>This version is deprecated</p>
+        <p>
+          @if (deprecation.reason !== 'other') {
+            {{ reasons[deprecation.reason] }}.
+          }
+          @if (deprecation.message) {
+            {{ deprecation.message }}
+          }
+        </p>
+        @if (deprecation.alternateId) {
+          <p i18n>Use <a class="mono" [routerLink]="['/packages', deprecation.alternateId]">{{ deprecation.alternateId }}</a> instead.</p>
+        }
+      </div>
+    }
+    @if (!shown.listed) {
+      <div class="notice banner">
+        <p class="notice__title" i18n>This version is unlisted</p>
+        <p i18n>Searches do not show it and version ranges skip it. Projects that ask for this exact version still restore it.</p>
+      </div>
+    }
+    @if (newer(); as latest) {
+      <div class="notice banner">
+        <p i18n>
+          There is a newer version: <a [routerLink]="['/packages', shown.id]">{{ latest }}</a>
+        </p>
+      </div>
+    }
+
+    <app-install class="banner" [package]="shown" />
+
+    <div class="columns">
+      <div class="main">
+        <app-tabs
+          group="package"
+          label="About this package"
+          i18n-label
+          [tabs]="tabs()"
+          [selected]="selected()"
+          (selectedChange)="select($event)"
+        />
+        <div id="package-panel" class="panel" role="tabpanel" tabindex="0" [attr.aria-labelledby]="'package-' + selected()">
+          @switch (selected()) {
+            @case ('versions') {
+              <div class="table-scroll" tabindex="0">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col" i18n>Version</th>
+                      @if (info.hasServer) {
+                        <th scope="col" class="num" i18n>Downloads</th>
+                      }
+                      <th scope="col" i18n>Published</th>
+                      <th scope="col" class="num size" i18n>Size</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of versions(); track item.version) {
+                      <tr>
+                        <th scope="row">
+                          <a class="mono" [routerLink]="['/packages', shown.id, item.version]" [attr.aria-current]="item.version === shown.version ? 'true' : null">{{ item.version }}</a>
+                          @if (item.prerelease) {
+                            <span class="state" i18n>Prerelease</span>
+                          }
+                          @if (!item.listed) {
+                            <span class="state" i18n>Unlisted</span>
+                          }
+                          @if (item.deprecated) {
+                            <span class="state state--warning" i18n>Deprecated</span>
+                          }
+                        </th>
+                        @if (info.hasServer) {
+                          <td class="num">{{ item.downloads | number }}</td>
+                        }
+                        <td>
+                          @if (item.publishedAt; as date) {
+                            <time [attr.datetime]="date" [title]="date | date: 'medium'">{{ date | date: 'mediumDate' }}</time>
+                          } @else {
+                            <span class="soft" i18n>Unknown</span>
+                          }
+                        </td>
+                        <td class="num size">{{ item.size === null ? '' : (item.size | fileSize) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            @case ('dependencies') {
+              @if (shown.dependencies.length) {
+                <table class="table">
+                  <thead>
+                    <tr><th scope="col" i18n>Package</th><th scope="col" i18n>Accepted versions</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (dependency of shown.dependencies; track dependency.id) {
+                      <tr>
+                        <th scope="row"><a class="mono" [routerLink]="['/packages', dependency.id]">{{ dependency.id }}</a></th>
+                        <td class="mono">{{ dependency.range }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else {
+                <p i18n>This version does not depend on other packages.</p>
+              }
+            }
+            @case ('used-by') {
+              @if (dependents.error(); as error) {
+                <app-failure [error]="error" (retry)="dependents.reload()" />
+              } @else if (dependents.value()?.total === 0) {
+                <p i18n>No package in this registry depends on {{ shown.id }} yet.</p>
+              } @else {
+                @if (dependents.value(); as page) {
+                  <p class="soft used" i18n>
+                    {page.total, plural, =1 {One package depends} other {{{ page.total | number }} packages depend}} on {{ shown.id }}.
+                    @if (page.total > page.items.length) {
+                      These are the {{ page.items.length }} most downloaded.
+                    }
+                  </p>
+                }
+                <app-package-list [packages]="dependents.value()?.items" [expected]="2" />
+              }
+            }
+            @case ('notes') {
+              @if (shown.releaseNotes) {
+                <app-markdown [source]="shown.releaseNotes" [repositoryUrl]="repositoryUrl()" idPrefix="notes-" />
+              }
+            }
+            @default {
+              @if (shown.readme) {
+                <app-markdown [source]="shown.readme" [repositoryUrl]="repositoryUrl()" />
+              } @else {
+                <p i18n>This version was published without a README.</p>
+                @if (mine()) {
+                  <p class="soft" i18n>Add a README.md next to vela.toml and publish a new version to explain what the package does.</p>
+                }
+              }
+            }
+          }
+        </div>
+      </div>
+
+      <aside aria-label="Package details" i18n-aria-label>
+        @if (info.hasServer) {
+          <section>
+            <h2 i18n>Downloads</h2>
+            <dl class="pairs">
+              <div><dt i18n>All versions</dt><dd>{{ detail.value()?.totalDownloads ?? 0 | number }}</dd></div>
+              <div><dt i18n>This version</dt><dd>{{ shown.downloads | number }}</dd></div>
+            </dl>
+            <div class="chart">
+              @if (history.value(); as history) {
+                <app-downloads-chart [history]="history.daily" />
+              } @else if (history.error(); as error) {
+                <app-failure [error]="error" (retry)="history.reload()" />
+              }
+            </div>
+          </section>
+        }
+
+        <section>
+          <h2 i18n>About</h2>
+          <dl class="facts">
+            @if (shown.publishedAt; as date) {
+              <div>
+                <dt i18n>Published</dt>
+                <dd><time [attr.datetime]="date" [title]="date | date: 'medium'">{{ date | ago }}</time></dd>
+              </div>
+            }
+            <div><dt i18n>Kind</dt><dd>{{ kind() }}</dd></div>
+            <div>
+              <dt i18n>Runs on</dt>
+              <dd>
+                @if (targets()) {
+                  {{ targets() }}
+                } @else {
+                  <ng-container i18n>Any platform Vela supports</ng-container>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt i18n>License</dt>
+              <dd>
+                @if (license(); as license) {
+                  @if (license.url) {
+                    <a [href]="license.url" rel="nofollow noopener noreferrer">{{ license.id }}</a>
+                  } @else {
+                    {{ license.id }}
+                  }
+                } @else {
+                  <span class="state state--warning" i18n>Not stated</span>
+                }
+              </dd>
+            </div>
+            @if (repositoryUrl(); as url) {
+              <div><dt i18n>Source code</dt><dd><a [href]="url" rel="nofollow noopener noreferrer">{{ hostOf(url) }}</a></dd></div>
+            }
+            @if (projectUrl(); as url) {
+              <div><dt i18n>Website</dt><dd><a [href]="url" rel="nofollow noopener noreferrer">{{ hostOf(url) }}</a></dd></div>
+            }
+            @if (shown.authors.length) {
+              <div><dt i18n>Authors</dt><dd>{{ shown.authors.join(', ') }}</dd></div>
+            }
+            @if (detail.value()?.owners?.length) {
+              <div>
+                <dt i18n>Owners</dt>
+                <dd class="owners">
+                  @for (owner of detail.value()!.owners; track owner) {
+                    <a [routerLink]="['/profiles', owner]">{{ owner }}</a>
+                  }
+                </dd>
+              </div>
+            }
+            @if (shown.tags.length) {
+              <div>
+                <dt i18n>Tags</dt>
+                <dd class="tags">
+                  @for (tag of shown.tags; track tag) {
+                    <a class="tag" routerLink="/packages" [queryParams]="{ q: 'tag:' + tag }">{{ tag }}</a>
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <section>
+          <h2 i18n>File</h2>
+          @if (shown.downloadUrl) {
+            <a class="btn" [href]="shown.downloadUrl" [attr.download]="shown.id + '.' + shown.version + '.vpkg'">
+              <app-icon name="download" />
+              <span>
+                <ng-container i18n>Download</ng-container>
+                @if (shown.size !== null) {
+                  ({{ shown.size | fileSize }})
+                }
+              </span>
+            </a>
+          }
+          @if (shown.sha256) {
+            <div class="hash">
+              <p class="soft small">SHA-256</p>
+              <code class="small break">{{ shown.sha256 }}</code>
+              <app-copy [text]="shown.sha256" label="Copy the SHA-256" i18n-label />
+            </div>
+          }
+        </section>
+
+        @if (info.hasServer) {
+          <section class="actions">
+            @if (mine()) {
+              <a [routerLink]="['/account/packages', shown.id]" i18n>Manage this package</a>
+            }
+            <a [routerLink]="['/report', shown.id]" i18n>Report this package</a>
+          </section>
+        }
+      </aside>
+    </div>
+  } @else {
+    <div class="top" aria-busy="true">
+      <span class="sr-only" role="status" i18n>Loading the package</span>
+      <span class="bone bone--flag"></span>
+      <span class="bone bone--title"></span>
+    </div>
+    <span class="bone bone--install banner"></span>
+    <span class="bone bone--body"></span>
+  }
+</div>

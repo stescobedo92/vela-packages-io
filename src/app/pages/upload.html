@@ -1,0 +1,153 @@
+<div class="wrap page">
+  <h1 i18n>Publish a package</h1>
+
+  @if (!info.hasServer) {
+    <p i18n>
+      This gallery is read-only for now: new packages arrive through a pull request to its repository, where they are reviewed.
+    </p>
+    <ol class="steps">
+      <li>
+        <p i18n>Pack your library. The command writes a .vpkg file to the artifacts folder.</p>
+        <app-command [text]="pack" label="Copy the pack command" i18n-label />
+      </li>
+      <li>
+        <p i18n>Fork the repository and add the file under registry/packages, as its guide explains.</p>
+      </li>
+      <li>
+        <p i18n>Open a pull request. The package appears here when it is merged.</p>
+      </li>
+    </ol>
+    <p><a class="btn btn--main" [href]="contributing" i18n>Read the publishing guide</a></p>
+  } @else if (!session.known()) {
+    <p class="soft" role="status" i18n>One moment…</p>
+  } @else if (!session.signedIn()) {
+    <p i18n>Sign in to upload a package. Everything you publish belongs to your account.</p>
+    <p class="form__actions">
+      <a class="btn btn--main" routerLink="/login" [queryParams]="{ returnUrl: '/upload' }" i18n>Sign in</a>
+      @if (info.site()?.registration === 'open') {
+        <a class="btn" routerLink="/register" [queryParams]="{ returnUrl: '/upload' }" i18n>Register</a>
+      }
+    </p>
+    <ng-container [ngTemplateOutlet]="terminal" />
+  } @else {
+    @if (published(); as published) {
+      <div #result class="notice notice--success" tabindex="-1">
+        <p class="notice__title" i18n>{{ published.id }} {{ published.version }} is published</p>
+        <p i18n>Everybody can install it now.</p>
+        <p class="form__actions">
+          <a class="btn" [routerLink]="['/packages', published.id, published.version]" i18n>See its page</a>
+          <a class="btn btn--quiet" [routerLink]="['/account/packages', published.id]" i18n>Manage it</a>
+        </p>
+      </div>
+    }
+
+    @if (chosen(); as chosen) {
+      <section #review class="review" tabindex="-1" aria-labelledby="review-title">
+        <h2 id="review-title" i18n>Check it before publishing</h2>
+        <dl class="facts">
+          <div><dt i18n>Package</dt><dd class="mono">{{ chosen.archive.id }}</dd></div>
+          <div><dt i18n>Version</dt><dd class="mono">{{ chosen.archive.version }}</dd></div>
+          <div><dt i18n>Kind</dt><dd>{{ kind() }}</dd></div>
+          <div>
+            <dt i18n>Summary</dt>
+            <dd>
+              @if (chosen.archive.summary) {
+                {{ chosen.archive.summary }}
+              } @else {
+                <span class="state state--warning" i18n>Missing</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt i18n>License</dt>
+            <dd>
+              @if (chosen.archive.license) {
+                {{ chosen.archive.license }}
+              } @else {
+                <span class="state state--warning" i18n>Missing</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>README</dt>
+            <dd>
+              @if (chosen.archive.hasReadme) {
+                <ng-container i18n>Included</ng-container>
+              } @else {
+                <span class="state state--warning" i18n>Missing</span>
+              }
+            </dd>
+          </div>
+        </dl>
+        <details>
+          <summary i18n>
+            {chosen.archive.files.length, plural, =1 {1 file} other {{{ chosen.archive.files.length }} files}} in {{ chosen.file.name }}, {{ chosen.file.size | fileSize }}
+          </summary>
+          <ul class="mono small files">
+            @for (name of chosen.archive.files; track name) {
+              <li>{{ name }}</li>
+            }
+          </ul>
+        </details>
+
+        @if (chosen.exists) {
+          <div class="notice notice--danger" role="alert">
+            <p i18n>
+              This version is already published, and versions never change. Raise the version in vela.toml and pack again.
+            </p>
+          </div>
+        } @else {
+          <p i18n>A published version is permanent: you can unlist it later, but not change or delete it.</p>
+        }
+        @if (problem(); as problem) {
+          <div class="notice notice--danger" role="alert"><p>{{ problem }}</p></div>
+        }
+        @if (progress() !== null) {
+          <progress max="100" [value]="progress()" aria-label="Upload" i18n-aria-label></progress>
+        }
+        <div class="form__actions">
+          <button type="button" class="btn btn--main" [disabled]="chosen.exists || progress() !== null" (click)="publish()">
+            @if (progress() === null) {
+              <ng-container i18n>Publish {{ chosen.archive.version }}</ng-container>
+            } @else {
+              <ng-container i18n>Publishing…</ng-container>
+            }
+          </button>
+          <button type="button" class="btn" [disabled]="progress() !== null" (click)="cancel()" i18n>Choose another file</button>
+        </div>
+      </section>
+    } @else {
+      <div
+        class="drop"
+        [class.is-over]="over()"
+        (dragover)="$event.preventDefault(); over.set(true)"
+        (dragleave)="over.set(false)"
+        (drop)="drop($event)"
+      >
+        <app-icon name="upload" />
+        <label for="package-file" i18n>Drop a .vpkg file here, or choose one</label>
+        <input #input id="package-file" type="file" accept=".vpkg" (change)="choose(input.files?.[0])" [attr.aria-describedby]="problem() ? 'file-problem' : 'file-hint'" />
+        <p id="file-hint" class="soft small">
+          @if (info.site(); as site) {
+            <ng-container i18n>At most {{ site.maxPackageBytes | fileSize }}. Nothing is published until you confirm.</ng-container>
+          }
+        </p>
+      </div>
+      @if (problem(); as problem) {
+        <div id="file-problem" class="notice notice--danger" role="alert"><p>{{ problem }}</p></div>
+      }
+    }
+    <ng-container [ngTemplateOutlet]="terminal" />
+  }
+</div>
+
+<ng-template #terminal>
+  <section class="section" aria-labelledby="terminal-title">
+    <h2 id="terminal-title" i18n>From the terminal</h2>
+    <p i18n>
+      This creates the .vpkg file. To publish it from the terminal or from continuous integration, use an API key.
+      <a routerLink="/docs" fragment="publish">Read how</a>.
+    </p>
+    <app-command [text]="pack" label="Copy the pack command" i18n-label />
+  </section>
+</ng-template>
