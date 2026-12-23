@@ -68,7 +68,10 @@ jobs:
           BASE_HREF: /${{ github.event.repository.name }}/
         run: npx ng build --configuration production --base-href "${BASE_HREF}"
 
+      # Set the variable GALLERY_MOVED_TO when the gallery has its own server (deploy/GUIDE.md, "Move from GitHub Pages").
       - name: Prepare Pages artifact (SPA + registry)
+        env:
+          GALLERY_MOVED_TO: ${{ vars.GALLERY_MOVED_TO }}
         run: node scripts/prepare-pages.mjs
 
       - name: Upload Pages artifact
