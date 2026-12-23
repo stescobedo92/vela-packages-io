@@ -6,12 +6,13 @@ import { SiteInfo } from '../core/site';
 import { Command } from './command';
 import { CopyButton } from './copy-button';
 import { Failure } from './failure';
+import { Icon } from './icon';
 import { Tab, Tabs } from './tabs';
 
 /** How to install a version: the most important thing on a package page. */
 @Component({
   selector: 'app-install',
-  imports: [RouterLink, Command, CopyButton, Failure, Tabs],
+  imports: [RouterLink, Command, CopyButton, Failure, Icon, Tabs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './install.html',
   styleUrl: './install.scss',

@@ -1,9 +1,11 @@
 @let item = package();
-<app-package-icon [package]="item" />
+<div class="icon-wrap">
+  <app-package-icon [package]="item" />
+</div>
 <div class="body">
   <p class="name">
-    <a class="mono" [routerLink]="['/packages', item.id]">{{ item.id }}</a>
-    <span class="version mono">{{ item.version }}</span>
+    <a class="mono pkg-link" [routerLink]="['/packages', item.id]">{{ item.id }}</a>
+    <span class="version mono">v{{ item.version }}</span>
     @if (item.verified) {
       <span class="verified" title="The id starts with a prefix reserved for its owner" i18n-title>
         <app-icon name="verified" /><span i18n>Verified</span>
@@ -20,8 +22,14 @@
     <p class="summary">{{ item.summary }}</p>
   }
   @if (!compact()) {
-    <p class="meta">
-      <span>{{ kind() }}</span>
+    <div class="meta">
+      <span class="meta__pill">{{ kind() }}</span>
+      @if (item.license) {
+        <span class="meta__pill mono">{{ item.license }}</span>
+      }
+      @if (owner(); as handle) {
+        <span class="meta__owner mono">&#64;{{ handle }}</span>
+      }
       @if (targets()) {
         <span>{{ targets() }}</span>
       }
@@ -32,13 +40,26 @@
           }
         </span>
       }
-    </p>
+    </div>
+  } @else {
+    <div class="meta meta--compact">
+      <span class="meta__pill">{{ kind() }}</span>
+      @if (item.license) {
+        <span class="mono">{{ item.license }}</span>
+      }
+      @if (owner(); as handle) {
+        <span class="mono">&#64;{{ handle }}</span>
+      }
+    </div>
   }
 </div>
 <div class="numbers">
   @if (item.totalDownloads !== null) {
-    <span class="downloads" i18n>
-      {item.totalDownloads, plural, =1 {1 download} other {{{ item.totalDownloads | number }} downloads}}
+    <span class="downloads">
+      <app-icon name="download" />
+      <ng-container i18n>
+        {item.totalDownloads, plural, =1 {1 download} other {{{ item.totalDownloads | number }} downloads}}
+      </ng-container>
     </span>
   }
   @if (item.updatedAt; as updated) {

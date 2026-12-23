@@ -22,7 +22,7 @@
 .section__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s2) var(--s4);
 }
@@ -31,26 +31,35 @@
 
 .tag {
   display: inline-block;
-  padding: 0.0625rem var(--s2);
-  border-radius: var(--r-control);
+  padding: 0.125rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
   background: var(--sunken);
-  color: var(--ink);
+  color: var(--ink-soft);
   font-size: var(--t-xs);
+  font-weight: 500;
   line-height: 1.5;
   text-decoration: none;
   overflow-wrap: anywhere;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick);
 }
 
 a.tag:hover {
-  color: var(--ink);
-  text-decoration: underline;
+  border-color: var(--link);
+  background: var(--info-wash);
+  color: var(--link);
+  text-decoration: none;
 }
 
 .state {
   display: inline-block;
-  padding: 0 var(--s2);
+  padding: 0.0625rem 0.5rem;
   border: 1px solid currentColor;
-  border-radius: var(--r-control);
+  border-radius: var(--r-pill);
+  background: var(--sunken);
   color: var(--ink-soft);
   font-size: var(--t-xs);
   font-weight: 600;
@@ -59,14 +68,20 @@ a.tag:hover {
 }
 
 .state--warning {
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  background: var(--warning-wash);
   color: var(--warning);
 }
 
 .state--danger {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--danger-wash);
   color: var(--danger);
 }
 
 .state--success {
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  background: var(--success-wash);
   color: var(--success);
 }
 
@@ -77,8 +92,10 @@ a.tag:hover {
   gap: var(--s2);
   padding: var(--s4);
   border: 1px solid var(--line);
+  border-left-width: 4px;
   border-radius: var(--r-block);
   background: var(--info-wash);
+  box-shadow: var(--card-shadow);
 
   > * {
     min-width: 0;
@@ -164,13 +181,10 @@ a.tag:hover {
 }
 
 .rows {
+  display: grid;
+  gap: var(--s3);
   padding: 0;
-  border-top: 1px solid var(--line);
   list-style: none;
-
-  > li {
-    border-bottom: 1px solid var(--line);
-  }
 }
 
 /* Loading ---------------------------------------------------------------- */

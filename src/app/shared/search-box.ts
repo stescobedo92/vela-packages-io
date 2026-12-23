@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
@@ -39,6 +39,9 @@ import { Icon } from './icon';
           (input)="type(box.value)"
           (keydown)="key($event)"
         />
+        @if (!text()) {
+          <kbd class="slash" aria-hidden="true">/</kbd>
+        }
       </span>
       <button type="submit" class="btn btn--main" i18n>Search</button>
       @if (open()) {
@@ -104,6 +107,15 @@ export class SearchBox {
 
   focus(): void {
     this.box().nativeElement.focus();
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  protected slashShortcut(event: KeyboardEvent): void {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+    event.preventDefault();
+    this.focus();
   }
 
   protected type(text: string): void {

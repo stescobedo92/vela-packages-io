@@ -29,15 +29,28 @@
 .drop {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
+  justify-items: center;
   gap: var(--s3);
-  padding: var(--s6) var(--s5);
-  border: 2px dashed var(--line-strong);
+  padding: var(--s7) var(--s5);
+  border: 2px dashed color-mix(in srgb, var(--link) 35%, var(--line-strong));
   border-radius: var(--r-block);
-  background: var(--sunken);
+  background: var(--raised);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+  transition: border-color var(--quick), background-color var(--quick), box-shadow var(--quick);
+
+  &:hover {
+    border-color: var(--link);
+    box-shadow: var(--card-shadow-hover);
+  }
 
   app-icon {
-    font-size: 1.75rem;
+    width: 3rem;
+    height: 3rem;
+    padding: 0.7rem;
+    border-radius: 50%;
+    background: var(--info-wash);
+    color: var(--link);
   }
 
   label {
@@ -73,8 +86,10 @@
   display: grid;
   gap: var(--s4);
   padding: var(--s5);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   border-radius: var(--r-block);
+  background: var(--raised);
+  box-shadow: var(--card-shadow);
 
   &:focus {
     outline: none;

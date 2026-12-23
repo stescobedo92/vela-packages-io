@@ -7,7 +7,7 @@ import { Icon } from './icon';
 import { KIND_LABELS, targetLabel } from './labels';
 import { PackageIcon } from './package-icon';
 
-/** A package in a list. Lists are dense on purpose: they are scanned, not read. */
+/** A package card in a list. Lists are dense on purpose: they are scanned, not read. */
 @Component({
   selector: 'app-package-row',
   imports: [DatePipe, DecimalPipe, RouterLink, AgoPipe, Icon, PackageIcon],
@@ -24,4 +24,5 @@ export class PackageRow {
   protected readonly kind = computed(() => KIND_LABELS[this.package().kind] ?? this.package().kind);
   protected readonly targets = computed(() => this.package().targets.map(targetLabel).join(', '));
   protected readonly tags = computed(() => this.package().tags.slice(0, 5));
+  protected readonly owner = computed(() => this.package().owners[0] ?? null);
 }

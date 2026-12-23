@@ -18,6 +18,7 @@ import { SiteInfo } from '../core/site';
 import { SiteTitle } from '../core/site-title';
 import { load } from '../core/util/load';
 import { Failure } from '../shared/failure';
+import { Icon } from '../shared/icon';
 import { KIND_LABELS, SORT_LABELS, targetLabel } from '../shared/labels';
 import { PackageList } from '../shared/package-list';
 import { Pager } from '../shared/pager';
@@ -25,7 +26,7 @@ import { SearchBox } from '../shared/search-box';
 
 @Component({
   selector: 'app-search',
-  imports: [DecimalPipe, RouterLink, Failure, PackageList, Pager, SearchBox],
+  imports: [DecimalPipe, RouterLink, Failure, Icon, PackageList, Pager, SearchBox],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search.html',
   styleUrl: './search.scss',
@@ -48,6 +49,14 @@ export class Search {
   protected readonly filterCount = computed(() => {
     const { kind, target, prerelease } = this.state();
     return [kind, target, prerelease].filter(Boolean).length;
+  });
+  protected readonly activeKindLabel = computed(() => {
+    const kind = this.state().kind;
+    return kind ? KIND_LABELS[kind] : null;
+  });
+  protected readonly activeTargetLabel = computed(() => {
+    const target = this.state().target;
+    return target ? targetLabel(target) : null;
   });
   protected readonly pastTheEnd = computed(
     () => this.results.value()?.items.length === 0 && this.results.value()!.total > 0,

@@ -1,11 +1,21 @@
 <div class="wrap page">
-  <h1 class="sr-only" i18n>Search packages</h1>
-  <app-search-box
-    inputId="results-search"
-    [value]="state().q"
-    [keepsFilters]="true"
-    (searched)="change({ q: $event })"
-  />
+  <header class="search-hero">
+    <div class="search-hero__top">
+      <h1 i18n>Explore packages</h1>
+      <p class="syntax-hints">
+        <span class="soft" i18n>Syntax:</span>
+        <button type="button" class="syntax-chip" (click)="change({ q: 'id:acme' })"><code>id:acme</code></button>
+        <button type="button" class="syntax-chip" (click)="change({ q: 'tag:http' })"><code>tag:http</code></button>
+        <button type="button" class="syntax-chip" (click)="change({ q: 'owner:tideline' })"><code>owner:tideline</code></button>
+      </p>
+    </div>
+    <app-search-box
+      inputId="results-search"
+      [value]="state().q"
+      [keepsFilters]="true"
+      (searched)="change({ q: $event })"
+    />
+  </header>
 
   <div class="layout">
     <div class="filters">
@@ -16,6 +26,7 @@
         [attr.aria-expanded]="filtersOpen()"
         (click)="filtersOpen.set(!filtersOpen())"
       >
+        <app-icon name="filter" />
         <ng-container i18n>Filters</ng-container>
         @if (filterCount()) {
           <span>({{ filterCount() }})</span>
@@ -23,14 +34,21 @@
       </button>
 
       <form id="filters" [class.is-open]="filtersOpen()" aria-label="Filters" i18n-aria-label (submit)="$event.preventDefault()">
+        <div class="filters__head">
+          <span><app-icon name="filter" /> <strong i18n>Refine</strong></span>
+          @if (filterCount()) {
+            <button type="button" class="reset-link" (click)="clear()" i18n>Reset</button>
+          }
+        </div>
+
         <fieldset>
           <legend i18n>Kind</legend>
-          <label class="choice">
+          <label class="choice" [class.is-picked]="!state().kind">
             <input type="radio" name="kind" value="" [checked]="!state().kind" (change)="change({ kind: '' })" />
             <span i18n>Any kind</span>
           </label>
           @for (kind of kinds; track kind.value) {
-            <label class="choice">
+            <label class="choice" [class.is-picked]="state().kind === kind.value">
               <input
                 type="radio"
                 name="kind"
@@ -45,12 +63,12 @@
 
         <fieldset>
           <legend i18n>Runs on</legend>
-          <label class="choice">
+          <label class="choice" [class.is-picked]="!state().target">
             <input type="radio" name="target" value="" [checked]="!state().target" (change)="change({ target: '' })" />
             <span i18n>Any platform</span>
           </label>
           @for (target of targets; track target.value) {
-            <label class="choice">
+            <label class="choice" [class.is-picked]="state().target === target.value">
               <input
                 type="radio"
                 name="target"
@@ -65,7 +83,7 @@
 
         <fieldset>
           <legend i18n>Versions</legend>
-          <label class="choice">
+          <label class="choice" [class.is-picked]="state().prerelease">
             <input
               #prerelease
               type="checkbox"
@@ -76,10 +94,6 @@
             <span i18n>Include prereleases</span>
           </label>
         </fieldset>
-
-        @if (filterCount()) {
-          <button type="button" class="btn btn--small" (click)="clear()" i18n>Clear filters</button>
-        }
       </form>
     </div>
 
@@ -109,6 +123,35 @@
           </select>
         </label>
       </div>
+
+      @if (state().q || filterCount()) {
+        <div class="active-chips" aria-label="Active filters" i18n-aria-label>
+          @if (state().q; as q) {
+            <button type="button" class="filter-chip" (click)="change({ q: '' })">
+              <span>Query: <strong class="mono">{{ q }}</strong></span>
+              <app-icon name="close" />
+            </button>
+          }
+          @if (activeKindLabel(); as kindLabel) {
+            <button type="button" class="filter-chip" (click)="change({ kind: '' })">
+              <span>{{ kindLabel }}</span>
+              <app-icon name="close" />
+            </button>
+          }
+          @if (activeTargetLabel(); as targetLabel) {
+            <button type="button" class="filter-chip" (click)="change({ target: '' })">
+              <span>{{ targetLabel }}</span>
+              <app-icon name="close" />
+            </button>
+          }
+          @if (state().prerelease) {
+            <button type="button" class="filter-chip" (click)="change({ prerelease: false })">
+              <span i18n>Prereleases</span>
+              <app-icon name="close" />
+            </button>
+          }
+        </div>
+      }
 
       @if (results.error(); as error) {
         <app-failure title="The search did not work" i18n-title [error]="error" (retry)="results.reload()" />

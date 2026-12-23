@@ -1,28 +1,93 @@
 <section class="sail">
+  <svg class="compass" viewBox="0 0 240 240" aria-hidden="true">
+    <circle cx="120" cy="120" r="106" />
+    <circle cx="120" cy="120" r="76" stroke-dasharray="3 5" />
+    <path d="M120 8v224M8 120h224M41 41l158 158M199 41L41 199" />
+    <polygon points="120,22 132,108 218,120 132,132 120,218 108,132 22,120 108,108" />
+  </svg>
   <div class="wrap">
-    <app-hoist [text]="hoisted()" />
-    <h1 i18n>Packages for the Vela language</h1>
-    <app-search-box inputId="home-search" (typed)="typed.set($event)" />
-    <p class="count">
-      @if (stats.value(); as stats) {
-        @if (stats.packages > 0) {
-          <ng-container i18n>
-            {stats.packages, plural, =1 {One package} other {{{ stats.packages | number }} packages}} in
-            {stats.versions, plural, =1 {one version} other {{{ stats.versions | number }} versions}}, with
-            {stats.downloadsLast30Days, plural, =0 {no downloads} =1 {one download} other {{{ stats.downloadsLast30Days | number }} downloads}}
-            in the last 30 days.
-          </ng-container>
+    <div class="hoist-bar">
+      <app-hoist [text]="hoisted()" />
+      <span class="hoist-caption" i18n>International Code of Signals — type below to hoist</span>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <app-icon name="shield" />
+          <span i18n>End-to-end signed package registry</span>
+        </p>
+        <h1 i18n>Packages for the Vela language</h1>
+        <p class="lead" i18n>
+          Discover, verify and publish zero-overhead libraries and command-line tools built for Vela.
+        </p>
+
+        <app-search-box inputId="home-search" (typed)="typed.set($event)" />
+
+        <div class="quick-tags" aria-label="Popular topics" i18n-aria-label>
+          <span class="quick-tags__label" i18n>Explore:</span>
+          @for (tag of quickTags; track tag) {
+            <a class="topic-chip" routerLink="/packages" [queryParams]="{ q: 'tag:' + tag }">#{{ tag }}</a>
+          }
+        </div>
+      </div>
+
+      <div class="hero-aside">
+        <div class="term-card">
+          <div class="term-card__head">
+            <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <div class="term-tabs" role="group" aria-label="Quick start commands" i18n-aria-label>
+              <button
+                type="button"
+                [class.is-on]="quickTab() === 'install'"
+                [attr.aria-pressed]="quickTab() === 'install'"
+                (click)="quickTab.set('install')"
+                i18n
+              >
+                Install
+              </button>
+              <button
+                type="button"
+                [class.is-on]="quickTab() === 'create'"
+                [attr.aria-pressed]="quickTab() === 'create'"
+                (click)="quickTab.set('create')"
+                i18n
+              >
+                Create &amp; pack
+              </button>
+            </div>
+          </div>
+          <div class="term-card__body">
+            <pre><code>{{ quickText() }}</code></pre>
+            <app-copy [text]="quickText()" label="Copy quick start command" i18n-label [main]="true" />
+          </div>
+        </div>
+
+        @if (info.hasServer) {
+          <dl class="telemetry" [attr.aria-busy]="!stats.value()">
+            <div>
+              <dt i18n>Packages</dt>
+              <dd class="numbers">{{ stats.value() ? (stats.value()!.packages | number) : '' }}</dd>
+            </div>
+            <div>
+              <dt i18n>Versions</dt>
+              <dd class="numbers">{{ stats.value() ? (stats.value()!.versions | number) : '' }}</dd>
+            </div>
+            <div>
+              <dt i18n>30d downloads</dt>
+              <dd class="numbers">{{ stats.value() ? (stats.value()!.downloadsLast30Days | number) : '' }}</dd>
+            </div>
+          </dl>
         } @else {
-          <ng-container i18n>This registry has no packages yet.</ng-container>
+          <dl class="telemetry telemetry--single" [attr.aria-busy]="total() === undefined">
+            <div>
+              <dt i18n>Packages in this mirror</dt>
+              <dd class="numbers">{{ total() !== undefined ? (total() | number) : '' }}</dd>
+            </div>
+          </dl>
         }
-      } @else if (!info.hasServer && total() !== undefined) {
-        <ng-container i18n>
-          {total(), plural, =0 {No packages yet.} =1 {One package in this gallery.} other {{{ total() | number }} packages in this gallery.}}
-        </ng-container>
-      } @else {
-        &nbsp;
-      }
-    </p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -41,8 +106,11 @@
       @if (!small()) {
         <section class="section" aria-labelledby="popular-title">
           <div class="section__head">
-            <h2 id="popular-title" i18n>Most downloaded</h2>
-            <a routerLink="/packages" [queryParams]="{ sort: 'downloads' }" i18n>See all by downloads</a>
+            <div class="head-title">
+              <span class="head-badge"><app-icon name="trend" /></span>
+              <h2 id="popular-title" i18n>Most downloaded</h2>
+            </div>
+            <a class="see-all" routerLink="/packages" [queryParams]="{ sort: 'downloads' }" i18n>See all by downloads</a>
           </div>
           @if (popular.error(); as error) {
             <app-failure [error]="error" (retry)="popular.reload()" />
@@ -53,26 +121,45 @@
       }
       <section class="section" aria-labelledby="recent-title">
         <div class="section__head">
-          @if (small()) {
-            <h2 id="recent-title" i18n>Published so far</h2>
-          } @else {
-            <h2 id="recent-title" i18n>Recently updated</h2>
-            <a routerLink="/packages" [queryParams]="{ sort: 'updated' }" i18n>See all by date</a>
+          <div class="head-title">
+            <span class="head-badge"><app-icon name="clock" /></span>
+            @if (small()) {
+              <h2 id="recent-title" i18n>Published so far</h2>
+            } @else {
+              <h2 id="recent-title" i18n>Recently updated</h2>
+            }
+          </div>
+          @if (!small()) {
+            <a class="see-all" routerLink="/packages" [queryParams]="{ sort: 'updated' }" i18n>See all by date</a>
           }
         </div>
         <app-package-list [packages]="recent.value()?.items" [compact]="!small()" [expected]="small() ? 1 : 6" />
       </section>
     </div>
 
-    <section class="section publish" aria-labelledby="publish-title">
-      <div>
-        <h2 id="publish-title" i18n>Publish your own</h2>
+    <section class="publish-banner" aria-labelledby="publish-title">
+      <div class="publish-banner__copy">
+        <span class="publish-banner__eyebrow" i18n>Ship to the ecosystem</span>
+        <h2 id="publish-title" i18n>Publish your own package</h2>
         <p class="soft" i18n>
-          Pack a library with the Vela CLI, then upload the file here or push it from the terminal.
-          <a routerLink="/docs" fragment="publish">Read how to publish</a>.
+          Pack any Vela library into a signed <code>.vpkg</code> archive and publish from the web or your CI pipeline.
         </p>
+        <ol class="pipeline" aria-label="Publishing steps" i18n-aria-label>
+          <li><span>1</span><code class="mono">vela new</code></li>
+          <li><span>2</span><code class="mono">vela package pack</code></li>
+          <li><span>3</span><code class="mono">vela package push</code></li>
+        </ol>
+        <div class="publish-banner__actions">
+          <a class="btn btn--main" routerLink="/upload">
+            <app-icon name="upload" />
+            <span i18n>Publish a package</span>
+          </a>
+          <a class="btn" routerLink="/docs" fragment="publish" i18n>Read publishing guide</a>
+        </div>
       </div>
-      <app-command [text]="pack" label="Copy the pack command" i18n-label />
+      <div class="publish-banner__cmd">
+        <app-command [text]="pack" label="Copy the pack command" i18n-label />
+      </div>
     </section>
   }
 </div>

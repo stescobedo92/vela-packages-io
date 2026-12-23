@@ -1,11 +1,16 @@
 <header>
   <div class="wrap bar">
     <a routerLink="/" class="brand">
-      <svg viewBox="0 0 28 28" aria-hidden="true">
-        <path class="main" d="M15 1v22h12z" />
-        <path class="jib" d="M12 7v16H1z" />
-      </svg>
-      <span>Vela Packages</span>
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28">
+          <path class="main" d="M15 1v22h12z" />
+          <path class="jib" d="M12 7v16H1z" />
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span>Vela</span>
+        <span class="brand__sub">Packages</span>
+      </span>
     </a>
 
     @if (showsSearch()) {
@@ -27,11 +32,14 @@
     <div id="site-menu" class="links" [class.is-open]="menu() === 'site'">
       <nav aria-label="Site" i18n-aria-label>
         <a routerLink="/packages" routerLinkActive="is-current" ariaCurrentWhenActive="page" i18n>Packages</a>
-        <a routerLink="/upload" routerLinkActive="is-current" ariaCurrentWhenActive="page" i18n>Publish</a>
         @if (info.hasServer) {
           <a routerLink="/stats" routerLinkActive="is-current" ariaCurrentWhenActive="page" i18n>Statistics</a>
         }
         <a routerLink="/docs" routerLinkActive="is-current" ariaCurrentWhenActive="page" i18n>Docs</a>
+        <a routerLink="/upload" routerLinkActive="is-current" ariaCurrentWhenActive="page" class="publish-link">
+          <app-icon name="upload" />
+          <span i18n>Publish</span>
+        </a>
       </nav>
 
       <button type="button" class="btn btn--quiet theme" (click)="theme.toggle()">

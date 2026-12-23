@@ -1,9 +1,18 @@
 <section class="box" aria-label="Install" i18n-aria-label>
-  <app-tabs group="install" label="Ways to install" i18n-label [tabs]="tabs" [(selected)]="selected" />
+  <div class="box__head">
+    <span class="box__badge">
+      <app-icon name="terminal" />
+      <span i18n>Install</span>
+    </span>
+    <app-tabs group="install" label="Ways to install" i18n-label [tabs]="tabs" [(selected)]="selected" />
+  </div>
   <div id="install-panel" class="panel" role="tabpanel" [attr.aria-labelledby]="'install-' + selected()">
     @if (info.error(); as error) {
       <app-failure [error]="error" (retry)="info.load()" />
     } @else {
+      @if (selected() !== 'manifest') {
+        <span class="prompt mono" aria-hidden="true">$</span>
+      }
       <pre><code>{{ text() || ' ' }}</code></pre>
       <app-copy [text]="text()" label="Copy the install command" i18n-label [main]="true" />
     }
@@ -29,7 +38,7 @@
 </section>
 
 @if (trust(); as command) {
-  <details>
+  <details class="setup-details">
     <summary i18n>First time with this registry? Set it up once on this computer</summary>
     <div class="once">
       <p i18n>

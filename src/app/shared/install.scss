@@ -4,32 +4,67 @@
 }
 
 .box {
-  --tab-line: rgb(168 181 207 / 0.3);
+  --tab-line: transparent;
   --tab-soft: var(--terminal-soft);
   --tab-ink: var(--terminal-ink);
   --tab-mark: var(--flag-yellow);
   --focus: var(--flag-yellow);
 
-  padding: var(--s2) var(--s5) var(--s4);
-  border: 1px solid var(--terminal-line);
+  overflow: hidden;
+  border: 1px solid rgb(168 181 207 / 0.22);
   border-radius: var(--r-block);
-  background: var(--terminal);
+  background: #0a1426;
   color: var(--terminal-ink);
+  box-shadow: 0 8px 24px rgb(7 14 28 / 0.16);
+}
+
+.box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding: 0 var(--s4);
+  border-bottom: 1px solid rgb(168 181 207 / 0.16);
+  background: #0e1b33;
+
+  app-tabs {
+    border-bottom: 0;
+  }
+}
+
+.box__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: var(--s2);
+  color: #ffd766;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .panel {
   display: flex;
   align-items: center;
-  gap: var(--s4);
-  min-height: 5.5rem;
-  padding-block: var(--s4) var(--s3);
+  gap: var(--s3);
+  min-height: 4.25rem;
+  padding: var(--s3) var(--s4);
+}
+
+.prompt {
+  color: #ffc72c;
+  font-size: var(--t-m);
+  font-weight: 700;
+  user-select: none;
 }
 
 pre {
   flex: 1;
   min-width: 0;
   overflow-x: auto;
-  font-size: var(--t-l);
+  font-size: var(--t-m);
   font-weight: 500;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -38,7 +73,25 @@ pre {
 
 .about {
   min-height: 1.5em;
-  color: var(--terminal-soft);
+  padding: 0.55rem var(--s4);
+  border-top: 1px solid rgb(168 181 207 / 0.12);
+  background: #0d182d;
+  color: #b8c6e0;
+  font-size: var(--t-xs);
+
+  code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: #1a2b4c;
+    color: #f0f4fc;
+  }
+}
+
+.setup-details {
+  padding: 0.6rem var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-block);
+  background: var(--raised);
   font-size: var(--t-s);
 }
 
@@ -55,16 +108,12 @@ summary {
 }
 
 @media (max-width: 40rem) {
-  .box {
-    padding-inline: var(--s4);
-  }
-
   .panel {
     flex-direction: column;
     align-items: stretch;
   }
 
-  pre {
-    font-size: var(--t-m);
+  .prompt {
+    display: none;
   }
 }

@@ -12,17 +12,18 @@
   --flag-white: #ffffff;
   --flag-ink: #0d1b33;
 
-  --page: light-dark(#ffffff, #0f1a30);
-  --sunken: light-dark(#f1f4f9, #0a1324);
-  --raised: light-dark(#ffffff, #18243f);
-  --ink: light-dark(#0d1b33, #e9eefa);
-  --ink-soft: light-dark(#4b5a75, #a8b5cf);
-  --line: light-dark(#d9e0ea, #2a3857);
-  --line-strong: light-dark(#76859e, #7788a8);
+  --page: light-dark(#f6f8fc, #091120);
+  --sunken: light-dark(#eaf0f8, #0f1a30);
+  --raised: light-dark(#ffffff, #121e36);
+  --raised-alt: light-dark(#fdfefe, #172644);
+  --ink: light-dark(#0b182e, #eef3fc);
+  --ink-soft: light-dark(#475874, #9fb0ce);
+  --line: light-dark(#d6dfec, #233352);
+  --line-strong: light-dark(#8c9bb3, #4c6085);
 
-  --link: light-dark(#0b4aa8, #8fbaff);
+  --link: light-dark(#0e49a8, #82b4ff);
   --chart: light-dark(#1451b4, #5b93f0);
-  --link-hover: light-dark(#07357c, #b9d4ff);
+  --link-hover: light-dark(#083278, #b5d2ff);
   --focus: light-dark(#0b4aa8, #ffc72c);
 
   --action: #ffc72c;
@@ -39,13 +40,13 @@
   --info-wash: light-dark(#eaf1fc, #152a4d);
 
   /* Hero of the home page: a yellow sail by day, the night sea in the dark theme. */
-  --sail: light-dark(#ffc72c, #18243f);
-  --sail-ink: light-dark(#0d1b33, #e9eefa);
-  --sail-soft: light-dark(#3a3416, #a8b5cf);
+  --sail: light-dark(#ffc72c, #0f1f3c);
+  --sail-ink: light-dark(#0d1b33, #eef3fc);
+  --sail-soft: light-dark(#2e2a12, #b8c6e0);
 
   /* Terminal blocks stay dark in both themes. */
-  --terminal: light-dark(#0d1b33, #070e1c);
-  --terminal-line: light-dark(#0d1b33, #2f3f61);
+  --terminal: light-dark(#0a1426, #070e1c);
+  --terminal-line: light-dark(#1f3154, #2f3f61);
   --terminal-ink: #f0f4fc;
   --terminal-soft: #a8b5cf;
 
@@ -69,11 +70,20 @@
   --s7: 3rem;
   --s8: 4.5rem;
 
-  /* Two radii: controls and blocks. Flags and rows have none. */
-  --r-control: 4px;
-  --r-block: 8px;
+  /* Radii for controls, blocks and pills. Signal flags have none. */
+  --r-control: 7px;
+  --r-block: 12px;
+  --r-pill: 999px;
 
-  /* Only things that float over the page cast a shadow. */
+  /* Elevation tokens for cards and floating menus. */
+  --card-shadow: light-dark(
+    0 1px 2px rgb(13 27 51 / 0.04),
+    0 1px 2px rgb(2 6 16 / 0.45)
+  );
+  --card-shadow-hover: light-dark(
+    0 8px 22px rgb(13 27 51 / 0.08),
+    0 10px 26px rgb(2 6 16 / 0.6)
+  );
   --float: 0 1px 2px rgb(7 14 28 / 0.12), 0 12px 32px rgb(7 14 28 / 0.18);
 
   --quick: 120ms;
@@ -81,7 +91,7 @@
 
   --width: 76rem;
   --gutter: clamp(1rem, 4vw, 2.5rem);
-  --header: 4rem;
+  --header: 4.25rem;
 }
 
 :root[data-theme='light'] {

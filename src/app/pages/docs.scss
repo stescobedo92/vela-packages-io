@@ -6,15 +6,37 @@
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2) var(--s5);
+  gap: 0.25rem;
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-block);
+  background: var(--raised);
+  box-shadow: var(--card-shadow);
+
+  a {
+    padding: 0.4rem 0.65rem;
+    border-left: 2px solid transparent;
+    border-radius: 0 6px 6px 0;
+    color: var(--ink-soft);
+    font-size: var(--t-s);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--quick), border-color var(--quick), color var(--quick);
+
+    &:hover {
+      border-left-color: var(--flag-yellow);
+      background: var(--sunken);
+      color: var(--ink);
+    }
+  }
 }
 
 .text {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s6);
+  gap: var(--s5);
   min-width: 0;
-  max-width: 46rem;
+  max-width: 48rem;
 }
 
 /* Not transparent: hidden commands cannot be read, selected or copied. */
@@ -26,6 +48,11 @@ section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s4);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-block);
+  background: var(--raised);
+  box-shadow: var(--card-shadow);
 }
 
 h2,
@@ -49,14 +76,36 @@ ul {
   gap: var(--s3);
 }
 
-ol li {
-  > * + * {
-    margin-top: var(--s3);
-  }
+ol {
+  counter-reset: step;
+  padding-left: 0;
+  list-style: none;
 
-  &::marker {
-    font-size: var(--t-l);
-    font-weight: 700;
+  li {
+    position: relative;
+    counter-increment: step;
+    padding-left: 2.5rem;
+
+    > * + * {
+      margin-top: var(--s3);
+    }
+
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
+      background: var(--flag-yellow);
+      color: var(--flag-ink);
+      font-size: var(--t-s);
+      font-weight: 800;
+    }
   }
 }
 
@@ -84,9 +133,19 @@ p code {
   }
 }
 
+@media (max-width: 34rem) {
+  section {
+    padding: var(--s4);
+  }
+
+  .fields div {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (min-width: 62rem) {
   .page {
-    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-columns: 14rem minmax(0, 1fr);
     align-items: start;
   }
 

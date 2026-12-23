@@ -17,12 +17,36 @@
     <h1 class="mono">{{ id() }}</h1>
     <app-failure [error]="error" (retry)="requested.reload()" />
   } @else if (shown(); as shown) {
+    <nav class="crumbs" aria-label="Breadcrumb" i18n-aria-label>
+      <a routerLink="/packages" i18n>Packages</a>
+      <span aria-hidden="true">/</span>
+      <span class="mono">{{ shown.id }}</span>
+    </nav>
+
     <header class="top">
-      <app-package-icon [package]="shown" />
+      <div class="emblem">
+        <app-package-icon [package]="shown" />
+      </div>
       <div class="title">
-        <h1 class="mono">{{ shown.id }}</h1>
+        <div class="title__row">
+          <h1 class="mono">{{ shown.id }}</h1>
+          <div class="quick-links">
+            @if (repositoryUrl(); as url) {
+              <a class="btn btn--small" [href]="url" rel="nofollow noopener noreferrer">
+                <span i18n>Repository</span>
+                <app-icon name="external" />
+              </a>
+            }
+            @if (shown.downloadUrl) {
+              <a class="btn btn--small" [href]="shown.downloadUrl" [attr.download]="shown.id + '.' + shown.version + '.vpkg'">
+                <app-icon name="package" />
+                <span>.vpkg</span>
+              </a>
+            }
+          </div>
+        </div>
         <p class="facts-line">
-          <span class="mono">{{ shown.version }}</span>
+          <span class="ver-badge mono">v{{ shown.version }}</span>
           @if (shown.prerelease) {
             <span class="state" i18n>Prerelease</span>
           }
@@ -36,6 +60,10 @@
             <span class="verified" title="The id starts with a prefix reserved for its owner" i18n-title>
               <app-icon name="verified" /><span i18n>Verified</span>
             </span>
+          }
+          <span class="meta-chip">{{ kind() }}</span>
+          @if (license(); as lic) {
+            <span class="meta-chip mono">{{ lic.id }}</span>
           }
         </p>
       </div>
@@ -137,13 +165,13 @@
               @if (shown.dependencies.length) {
                 <table class="table">
                   <thead>
-                    <tr><th scope="col" i18n>Package</th><th scope="col" i18n>Accepted versions</th></tr>
+                    <tr><th scope="col" i18n>Package</th><th scope="col" class="num" i18n>Accepted versions</th></tr>
                   </thead>
                   <tbody>
                     @for (dependency of shown.dependencies; track dependency.id) {
                       <tr>
                         <th scope="row"><a class="mono" [routerLink]="['/packages', dependency.id]">{{ dependency.id }}</a></th>
-                        <td class="mono">{{ dependency.range }}</td>
+                        <td class="mono num">{{ dependency.range }}</td>
                       </tr>
                     }
                   </tbody>
@@ -317,6 +345,7 @@
       </aside>
     </div>
   } @else {
+    <div class="crumbs-bone"><span class="bone"></span></div>
     <div class="top" aria-busy="true">
       <span class="sr-only" role="status" i18n>Loading the package</span>
       <span class="bone bone--flag"></span>
