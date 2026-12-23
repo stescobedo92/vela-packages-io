@@ -45,7 +45,7 @@ vela package source https://stescobedo92.github.io/vela-packages-io/registry/v3/
 vela package add vela.std.cli@^0.1.0
 ```
 
-`vela package trust` came after Vela 0.7.0.
+These commands need Vela 0.8.0 or later.
 
 ## Sign the feed
 
