@@ -1,0 +1,115 @@
+<header class="page__head">
+  <h1 i18n>API keys</h1>
+  <p i18n>A key lets the CLI or a build server publish in your name, without your password.</p>
+</header>
+
+@if (created(); as key) {
+  <div #secret class="notice notice--success section" tabindex="-1">
+    <h2 class="notice__title" i18n>Key "{{ key.name }}" created</h2>
+    <p i18n>Copy it now: this is the only time it is shown.</p>
+    <p class="secret">
+      <code class="break">{{ key.secret }}</code>
+      <app-copy [text]="key.secret" label="Copy the API key" i18n-label />
+    </p>
+    <p i18n>To save it on this computer for <code>vela package push</code>, run this and paste the key when it asks:</p>
+    <app-command [text]="loginCommand()" label="Copy the login command" i18n-label />
+  </div>
+}
+
+<section class="section" aria-labelledby="new-key-title">
+  <h2 id="new-key-title" i18n>Create a key</h2>
+  <form class="form" novalidate aria-labelledby="new-key-title" (submit)="create($event)">
+    <app-form-error [message]="form.message()" />
+    <app-text-field
+      inputId="key-name" label="Name" i18n-label hint="For example, the computer or the workflow that uses it." i18n-hint [maxlength]="100"
+      [(value)]="name" [error]="form.fields()['name']" />
+
+    <fieldset class="field" [attr.aria-describedby]="form.fields()['scopes'] ? 'scopes-error' : null">
+      <legend i18n>What it may do</legend>
+      @for (scope of scopeOptions; track scope.value; let first = $first) {
+        <label class="choice">
+          <input
+            #box type="checkbox" name="scopes" [value]="scope.value" [checked]="scopes().includes(scope.value)"
+            [attr.aria-invalid]="first && !!form.fields()['scopes']" (change)="toggle(scope.value, box.checked)" />
+          <span>{{ scope.label }}</span>
+        </label>
+      }
+      @if (form.fields()['scopes']; as error) {
+        <p id="scopes-error" class="field__error">{{ error }}</p>
+      }
+    </fieldset>
+
+    <app-text-field
+      inputId="key-pattern" label="Packages" i18n-label hint="A package id, or a pattern such as acme.*. An asterisk alone means all of yours." i18n-hint
+      [mono]="true" [maxlength]="200" [(value)]="pattern" [error]="form.fields()['pattern']" />
+
+    <div class="field">
+      <label for="key-days" i18n>Expires after</label>
+      <select #lifetime id="key-days" class="input" (change)="days.set(+lifetime.value)">
+        @for (option of lifetimes; track option) {
+          <option [value]="option" [selected]="option === days()" i18n>{{ option }} days</option>
+        }
+      </select>
+    </div>
+
+    @if (askPassword()) {
+      <app-text-field
+        inputId="key-password" label="Password" i18n-label type="password" autocomplete="current-password"
+        hint="Creating a key needs it when some minutes have passed since you signed in." i18n-hint
+        [(value)]="password" [error]="form.fields()['password']" />
+    }
+
+    <div class="form__actions">
+      <button type="submit" class="btn btn--main" [disabled]="form.busy()" i18n>Create key</button>
+    </div>
+  </form>
+</section>
+
+<section class="section" aria-labelledby="keys-title">
+  <h2 id="keys-title" i18n>Your keys</h2>
+  @if (revokeError(); as message) {
+    <div class="notice notice--danger" role="alert"><p>{{ message }}</p></div>
+  }
+  @if (keys.error(); as error) {
+    <app-failure [error]="error" (retry)="keys.reload()" />
+  } @else if (keys.value(); as list) {
+    @if (list.length) {
+      <ul class="rows keys">
+        @for (key of list; track key.id) {
+          <li class="key">
+            <div>
+              <h3>
+                {{ key.name }}
+                @if (expired(key)) {
+                  <span class="state state--warning" i18n>Expired</span>
+                }
+              </h3>
+              <dl>
+                <div><dt i18n>Permissions</dt><dd>{{ scopesOf(key) }}</dd></div>
+                <div><dt i18n>Packages</dt><dd class="mono">{{ key.pattern }}</dd></div>
+                <div><dt i18n>Expires</dt><dd><app-date [value]="key.expiresAt" /></dd></div>
+                <div>
+                  <dt i18n>Last used</dt>
+                  <dd>
+                    @if (key.lastUsedAt; as used) {
+                      <app-date [value]="used" />
+                    } @else {
+                      <ng-container i18n>Never</ng-container>
+                    }
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <button type="button" class="btn btn--small btn--danger" (click)="revoke(key)">
+              <ng-container i18n>Revoke</ng-container><span class="sr-only">&nbsp;{{ key.name }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p i18n>You have no keys.</p>
+    }
+  } @else {
+    <p class="soft" role="status" i18n>Loading your keys…</p>
+  }
+</section>

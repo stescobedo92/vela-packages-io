@@ -1,0 +1,107 @@
+# The web server of the gallery. compose.yaml gives the values with {$...}.
+{
+	admin off
+	persist_config off
+	servers {
+		timeouts {
+			read_header 10s
+			# The registry gives up an upload after 10 minutes, or sooner when it is too slow, and says why. This is a little
+			# longer, so it only cuts what the registry did not.
+			read_body 11m
+			idle 2m
+		}
+	}
+}
+
+(registry) {
+	reverse_proxy registry:8080 {
+		# Waits while the registry restarts, for example during an update.
+		lb_try_duration 10s
+		lb_try_interval 250ms
+	}
+}
+
+# For the container's health check; it cannot be reached from outside.
+http://127.0.0.1:2020 {
+	bind 127.0.0.1
+	respond "ok"
+}
+
+# A domain name gets a certificate, HTTP/2, HTTP/3 and a redirect from http. An address with http:// gets none of them.
+{$SITE_ADDRESS} {
+	log {
+		format filter {
+			# Caddy hides cookies and Authorization on its own, but not this one.
+			request>headers>X-Vela-Apikey delete
+		}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Cross-Origin-Opener-Policy same-origin
+		Permissions-Policy "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+		-Server
+	}
+	@secure protocol https
+	header @secure Strict-Transport-Security "max-age=31536000"
+
+	@registry path /api/* /v3/* /health
+	handle @registry {
+		# The registry has the same limits; refusing here saves it from reading the rest.
+		@publish path /api/v2/package
+		handle @publish {
+			request_body {
+				max_size {$MAX_UPLOAD}
+			}
+			import registry
+		}
+		handle {
+			request_body {
+				max_size 1MB
+			}
+			encode zstd gzip
+			import registry
+		}
+	}
+
+	handle {
+		root * /srv
+
+		# The name changes with the content, so a browser never has to ask again. After an update the old names give 404,
+		# not the page below: the gallery then loads itself again.
+		@hashed path_regexp ^/(?:[a-z-]+-[A-Z0-9]{8}\.(?:js|css)|media/[^/]+)$
+		handle @hashed {
+			@found file
+			header @found Cache-Control "public, max-age=31536000, immutable"
+			file_server {
+				precompressed br gzip
+			}
+		}
+
+		@asset path /theme.js /favicon.svg /icon.png /robots.txt
+		handle @asset {
+			header Cache-Control "public, max-age=3600"
+			file_server {
+				precompressed br gzip
+			}
+		}
+
+		handle /config.json {
+			header Cache-Control no-cache
+			file_server
+		}
+
+		# Every other address belongs to the gallery. The nonce is new in each response.
+		handle {
+			rewrite * /index.html
+			header {
+				Cache-Control no-cache
+				Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'nonce-{http.request.uuid}'; img-src 'self' https:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types angular dompurify"
+			}
+			encode zstd gzip
+			templates
+			file_server
+		}
+	}
+}

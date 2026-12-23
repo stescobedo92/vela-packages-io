@@ -1,0 +1,125 @@
+/* Documents written by publishers. The nodes are created outside Angular's templates, so the styles are global. */
+.markdown {
+  max-width: 46rem;
+  overflow-wrap: anywhere;
+
+  > * + * {
+    margin-top: var(--s4);
+  }
+
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-top: var(--s6);
+    scroll-margin-top: calc(var(--header) + var(--s4));
+    font-stretch: 100%;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: var(--t-xl);
+  }
+
+  h3 {
+    font-size: var(--t-l);
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: var(--t-m);
+  }
+
+  ul,
+  ol {
+    padding-left: 1.5em;
+  }
+
+  li + li,
+  li > :is(ul, ol) {
+    margin-top: var(--s1);
+  }
+
+  li::marker {
+    color: var(--ink-soft);
+  }
+
+  code {
+    padding: 0.1em 0.35em;
+    border-radius: var(--r-control);
+    background: var(--sunken);
+    font-size: 0.9em;
+  }
+
+  pre {
+    width: max-content;
+    min-width: 100%;
+    padding: var(--s4);
+  }
+
+  pre code {
+    padding: 0;
+    background: none;
+    font-size: var(--t-s);
+    line-height: 1.6;
+    overflow-wrap: normal;
+  }
+
+  blockquote {
+    margin-inline: 0;
+    padding-left: var(--s4);
+    border-left: 2px solid var(--line-strong);
+    color: var(--ink-soft);
+  }
+
+  hr {
+    margin-block: var(--s6);
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  img {
+    display: inline-block;
+    height: auto;
+    vertical-align: middle;
+  }
+
+  table {
+    border-collapse: collapse;
+    font-size: var(--t-s);
+  }
+
+  th,
+  td {
+    min-width: 5rem;
+    padding: var(--s2) var(--s3);
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--sunken);
+  }
+}
+
+.markdown__scroll {
+  overflow-x: auto;
+  border-radius: var(--r-block);
+
+  &:has(> pre) {
+    border: 1px solid var(--line);
+    background: var(--sunken);
+  }
+
+  code {
+    padding: 0;
+    background: none;
+    overflow-wrap: normal;
+  }
+}

@@ -1,15 +1,1 @@
-{
-  "version": "3.0.0",
-  "resources": [
-    {
-      "@id": "./query/packages.json",
-      "@type": "PackageBaseAddress/3.0.0",
-      "comment": "Vela static package index for GitHub Pages"
-    },
-    {
-      "@id": "./query/packages.json",
-      "@type": "SearchQueryService",
-      "comment": "Flat search document regenerated on publish"
-    }
-  ]
-}
+{"version":"3.0.0","resources":[{"@id":"https://stescobedo92.github.io/vela-packages-io/registry/v3/","@type":"PackageBaseAddress/3.0.0"},{"@id":"https://stescobedo92.github.io/vela-packages-io/registry/v3/tuf/","@type":"TufRepository/1.0.0"},{"@id":"https://stescobedo92.github.io/vela-packages-io/registry/v3/search.json","@type":"SearchDocument/1.0.0"}]}

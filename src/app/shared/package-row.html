@@ -1,0 +1,47 @@
+@let item = package();
+<app-package-icon [package]="item" />
+<div class="body">
+  <p class="name">
+    <a class="mono" [routerLink]="['/packages', item.id]">{{ item.id }}</a>
+    <span class="version mono">{{ item.version }}</span>
+    @if (item.verified) {
+      <span class="verified" title="The id starts with a prefix reserved for its owner" i18n-title>
+        <app-icon name="verified" /><span i18n>Verified</span>
+      </span>
+    }
+    @if (item.listed === false) {
+      <span class="state" i18n>Unlisted</span>
+    }
+    @if (item.deprecated) {
+      <span class="state state--warning" i18n>Deprecated</span>
+    }
+  </p>
+  @if (item.summary) {
+    <p class="summary">{{ item.summary }}</p>
+  }
+  @if (!compact()) {
+    <p class="meta">
+      <span>{{ kind() }}</span>
+      @if (targets()) {
+        <span>{{ targets() }}</span>
+      }
+      @if (tags().length) {
+        <span class="tags">
+          @for (tag of tags(); track tag) {
+            <a class="tag" routerLink="/packages" [queryParams]="{ q: 'tag:' + tag }">{{ tag }}</a>
+          }
+        </span>
+      }
+    </p>
+  }
+</div>
+<div class="numbers">
+  @if (item.totalDownloads !== null) {
+    <span class="downloads" i18n>
+      {item.totalDownloads, plural, =1 {1 download} other {{{ item.totalDownloads | number }} downloads}}
+    </span>
+  }
+  @if (item.updatedAt; as updated) {
+    <time [attr.datetime]="updated" [title]="updated | date: 'medium'" i18n>Updated {{ updated | ago }}</time>
+  }
+</div>

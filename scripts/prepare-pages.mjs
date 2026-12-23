@@ -1,37 +1,56 @@
 #!/usr/bin/env node
 /**
- * Prepares the Angular browser build for GitHub Pages:
- * - SPA fallback (404.html)
- * - .nojekyll
- * - copies static registry feed next to the app
+ * Turns the production build into the read-only site for GitHub Pages: it selects the static feed, copies that feed
+ * next to the site, and adds the page that Pages serves for addresses that only the app knows.
+ *
+ * With GALLERY_MOVED_TO=https://packages.example.com the pages send visitors to the same address on that site instead. The
+ * feed stays, because projects that installed from it have its URL in their vela.toml and vela.lock.
  */
-import {
-  copyFileSync,
-  cpSync,
-  existsSync,
-  mkdirSync,
-  writeFileSync,
-} from 'node:fs';
-import { join, dirname } from 'node:path';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addPreloads } from './preload.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const browserDir = join(root, 'dist', 'vela-gallery', 'browser');
-const registrySrc = join(root, 'registry');
+const site = process.argv[2] ?? join(root, 'dist', 'vela-gallery', 'browser');
 
-if (!existsSync(join(browserDir, 'index.html'))) {
-  console.error(`Missing build output: ${browserDir}/index.html`);
+if (!existsSync(join(site, 'index.html'))) {
+  console.error(`There is no build in ${site}. Run "npm run build:pages".`);
   process.exit(1);
 }
 
-copyFileSync(join(browserDir, 'index.html'), join(browserDir, '404.html'));
-writeFileSync(join(browserDir, '.nojekyll'), '');
+writeFileSync(join(site, 'config.json'), `${JSON.stringify({ feed: 'static' }, null, 2)}\n`);
 
-const registryDest = join(browserDir, 'registry');
-mkdirSync(registryDest, { recursive: true });
-cpSync(registrySrc, registryDest, { recursive: true });
+// Pages cannot send a Content-Security-Policy with a nonce, so the placeholder of the server is removed.
+const app = readFileSync(join(site, 'index.html'), 'utf8').replace(/ (ngcsp)?nonce="__CSP_NONCE__"/gi, '');
+const movedTo = process.env.GALLERY_MOVED_TO;
+const index = movedTo ? redirect(new URL(movedTo).origin, /<base href="([^"]*)"/.exec(app)?.[1] ?? '/') : addPreloads(app, site);
+writeFileSync(join(site, 'index.html'), index);
+writeFileSync(join(site, '404.html'), index);
+writeFileSync(join(site, '.nojekyll'), '');
 
-console.log('GitHub Pages artifacts ready in dist/vela-gallery/browser');
-console.log('  - 404.html (SPA fallback)');
-console.log('  - .nojekyll');
-console.log('  - registry/ (package feed + uploads)');
+for (const name of ['packages', 'v3']) {
+  cpSync(join(root, 'registry', name), join(site, 'registry', name), { recursive: true });
+}
+
+console.log(`GitHub Pages site ready in ${site}${movedTo ? `; it sends visitors to ${movedTo}` : ''}`);
+
+function redirect(origin, base) {
+  if (!origin.startsWith('https://')) throw new Error('GALLERY_MOVED_TO must start with https://.');
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Vela Packages has moved</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="${origin}/" />
+    <script>
+      location.replace(${JSON.stringify(origin)} + '/' + location.pathname.slice(${base.length}) + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <p>Vela Packages has moved to <a href="${origin}/">${origin}</a>.</p>
+  </body>
+</html>
+`;
+}

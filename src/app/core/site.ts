@@ -1,0 +1,39 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { ApiError } from './api/api-error';
+import { Site } from './api/models';
+import { RegistryClient } from './api/registry-client';
+import { commandsFor } from './commands';
+import { APP_CONFIG } from './config/app-config';
+
+/** Facts about this registry that the pages need to write correct commands. Requested once. */
+@Injectable({ providedIn: 'root' })
+export class SiteInfo {
+  private readonly client = inject(RegistryClient);
+
+  /** Whether there is a registry server: accounts, uploads, download counts and statistics. */
+  readonly hasServer = inject(APP_CONFIG).feed === 'server';
+
+  private readonly loaded = signal<Site | undefined>(undefined);
+  readonly error = signal<ApiError | undefined>(undefined);
+  readonly site = this.loaded.asReadonly();
+  readonly source = computed(() => this.loaded()?.sourceUrl);
+  readonly commands = computed(() => {
+    const source = this.source();
+    return source ? commandsFor(source) : null;
+  });
+  /** Null while unknown and when the registry does not sign its packages. */
+  readonly fingerprint = computed(() => this.loaded()?.tufRootFingerprint || null);
+  readonly unsigned = computed(() => !!this.loaded() && !this.fingerprint());
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    this.error.set(undefined);
+    this.client.site().subscribe({
+      next: (site) => this.loaded.set(site),
+      error: (error: unknown) => this.error.set(ApiError.from(error)),
+    });
+  }
+}

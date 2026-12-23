@@ -1,0 +1,78 @@
+<section class="sail">
+  <div class="wrap">
+    <app-hoist [text]="hoisted()" />
+    <h1 i18n>Packages for the Vela language</h1>
+    <app-search-box inputId="home-search" (typed)="typed.set($event)" />
+    <p class="count">
+      @if (stats.value(); as stats) {
+        @if (stats.packages > 0) {
+          <ng-container i18n>
+            {stats.packages, plural, =1 {One package} other {{{ stats.packages | number }} packages}} in
+            {stats.versions, plural, =1 {one version} other {{{ stats.versions | number }} versions}}, with
+            {stats.downloadsLast30Days, plural, =0 {no downloads} =1 {one download} other {{{ stats.downloadsLast30Days | number }} downloads}}
+            in the last 30 days.
+          </ng-container>
+        } @else {
+          <ng-container i18n>This registry has no packages yet.</ng-container>
+        }
+      } @else if (!info.hasServer && total() !== undefined) {
+        <ng-container i18n>
+          {total(), plural, =0 {No packages yet.} =1 {One package in this gallery.} other {{{ total() | number }} packages in this gallery.}}
+        </ng-container>
+      } @else {
+        &nbsp;
+      }
+    </p>
+  </div>
+</section>
+
+<div class="wrap page">
+  @if (recent.status() === 'error') {
+    <app-failure [error]="recent.error()!" (retry)="recent.reload(); popular.reload(); stats.reload()" />
+  } @else if (empty()) {
+    <section class="section first" aria-labelledby="first-title">
+      <h2 id="first-title" i18n>Publish the first package</h2>
+      <p i18n>Nothing has been published here so far. Create a library, pack it and upload the file.</p>
+      <app-command [text]="newPackage + '\ncd acme.math\n' + pack" label="Copy the commands" i18n-label />
+      <p><a class="btn btn--main" routerLink="/upload" i18n>Publish a package</a></p>
+    </section>
+  } @else {
+    <div class="lists" [class.lists--one]="small()">
+      @if (!small()) {
+        <section class="section" aria-labelledby="popular-title">
+          <div class="section__head">
+            <h2 id="popular-title" i18n>Most downloaded</h2>
+            <a routerLink="/packages" [queryParams]="{ sort: 'downloads' }" i18n>See all by downloads</a>
+          </div>
+          @if (popular.error(); as error) {
+            <app-failure [error]="error" (retry)="popular.reload()" />
+          } @else {
+            <app-package-list [packages]="popular.value()?.items" [compact]="true" />
+          }
+        </section>
+      }
+      <section class="section" aria-labelledby="recent-title">
+        <div class="section__head">
+          @if (small()) {
+            <h2 id="recent-title" i18n>Published so far</h2>
+          } @else {
+            <h2 id="recent-title" i18n>Recently updated</h2>
+            <a routerLink="/packages" [queryParams]="{ sort: 'updated' }" i18n>See all by date</a>
+          }
+        </div>
+        <app-package-list [packages]="recent.value()?.items" [compact]="!small()" [expected]="small() ? 1 : 6" />
+      </section>
+    </div>
+
+    <section class="section publish" aria-labelledby="publish-title">
+      <div>
+        <h2 id="publish-title" i18n>Publish your own</h2>
+        <p class="soft" i18n>
+          Pack a library with the Vela CLI, then upload the file here or push it from the terminal.
+          <a routerLink="/docs" fragment="publish">Read how to publish</a>.
+        </p>
+      </div>
+      <app-command [text]="pack" label="Copy the pack command" i18n-label />
+    </section>
+  }
+</div>

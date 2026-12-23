@@ -1,0 +1,91 @@
+<header class="page__head">
+  <h1 class="mono">{{ id() }}</h1>
+  <p><a [routerLink]="['/packages', id()]" i18n>See its public page</a></p>
+</header>
+
+@if (detail.status() === 'missing') {
+  <p i18n>There is no package with this id.</p>
+} @else if (detail.error(); as error) {
+  <app-failure [error]="error" (retry)="detail.reload()" />
+} @else if (!detail.value()) {
+  <p class="soft" role="status" i18n>Loading the package…</p>
+} @else if (!allowed()) {
+  <div class="notice notice--warning">
+    <p class="notice__title" i18n>You do not own this package</p>
+    <p i18n>Ask one of its owners to invite you.</p>
+  </div>
+} @else {
+  <section class="section" aria-labelledby="versions-title">
+    <h2 id="versions-title" i18n>Versions</h2>
+    <div role="status">
+      @if (done(); as text) {
+        <p class="notice notice--success">{{ text }}</p>
+      }
+    </div>
+    @if (problem(); as text) {
+      <div class="notice notice--danger" role="alert"><p>{{ text }}</p></div>
+    }
+    <div class="table-scroll" tabindex="0">
+      <table class="table table--stack" [attr.aria-busy]="busy()">
+        <thead>
+          <tr>
+            <th scope="col" i18n>Version</th>
+            <th scope="col" class="num" i18n>Downloads</th>
+            <th scope="col" i18n>Published</th>
+            <th scope="col"><span class="sr-only" i18n>Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of versions(); track item.version) {
+            <tr>
+              <th scope="row">
+                <a class="mono" [routerLink]="['/packages', id(), item.version]">{{ item.version }}</a>
+                @if (!item.listed) {
+                  <span class="state" i18n>Unlisted</span>
+                }
+                @if (item.deprecated) {
+                  <span class="state state--warning" i18n>Deprecated</span>
+                }
+              </th>
+              <td class="num" data-label="Downloads" i18n-data-label>{{ item.downloads | number }}</td>
+              <td data-label="Published" i18n-data-label>
+                @if (item.publishedAt) {
+                  <app-date [value]="item.publishedAt" />
+                }
+              </td>
+              <td>
+                <span class="actions">
+                  <button type="button" class="btn btn--small" [disabled]="busy()" (click)="setListed(item, !item.listed)">
+                    @if (item.listed) {
+                      <ng-container i18n>Unlist</ng-container>
+                    } @else {
+                      <ng-container i18n>List again</ng-container>
+                    }
+                    <span class="sr-only">{{ item.version }}</span>
+                  </button>
+                  <button
+                    type="button" class="btn btn--small" [disabled]="busy()" [attr.aria-expanded]="deprecating() === item.version"
+                    (click)="deprecating.set(deprecating() === item.version ? null : item.version)">
+                    @if (item.deprecated) {
+                      <ng-container i18n>Edit deprecation</ng-container>
+                    } @else {
+                      <ng-container i18n>Deprecate</ng-container>
+                    }
+                    <span class="sr-only">{{ item.version }}</span>
+                  </button>
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (deprecating(); as version) {
+      <app-deprecation-form
+        [id]="id()" [version]="version" [versions]="versions()"
+        (saved)="deprecationSaved($event)" (cancelled)="deprecating.set(null)" />
+    }
+  </section>
+
+  <app-owners-editor class="section" [id]="id()" [editable]="isOwner()" />
+}

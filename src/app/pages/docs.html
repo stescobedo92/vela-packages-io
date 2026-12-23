@@ -1,0 +1,185 @@
+<div class="wrap page">
+  <nav aria-label="On this page" i18n-aria-label>
+    <a routerLink="/docs" fragment="install" i18n>Install a package</a>
+    <a routerLink="/docs" fragment="trust" i18n>Set up this registry</a>
+    <a routerLink="/docs" fragment="search" i18n>Search better</a>
+    <a routerLink="/docs" fragment="publish" i18n>Publish a package</a>
+    @if (info.hasServer) {
+      <a routerLink="/docs" fragment="manage" i18n>Unlist or deprecate</a>
+    }
+    <a routerLink="/docs" fragment="security" i18n>Security</a>
+    <a routerLink="/docs" fragment="rules" i18n>Rules</a>
+  </nav>
+
+  <div class="text" [class.is-pending]="pending()" [attr.aria-busy]="pending()">
+    <h1 i18n>Using Vela packages</h1>
+    @if (info.error(); as error) {
+      <app-failure [error]="error" (retry)="info.load()" />
+    }
+
+    <section aria-labelledby="install">
+      <h2 id="install" i18n>Install a package</h2>
+      <p i18n>
+        You need the Vela compiler. The first time, <a routerLink="/docs" fragment="trust">set up this registry</a>.
+        Then run the command of the package's page in your project's folder:
+      </p>
+      @if (commands(); as commands) {
+        <app-command [text]="commands.add" label="Copy the install command" i18n-label />
+        <p i18n>It downloads the package, checks it, and writes the dependency to vela.toml:</p>
+        <app-command [text]="commands.manifest" label="Copy the vela.toml lines" i18n-label />
+      }
+      <p i18n>
+        Include it where you need it. The functions of a library start with the last part of its id: <code>math_double</code>
+        of acme.math is <code>math.double</code> in your code.
+      </p>
+      <app-command [text]="use" label="Copy the example" i18n-label />
+      <p i18n>
+        Versions are ranges: <code>^1.2.0</code> accepts any 1.x from 1.2.0 on. The file vela.lock records the exact version and
+        its hash, so commit it. To move to newer versions, run <code>vela package outdated</code> and
+        <code>vela package update</code>.
+      </p>
+    </section>
+
+    <section aria-labelledby="trust">
+      <h2 id="trust" i18n>Set up this registry</h2>
+      @if (info.unsigned()) {
+        <div class="notice notice--warning">
+          <p class="notice__title" i18n>This registry does not sign its packages</p>
+          <p i18n>
+            Vela refuses unsigned packages unless you allow them. Set this variable in the terminal where you install and build. It
+            turns off signature checks for every source used in that terminal, so do not set it permanently.
+          </p>
+          <p class="small soft">PowerShell</p>
+          <app-command [text]="powerShell" label="Copy the PowerShell command" i18n-label />
+          <p class="small soft">bash, zsh</p>
+          <app-command [text]="posix" label="Copy the shell command" i18n-label />
+        </div>
+      } @else {
+        <p i18n>
+          Do this once on each computer. Packages are signed, and this command tells Vela which signing key to accept for this
+          registry. From then on, Vela refuses anything that the key did not sign, even if the server or the connection is
+          compromised.
+        </p>
+        @if (commands()?.trust; as trust) {
+          <app-command [text]="trust" label="Copy the trust command" i18n-label />
+        }
+        <p i18n>
+          The fingerprint identifies the key. If you can, compare it with one that you received another way, such as from the
+          registry's administrator.
+        </p>
+      }
+      @if (commands(); as commands) {
+        <h3 i18n>Make it your default</h3>
+        <p i18n>Optional. After this, the commands work without --source:</p>
+        <app-command [text]="commands.makeDefault" label="Copy the default source command" i18n-label />
+      }
+    </section>
+
+    <section aria-labelledby="search">
+      <h2 id="search" i18n>Search better</h2>
+      <p i18n>The search field finds words in ids, summaries and tags. To search a single field, write its name first:</p>
+      <dl class="fields">
+        <div><dt><a routerLink="/packages" [queryParams]="{ q: 'id:http' }"><code>id:http</code></a></dt><dd i18n>Text in the id</dd></div>
+        <div><dt><a routerLink="/packages" [queryParams]="{ q: 'tag:http' }"><code>tag:http</code></a></dt><dd i18n>An exact tag</dd></div>
+        <div><dt><code>owner:ana</code></dt><dd i18n>Packages that a user owns</dd></div>
+        <div><dt><code>author:ana</code></dt><dd i18n>Text in the authors</dd></div>
+      </dl>
+      @if (commands(); as commands) {
+        <p i18n>From the terminal:</p>
+        <app-command [text]="commands.search" label="Copy the search command" i18n-label />
+      }
+    </section>
+
+    <section aria-labelledby="publish">
+      <h2 id="publish" i18n>Publish a package</h2>
+      <ol>
+        <li>
+          <h3 i18n>Create the library</h3>
+          <app-command [text]="create" label="Copy the commands" i18n-label />
+          <p i18n>Start the names of its functions with the last part of its id:</p>
+          <app-command [text]="library" label="Copy the example" i18n-label />
+        </li>
+        <li>
+          <h3 i18n>Describe it in vela.toml</h3>
+          <app-command [text]="manifest" label="Copy the example" i18n-label />
+          <p i18n>
+            The page of your package is made from this and from README.md. Without a license, others cannot know whether they may
+            use your code.
+          </p>
+        </li>
+        <li>
+          <h3 i18n>Pack it</h3>
+          <app-command [text]="pack" label="Copy the pack command" i18n-label />
+        </li>
+        @if (info.hasServer) {
+          <li>
+            <h3 i18n>Publish the file</h3>
+            <p i18n>
+              Upload it on <a routerLink="/upload">the publishing page</a>, or push it from the terminal with an
+              <a routerLink="/account/api-keys">API key</a>. The first command asks for the key and saves it; you need it only once:
+            </p>
+            @if (commands(); as commands) {
+              <app-command [text]="commands.login + '\n' + commands.push" label="Copy the publish commands" i18n-label />
+            }
+            <p i18n>
+              In continuous integration, keep the key in a secret and pass it in the variable <code>VELA_API_KEY</code>. Give the
+              key only the packages and permissions that the workflow needs.
+            </p>
+          </li>
+        } @else {
+          <li>
+            <h3 i18n>Propose the file</h3>
+            <p i18n>
+              This copy of the gallery is read-only. Add the file through a pull request, as
+              <a routerLink="/upload">the publishing page</a> explains.
+            </p>
+          </li>
+        }
+      </ol>
+    </section>
+
+    @if (info.hasServer) {
+      <section aria-labelledby="manage">
+        <h2 id="manage" i18n>Unlist or deprecate</h2>
+        <p i18n>
+          A published version never changes and cannot be deleted, because other projects may depend on it. To correct a mistake,
+          publish a new version. For the old one, open <a routerLink="/account/packages">your packages</a> and choose:
+        </p>
+        <dl class="fields">
+          <div>
+            <dt i18n>Unlist</dt>
+            <dd i18n>Searches and version ranges leave it out. Projects that ask for that exact version still get it.</dd>
+          </div>
+          <div>
+            <dt i18n>Deprecate</dt>
+            <dd i18n>It stays available, with a warning that says why and what to use instead.</dd>
+          </div>
+        </dl>
+        <p i18n>There you can also invite other owners, who can publish versions with their own accounts.</p>
+      </section>
+    }
+
+    <section aria-labelledby="security">
+      <h2 id="security" i18n>Security</h2>
+      <ul>
+        <li i18n>A signature proves that a package came from this registry unchanged. It does not prove that its code is good: read it before you depend on it.</li>
+        @if (info.hasServer) {
+          <li i18n>"Verified" means that the start of the id is reserved for the package's owner. It is not a review of the code.</li>
+          <li i18n>Turn on two-factor sign-in in <a routerLink="/account">your settings</a> before you publish something others use.</li>
+          <li i18n>If a key may have leaked, <a routerLink="/account/api-keys">revoke it</a> right away.</li>
+          <li i18n>If a package is malicious or pretends to be another one, open its page and choose "Report this package".</li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="rules">
+      <h2 id="rules" i18n>Rules</h2>
+      <ul>
+        <li i18n>Publish only code that you may distribute, and state its license.</li>
+        <li i18n>Do not take the name of another project or publisher, and do not reserve names without real code.</li>
+        <li i18n>Do not publish malware, passwords, keys or personal data.</li>
+        <li i18n>Packages that break these rules can be unlisted by the administrators.</li>
+      </ul>
+    </section>
+  </div>
+</div>

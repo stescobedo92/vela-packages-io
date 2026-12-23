@@ -1,0 +1,98 @@
+.page {
+  display: grid;
+  gap: var(--s6) var(--s7);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+
+.text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  min-width: 0;
+  max-width: 46rem;
+}
+
+/* Not transparent: hidden commands cannot be read, selected or copied. */
+.is-pending app-command {
+  visibility: hidden;
+}
+
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+
+h2,
+h3 {
+  scroll-margin-top: calc(var(--header) + var(--s4));
+}
+
+h3 {
+  font-size: var(--t-l);
+}
+
+ol,
+ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  padding-left: 1.5em;
+}
+
+ul {
+  gap: var(--s3);
+}
+
+ol li {
+  > * + * {
+    margin-top: var(--s3);
+  }
+
+  &::marker {
+    font-size: var(--t-l);
+    font-weight: 700;
+  }
+}
+
+p code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--r-control);
+  background: var(--sunken);
+  font-size: 0.9em;
+}
+
+.fields {
+  display: grid;
+  gap: var(--s2);
+
+  div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 11rem) 1fr;
+    gap: var(--s2) var(--s4);
+    padding-bottom: var(--s2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 62rem) {
+  .page {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  nav {
+    position: sticky;
+    top: calc(var(--header) + var(--s5));
+    display: grid;
+  }
+}

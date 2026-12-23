@@ -1,0 +1,84 @@
+<header>
+  <div class="wrap bar">
+    <a routerLink="/" class="brand">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <path class="main" d="M15 1v22h12z" />
+        <path class="jib" d="M12 7v16H1z" />
+      </svg>
+      <span>Vela Packages</span>
+    </a>
+
+    @if (showsSearch()) {
+      <app-search-box inputId="header-search" />
+    }
+
+    <button
+      type="button"
+      class="btn btn--quiet burger"
+      data-menu="site"
+      aria-controls="site-menu"
+      [attr.aria-expanded]="menu() === 'site'"
+      (click)="toggle('site')"
+    >
+      <app-icon [name]="menu() === 'site' ? 'close' : 'menu'" />
+      <span i18n>Menu</span>
+    </button>
+
+    <div id="site-menu" class="links" [class.is-open]="menu() === 'site'">
+      <nav aria-label="Site" i18n-aria-label>
+        <a routerLink="/packages" routerLinkActive="is-current" ariaCurrentWhenActive="page" i18n>Packages</a>
+        <a routerLink="/upload" routerLinkActive="is-current" ariaCurrentWhenActive="page" i18n>Publish</a>
+        @if (info.hasServer) {
+          <a routerLink="/stats" routerLinkActive="is-current" ariaCurrentWhenActive="page" i18n>Statistics</a>
+        }
+        <a routerLink="/docs" routerLinkActive="is-current" ariaCurrentWhenActive="page" i18n>Docs</a>
+      </nav>
+
+      <button type="button" class="btn btn--quiet theme" (click)="theme.toggle()">
+        <app-icon [name]="theme.scheme() === 'dark' ? 'sun' : 'moon'" />
+        <span class="theme__label">
+          @if (theme.scheme() === 'dark') {
+            <ng-container i18n>Use light theme</ng-container>
+          } @else {
+            <ng-container i18n>Use dark theme</ng-container>
+          }
+        </span>
+      </button>
+
+      @if (info.hasServer) {
+        <div class="account" [class.is-unknown]="!session.known()">
+          @if (session.user(); as me) {
+            <button
+              type="button"
+              class="btn handle"
+              data-menu="account"
+              aria-controls="account-menu"
+              [attr.aria-expanded]="menu() === 'account'"
+              (click)="toggle('account')"
+            >
+              <span class="handle__text">{{ me.handle }}</span>
+              <app-icon name="chevron" />
+            </button>
+            <nav id="account-menu" class="menu" aria-label="Your account" i18n-aria-label [hidden]="menu() !== 'account'">
+              <a routerLink="/account/packages" i18n>Your packages</a>
+              <a routerLink="/account/api-keys" i18n>API keys</a>
+              <a routerLink="/account/invitations" i18n>Invitations</a>
+              <a [routerLink]="['/profiles', me.handle]" i18n>Public profile</a>
+              <a routerLink="/account" i18n>Account settings</a>
+              @if (me.isAdmin) {
+                <a routerLink="/admin/prefixes" i18n>Reserved prefixes</a>
+                <a routerLink="/admin/reports" i18n>Reports</a>
+              }
+              <button type="button" (click)="signOut()" i18n>Sign out</button>
+            </nav>
+          } @else {
+            <a class="btn btn--quiet" routerLink="/login" [queryParams]="returnUrl()" i18n>Sign in</a>
+            @if (info.site()?.registration === 'open') {
+              <a class="btn" routerLink="/register" i18n>Register</a>
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+</header>

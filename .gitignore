@@ -41,3 +41,18 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Tests and local deployment
+/test-results
+/playwright-report
+/deploy/.env
+/deploy/.env.*
+!/deploy/.env.example
+/deploy/.last-backup*
+/deploy/keys
+/deploy/backups
+/deploy/e2e/.work
+
+# Packed samples; the published copy is under registry/packages
+/registry/samples/*/artifacts
+/registry/.export-*

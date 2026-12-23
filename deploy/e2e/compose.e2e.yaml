@@ -1,0 +1,6 @@
+# The flow signs in and publishes much faster than a person, all from one address.
+services:
+  registry:
+    environment:
+      Registry__AuthRequestsPerMinute: 1000
+      Registry__WriteRequestsPerMinute: 10000

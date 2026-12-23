@@ -1,0 +1,151 @@
+<div class="wrap page">
+  <h1 class="sr-only" i18n>Search packages</h1>
+  <app-search-box
+    inputId="results-search"
+    [value]="state().q"
+    [keepsFilters]="true"
+    (searched)="change({ q: $event })"
+  />
+
+  <div class="layout">
+    <div class="filters">
+      <button
+        type="button"
+        class="btn btn--small toggle"
+        aria-controls="filters"
+        [attr.aria-expanded]="filtersOpen()"
+        (click)="filtersOpen.set(!filtersOpen())"
+      >
+        <ng-container i18n>Filters</ng-container>
+        @if (filterCount()) {
+          <span>({{ filterCount() }})</span>
+        }
+      </button>
+
+      <form id="filters" [class.is-open]="filtersOpen()" aria-label="Filters" i18n-aria-label (submit)="$event.preventDefault()">
+        <fieldset>
+          <legend i18n>Kind</legend>
+          <label class="choice">
+            <input type="radio" name="kind" value="" [checked]="!state().kind" (change)="change({ kind: '' })" />
+            <span i18n>Any kind</span>
+          </label>
+          @for (kind of kinds; track kind.value) {
+            <label class="choice">
+              <input
+                type="radio"
+                name="kind"
+                [value]="kind.value"
+                [checked]="state().kind === kind.value"
+                (change)="change({ kind: kind.value })"
+              />
+              <span>{{ kind.label }}</span>
+            </label>
+          }
+        </fieldset>
+
+        <fieldset>
+          <legend i18n>Runs on</legend>
+          <label class="choice">
+            <input type="radio" name="target" value="" [checked]="!state().target" (change)="change({ target: '' })" />
+            <span i18n>Any platform</span>
+          </label>
+          @for (target of targets; track target.value) {
+            <label class="choice">
+              <input
+                type="radio"
+                name="target"
+                [value]="target.value"
+                [checked]="state().target === target.value"
+                (change)="change({ target: target.value })"
+              />
+              <span>{{ target.label }}</span>
+            </label>
+          }
+        </fieldset>
+
+        <fieldset>
+          <legend i18n>Versions</legend>
+          <label class="choice">
+            <input
+              #prerelease
+              type="checkbox"
+              name="prerelease"
+              [checked]="state().prerelease"
+              (change)="change({ prerelease: prerelease.checked })"
+            />
+            <span i18n>Include prereleases</span>
+          </label>
+        </fieldset>
+
+        @if (filterCount()) {
+          <button type="button" class="btn btn--small" (click)="clear()" i18n>Clear filters</button>
+        }
+      </form>
+    </div>
+
+    <div class="results">
+      <div class="head">
+        <p role="status">
+          @if (results.value(); as page) {
+            <ng-container i18n>
+              {page.total, plural, =0 {No packages} =1 {1 package} other {{{ page.total | number }} packages}}
+            </ng-container>
+            @if (!state().prerelease && !state().q) {
+              <ng-container i18n>with a stable version</ng-container>
+            }
+            @if (state().q) {
+              <ng-container i18n>for <strong class="break">{{ state().q }}</strong></ng-container>
+            }
+          } @else if (results.status() === 'loading') {
+            <ng-container i18n>Searching…</ng-container>
+          }
+        </p>
+        <label class="sort">
+          <span i18n>Sort by</span>
+          <select #sort class="input" (change)="change({ sort: $any(sort.value) })">
+            @for (option of sorts; track option.value) {
+              <option [value]="option.value" [selected]="option.value === state().sort">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (results.error(); as error) {
+        <app-failure title="The search did not work" i18n-title [error]="error" (retry)="results.reload()" />
+      } @else if (results.value()?.total === 0) {
+        <div class="none">
+          @if (state().q || filterCount()) {
+            <h2 i18n>Nothing matches this search</h2>
+            <ul>
+              @if (filterCount()) {
+                <li><button type="button" class="btn btn--small" (click)="clear()" i18n>Search without filters</button></li>
+              }
+              @if (!state().prerelease) {
+                <li i18n>Packages that only have prereleases appear when you include prereleases.</li>
+              }
+              <li i18n>
+                Try fewer words, or search one field: <code>id:json</code>, <code>tag:http</code>, <code>owner:ana</code>,
+                <code>author:ana</code>.
+              </li>
+            </ul>
+          } @else {
+            <h2 i18n>There are no packages yet</h2>
+            <p><a routerLink="/upload" i18n>Publish the first one</a></p>
+          }
+        </div>
+      } @else if (pastTheEnd()) {
+        <div class="none">
+          <h2 i18n>There are not that many pages</h2>
+          <p><a [routerLink]="[]" [queryParams]="pageParams(1)" i18n>Go to the first page</a></p>
+        </div>
+      } @else {
+        <div [class.is-stale]="results.status() === 'loading' && results.value()" [attr.aria-busy]="results.status() === 'loading'">
+          <app-package-list [packages]="results.value()?.items" />
+          @if (results.value(); as page) {
+            <app-pager [page]="state().page" [total]="page.total" [params]="pageParams" />
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

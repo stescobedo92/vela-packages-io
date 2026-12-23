@@ -1,0 +1,182 @@
+.missing {
+  max-width: 40rem;
+  padding-block: var(--s6);
+  justify-items: start;
+}
+
+.top {
+  --flag: 4rem;
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s4);
+
+  h1 {
+    font-weight: 600;
+    line-height: 1.15;
+  }
+}
+
+.facts-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  margin-top: var(--s1);
+  font-size: var(--t-l);
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--success);
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+
+.description {
+  grid-column: 1 / -1;
+  max-width: 50rem;
+  font-size: var(--t-l);
+  overflow-wrap: anywhere;
+}
+
+.banner {
+  margin-top: var(--s5);
+}
+
+.columns {
+  display: grid;
+  gap: var(--s6) var(--s7);
+  margin-top: var(--s6);
+}
+
+.main {
+  min-width: 0;
+}
+
+.panel {
+  padding-top: var(--s5);
+}
+
+.used {
+  margin-bottom: var(--s4);
+}
+
+aside {
+  display: grid;
+  align-content: start;
+  gap: var(--s6);
+  min-width: 0;
+
+  section {
+    display: grid;
+    gap: var(--s4);
+    justify-items: start;
+
+    > * {
+      width: 100%;
+    }
+
+    > .btn {
+      width: auto;
+    }
+  }
+
+  h2 {
+    font-size: var(--t-l);
+  }
+}
+
+.pairs {
+  display: grid;
+  gap: var(--s1);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s4);
+  }
+
+  dt {
+    color: var(--ink-soft);
+  }
+
+  dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.chart {
+  min-height: 9.75rem;
+}
+
+.owners,
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+}
+
+.tags {
+  gap: var(--s1);
+  padding-top: var(--s1);
+  font-weight: 400;
+}
+
+.hash {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+
+.actions {
+  gap: var(--s2);
+}
+
+.table td {
+  white-space: nowrap;
+}
+
+.table .state {
+  margin-left: var(--s2);
+}
+
+.table th[scope='row'] {
+  color: var(--ink);
+  white-space: normal;
+}
+
+.bone--flag {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0;
+}
+
+.bone--title {
+  width: min(24rem, 80%);
+  height: 2.25rem;
+}
+
+.bone--install {
+  display: block;
+  height: 12.5rem;
+}
+
+/* Keeps what follows the text out of the first screen until the text is there. */
+.text-space {
+  height: 100svh;
+}
+
+.bone--body {
+  height: 32rem;
+  margin-top: var(--s6);
+}
+
+@media (min-width: 62rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+}

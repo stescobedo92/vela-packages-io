@@ -1,0 +1,93 @@
+/*
+ * "Vela" is a sail. The colours are the five of the International Code of Signals, and each has one job:
+ * yellow is the main action, blue is what can be followed, red is danger, and ink and white are the page.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* The flags are cloth: they look the same by day and by night. */
+  --flag-blue: #1451b4;
+  --flag-red: #d8232a;
+  --flag-yellow: #ffc72c;
+  --flag-white: #ffffff;
+  --flag-ink: #0d1b33;
+
+  --page: light-dark(#ffffff, #0f1a30);
+  --sunken: light-dark(#f1f4f9, #0a1324);
+  --raised: light-dark(#ffffff, #18243f);
+  --ink: light-dark(#0d1b33, #e9eefa);
+  --ink-soft: light-dark(#4b5a75, #a8b5cf);
+  --line: light-dark(#d9e0ea, #2a3857);
+  --line-strong: light-dark(#76859e, #7788a8);
+
+  --link: light-dark(#0b4aa8, #8fbaff);
+  --chart: light-dark(#1451b4, #5b93f0);
+  --link-hover: light-dark(#07357c, #b9d4ff);
+  --focus: light-dark(#0b4aa8, #ffc72c);
+
+  --action: #ffc72c;
+  --action-hover: #ffd766;
+  --action-ink: #0d1b33;
+  --action-line: light-dark(#0d1b33, #ffc72c);
+
+  --danger: light-dark(#b0141c, #ff9a96);
+  --danger-wash: light-dark(#fdeeee, #3a1c2a);
+  --warning: light-dark(#7a4b00, #ffd25e);
+  --warning-wash: light-dark(#fff6da, #33290f);
+  --success: light-dark(#12683b, #7fd8a5);
+  --success-wash: light-dark(#e8f6ee, #12312a);
+  --info-wash: light-dark(#eaf1fc, #152a4d);
+
+  /* Hero of the home page: a yellow sail by day, the night sea in the dark theme. */
+  --sail: light-dark(#ffc72c, #18243f);
+  --sail-ink: light-dark(#0d1b33, #e9eefa);
+  --sail-soft: light-dark(#3a3416, #a8b5cf);
+
+  /* Terminal blocks stay dark in both themes. */
+  --terminal: light-dark(#0d1b33, #070e1c);
+  --terminal-line: light-dark(#0d1b33, #2f3f61);
+  --terminal-ink: #f0f4fc;
+  --terminal-soft: #a8b5cf;
+
+  --font: 'Archivo Variable', Arial, 'Liberation Sans', sans-serif;
+  --mono: 'Red Hat Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --t-xs: 0.8125rem;
+  --t-s: 0.875rem;
+  --t-m: 1rem;
+  --t-l: 1.125rem;
+  --t-xl: 1.375rem;
+  --t-2xl: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
+  --t-3xl: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+
+  /* Two radii: controls and blocks. Flags and rows have none. */
+  --r-control: 4px;
+  --r-block: 8px;
+
+  /* Only things that float over the page cast a shadow. */
+  --float: 0 1px 2px rgb(7 14 28 / 0.12), 0 12px 32px rgb(7 14 28 / 0.18);
+
+  --quick: 120ms;
+  --hoist: 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  --width: 76rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --header: 4rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

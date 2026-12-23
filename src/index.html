@@ -5,32 +5,21 @@
     <title>Vela Packages</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a30" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="Vela Packages — the package gallery for the Vela programming language. Discover, evaluate, and publish Native AOT modules."
+      content="Find, install and publish packages for the Vela programming language."
     />
-    <meta name="theme-color" content="#071019" />
+    <script src="theme.js"></script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem('vela-packages-theme');
-          var mode =
-            stored === 'light' || stored === 'dark'
-              ? stored
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
-          document.documentElement.setAttribute('data-theme', mode);
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
-      })();
-    </script>
+    <link rel="alternate icon" type="image/png" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
   </head>
   <body>
-    <app-root></app-root>
+    <!-- The web server replaces the placeholder with a new value in every response (see deploy/caddy). -->
+    <app-root ngCspNonce="__CSP_NONCE__"></app-root>
+    <noscript>Vela Packages needs JavaScript to show the gallery.</noscript>
   </body>
 </html>

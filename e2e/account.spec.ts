@@ -1,0 +1,176 @@
+import { PASSWORD, expect, failRequests, signIn, test } from './fixtures';
+
+test.describe('register', () => {
+  test.use({ allowed: /status of 409/ });
+
+  test('explains each mistake next to its field and moves there', async ({ page }) => {
+    await page.goto('/register');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    const handle = page.getByLabel('User name');
+    await expect(handle).toBeFocused();
+    await expect(handle).toHaveAccessibleDescription(/Enter a user name/);
+    await expect(handle).toHaveAttribute('aria-invalid', 'true');
+
+    await handle.fill('ANA');
+    await expect(handle).toHaveValue('ana');
+    await page.getByLabel('Email').fill('new@example.test');
+    await page.getByRole('textbox', { name: 'Password' }).fill('short');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByRole('textbox', { name: 'Password' })).toHaveAccessibleDescription(/at least 10 characters/);
+
+    await page.getByRole('textbox', { name: 'Password' }).fill('sail-Harbor-42');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(handle).toHaveAccessibleDescription(/use/);
+    await handle.fill('newcomer');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page).toHaveURL('/upload');
+    await expect(page.getByRole('button', { name: 'newcomer' })).toBeVisible();
+  });
+});
+
+test('after signing in, only addresses of this site are followed', async ({ page }) => {
+  for (const target of ['https://evil.example', '//evil.example', '/\\evil.example', 'javascript:alert(1)']) {
+    await page.goto(`/login?returnUrl=${encodeURIComponent(target)}`);
+    await page.getByLabel('User name or email').fill('ana');
+    await page.getByRole('textbox', { name: 'Password' }).fill('correct horse battery');
+    await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('button', { name: 'ana' })).toBeVisible();
+    expect(new URL(page.url()).origin).toBe('http://localhost:4315');
+    await page.getByRole('button', { name: 'ana' }).click();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  }
+});
+
+test('an API key is shown once, with the command that saves it', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/account/api-keys');
+  await page.getByLabel('Name').fill('Laptop');
+  await page.getByRole('button', { name: 'Create key' }).click();
+  const secret = await page.locator('.secret code').innerText();
+  expect(secret).toMatch(/^test_/);
+  // The command asks for the key. As an argument, other users of the computer could read it.
+  await expect(page.locator('app-command').filter({ hasText: 'vela package login' })).toContainText('vela package login --source http://localhost:4315/v3/index.json');
+  await expect(page.locator('app-command').filter({ hasText: secret })).toHaveCount(0);
+  await expect(page.getByText('--api-key')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Laptop' })).toBeVisible();
+  await expect(page.getByText(secret)).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Revoke Laptop' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Revoke Laptop' })).toBeFocused();
+  await page.getByRole('button', { name: 'Revoke Laptop' }).click();
+  await dialog.getByRole('button', { name: /Revoke/ }).click();
+  await expect(page.getByText('You have no keys.')).toBeVisible();
+});
+
+test.describe('an API key some time after signing in', () => {
+  test.use({ allowed: /status of (400|403)/ });
+
+  test('needs the password again', async ({ page, request }) => {
+    await signIn(page);
+    await page.goto('/account/api-keys');
+    const password = page.getByRole('textbox', { name: 'Password' });
+    await expect(password).toHaveCount(0);
+    await request.post('/test/stale');
+    await page.getByLabel('Name').fill('Laptop');
+    await page.getByRole('button', { name: 'Create key' }).click();
+    await expect(password).toBeFocused();
+    await expect(password).toHaveAccessibleDescription(/Enter your password/);
+    await expect(page.locator('.secret')).toHaveCount(0);
+
+    await password.fill('not my password');
+    await page.getByRole('button', { name: 'Create key' }).click();
+    await expect(password).toHaveAccessibleDescription(/not correct/);
+    await password.fill(PASSWORD);
+    await page.getByRole('button', { name: 'Create key' }).click();
+    await expect(page.locator('.secret code')).toHaveText(/^test_/);
+    await expect(password).toHaveCount(0);
+  });
+});
+
+test('changing the password deletes the API keys unless the person refuses', async ({ page }) => {
+  await signIn(page);
+  const createKey = async (name: string) => {
+    await page.goto('/account/api-keys');
+    await page.getByLabel('Name').fill(name);
+    await page.getByRole('button', { name: 'Create key' }).click();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  };
+  const change = async (current: string, next: string, keepKeys: boolean) => {
+    await page.goto('/account');
+    const revoke = page.getByRole('checkbox', { name: /delete my API keys/ });
+    await expect(revoke).toBeChecked();
+    if (keepKeys) await revoke.uncheck();
+    await page.getByRole('textbox', { name: 'Current password' }).fill(current);
+    await page.getByRole('textbox', { name: 'New password' }).fill(next);
+    await page.getByRole('button', { name: 'Change password' }).click();
+    await expect(page.getByText('Password changed')).toBeVisible();
+    await page.goto('/account/api-keys');
+  };
+  await createKey('Laptop');
+  await change(PASSWORD, 'sail-Harbor-42', true);
+  await expect(page.getByRole('heading', { name: 'Laptop' })).toBeVisible();
+  await change('sail-Harbor-42', 'sail-Harbor-43', false);
+  await expect(page.getByText('You have no keys.')).toBeVisible();
+});
+
+test('owners see the invitations of a package and can withdraw them', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/account/packages/acme.math');
+  await expect(page.getByRole('list', { name: 'Pending invitations' })).toContainText(/rosa\s+invited by ana on/);
+  await page.getByLabel('Invite an owner').fill('root');
+  await page.getByRole('button', { name: 'Send invitation' }).click();
+  await expect(page.getByRole('list', { name: 'Pending invitations' }).getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Withdraw rosa' }).click();
+  await expect(page.getByRole('list', { name: 'Pending invitations' }).getByRole('listitem')).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByRole('list', { name: 'Pending invitations' })).toContainText('root');
+  await page.getByRole('button', { name: 'Withdraw root' }).click();
+  await expect(page.getByRole('heading', { name: 'Pending invitations' })).toHaveCount(0);
+});
+
+test.describe('when the session ends', () => {
+  test.use({ allowed: /status of (401|429)/ });
+
+  test('the page asks to sign in and comes back', async ({ page, context }) => {
+    await signIn(page);
+    await page.goto('/account/packages');
+    await expect(page.getByRole('heading', { level: 1, name: 'Your packages' })).toBeVisible();
+    await context.clearCookies();
+    await page.goto('/account/api-keys');
+    await expect(page).toHaveURL(/\/login\?returnUrl=%2Faccount%2Fapi-keys/);
+    await page.getByLabel('User name or email').fill('ana');
+    await page.getByRole('textbox', { name: 'Password' }).fill('correct horse battery');
+    await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL('/account/api-keys');
+  });
+
+  test('too many attempts say how long to wait', async ({ page, request }) => {
+    await failRequests(request, { path: '/api/v1/auth/login', status: 429, code: 'rate_limited', detail: 'Too many requests.', extra: { retryAfter: 40 } });
+    await page.goto('/login');
+    await page.getByLabel('User name or email').fill('ana');
+    await page.getByRole('textbox', { name: 'Password' }).fill('wrong-password');
+    await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('alert')).toContainText('40 seconds');
+  });
+});
+
+test.describe('pages of administrators', () => {
+  // The first answer to a sign-in with two factors.
+  test.use({ allowed: /status of 401/ });
+
+  test('are not for everybody', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/reports');
+    await expect(page).toHaveURL('/');
+    await page.context().clearCookies();
+    await signIn(page, 'root');
+    await page.goto('/admin/reports');
+    await expect(page.getByText('The README tries to run a script.')).toBeVisible();
+  });
+});

@@ -1,0 +1,11 @@
+# Builds both images from source instead of downloading them. See COMPOSE_FILE in .env.example, and run `docker compose build`
+# before the first start.
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+  registry:
+    build:
+      context: ${VELA_COMPILER_PATH:-../../VelaMiniCompiler}
+      dockerfile: src/Vela.Registry.Server/Dockerfile

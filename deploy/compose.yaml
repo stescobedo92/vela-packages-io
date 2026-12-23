@@ -1,0 +1,99 @@
+# The gallery and the registry behind HTTPS. Settings are in .env (see .env.example); GUIDE.md and GUIA.md explain the steps.
+name: vela-packages
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  pids_limit: 256
+  logging:
+    driver: local
+    options:
+      max-size: 10m
+      max-file: '5'
+
+services:
+  web:
+    <<: *hardening
+    image: ${WEB_IMAGE:?set WEB_IMAGE in .env}
+    depends_on:
+      registry:
+        condition: service_healthy
+    environment:
+      SITE_ADDRESS: ${VELA_DOMAIN:?set VELA_DOMAIN in .env}
+      # In KB: the largest package plus 100 KB for the form around it.
+      MAX_UPLOAD: ${VELA_MAX_PACKAGE_MB:-32}100KB
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      # The certificates. Without this volume every start asks for new ones, and the certificate authority limits that.
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [public, internal]
+
+  registry:
+    <<: *hardening
+    image: ${REGISTRY_IMAGE:?set REGISTRY_IMAGE in .env}
+    # Without a limit, an attack on the registry takes the memory of the whole server. Swap would only make it slow.
+    mem_limit: ${VELA_REGISTRY_MEMORY:-640m}
+    memswap_limit: ${VELA_REGISTRY_MEMORY:-640m}
+    environment: &registry-settings
+      Registry__PublicUrl: https://${VELA_DOMAIN}
+      Registry__Name: ${VELA_SITE_NAME:-Vela Packages}
+      Registry__Registration: ${VELA_REGISTRATION:-closed}
+      Registry__MaxPackageBytes: ${VELA_MAX_PACKAGE_MB:-32}000000
+      Registry__MaxAccountBytes: ${VELA_MAX_ACCOUNT_MB:-1000}000000
+      Registry__MaxTotalBytes: ${VELA_MAX_TOTAL_GB:-6}000000000
+      # The real address of a visitor comes from the web container, and from nobody else.
+      Registry__TrustedProxies: ${VELA_INTERNAL_SUBNET:-172.30.5.0/24}
+    volumes:
+      - registry-data:/data
+      - ./keys:/keys:ro
+    networks: [internal]
+    stop_grace_period: 30s
+
+  # The scripts run these two for a moment; `docker compose up` does not start them.
+  backup:
+    <<: *hardening
+    restart: 'no'
+    image: ${REGISTRY_IMAGE}
+    profiles: [tools]
+    command: [backup, /backups/.current]
+    environment: *registry-settings
+    healthcheck:
+      disable: true
+    network_mode: none
+    volumes: &registry-files
+      - registry-data:/data
+      - ${VELA_BACKUPS:-./backups}:/backups
+
+  files:
+    <<: *hardening
+    restart: 'no'
+    image: ${WEB_IMAGE}
+    profiles: [tools]
+    user: '1654:1654'
+    entrypoint: [/bin/sh, -euc]
+    healthcheck:
+      disable: true
+    network_mode: none
+    volumes: *registry-files
+
+networks:
+  public:
+    # Without it, Docker hides the address of every IPv6 visitor behind its own, and they share one request limit.
+    enable_ipv6: ${VELA_IPV6:-true}
+  # The registry cannot be reached from outside and cannot reach the internet.
+  internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${VELA_INTERNAL_SUBNET:-172.30.5.0/24}
+
+volumes:
+  registry-data:
+  caddy-data:
+  caddy-config:

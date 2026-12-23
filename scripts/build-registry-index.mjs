@@ -1,81 +1,117 @@
 #!/usr/bin/env node
 /**
- * Walks registry/packages and writes registry/v3/query/packages.json
- * so the static feed stays in sync when packages are uploaded.
+ * Writes registry/v3/query/packages.json, the file that the read-only gallery shows, from the archives under
+ * registry/packages. It fails when the feed that the CLI installs from (written by export-registry.mjs) does not have
+ * exactly those archives: the site must not offer a package that cannot be installed.
  */
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openArchive, readmeOf } from '../src/app/core/archive/read-archive.ts';
+import { isPrerelease, sortVersions } from '../src/app/core/util/semver.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const packagesRoot = join(root, 'registry', 'packages');
-const outFile = join(root, 'registry', 'v3', 'query', 'packages.json');
+const registry = join(root, 'registry');
+const feed = join(registry, 'v3');
+const problems = [];
+const packages = new Map();
 
-function listDirs(path) {
+const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const list = (text) => (text ?? '').split(',').map((item) => item.trim()).filter(Boolean);
+const optional = (value) => value || undefined;
+
+const archives = readdirSync(join(registry, 'packages'), { recursive: true })
+  .filter((name) => name.endsWith('.vpkg'))
+  .sort();
+
+for (const path of archives) {
+  const file = join(registry, 'packages', path);
+  const bytes = readFileSync(file);
+  const at = relative(root, file).replaceAll('\\', '/');
+  let archive;
   try {
-    return readdirSync(path).filter((name) => {
-      try {
-        return statSync(join(path, name)).isDirectory();
-      } catch {
-        return false;
-      }
-    });
-  } catch {
-    return [];
-  }
-}
-
-const packages = [];
-
-for (const id of listDirs(packagesRoot).sort()) {
-  const versions = [];
-  for (const version of listDirs(join(packagesRoot, id)).sort()) {
-    const versionDir = join(packagesRoot, id, version);
-    const manifestPath = join(versionDir, 'manifest.json');
-    let manifest = { id, version };
-    try {
-      manifest = { ...manifest, ...JSON.parse(readFileSync(manifestPath, 'utf8')) };
-    } catch {
-      /* optional manifest */
-    }
-
-    const files = readdirSync(versionDir).filter((f) => f.endsWith('.vpkg'));
-    versions.push({
-      version,
-      listed: manifest.listed !== false,
-      artifact: files[0] ?? null,
-      downloadUrl: files[0]
-        ? `../packages/${encodeURIComponent(id)}/${encodeURIComponent(version)}/${encodeURIComponent(files[0])}`
-        : null,
-      manifest,
-    });
+    archive = await openArchive(new Blob([bytes]));
+  } catch (error) {
+    problems.push(`${at}: this is not a Vela package (${error.message}). Create it with "vela package pack".`);
+    continue;
   }
 
-  if (!versions.length) continue;
+  const { name: id, version } = archive.manifest;
+  const expected = `registry/packages/${id}/${version}/${id}.${version}.vpkg`;
+  if (at !== expected) {
+    problems.push(`${at}: the archive says ${id} ${version}, so it must be ${expected}`);
+    continue;
+  }
 
-  const latest = versions[versions.length - 1];
-  packages.push({
-    id,
-    title: latest.manifest.title ?? id,
-    description: latest.manifest.description ?? '',
-    authors: latest.manifest.authors ?? [],
-    license: latest.manifest.license ?? '',
-    packageType: latest.manifest.packageType ?? 'library',
-    targets: latest.manifest.targets ?? [],
-    tags: latest.manifest.tags ?? [],
-    listed: latest.manifest.listed !== false,
-    latestVersion: latest.version,
-    versions,
-    totalDownloads: Number(latest.manifest.totalDownloads ?? 0),
+  const exported = join(feed, 'packages', id, version);
+  if (!existsSync(join(exported, 'package.vlpkg')) || !readFileSync(join(exported, 'package.vlpkg')).equals(bytes)) {
+    problems.push(`${at}: the installable feed does not have it. Run "npm run registry:export".`);
+    continue;
+  }
+
+  // An optional manifest.json next to the archive says what an archive cannot: {"listed": false, "publishedAt": "…"}.
+  const beside = join(dirname(file), 'manifest.json');
+  const { listed = true, publishedAt } = existsSync(beside) ? json(beside) : {};
+  const { dependencies } = json(join(exported, 'manifest.json'));
+  const { project } = archive;
+  const readme = readmeOf(archive);
+  const versions = packages.get(id) ?? [];
+  packages.set(id, versions);
+  versions.push({
+    version,
+    listed,
+    size: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    downloadUrl: `../packages/${id}/${version}/${basename(file)}`,
+    manifest: {
+      title: optional(project.get('title')),
+      summary: optional(project.get('summary')),
+      description: optional(project.get('description')),
+      authors: list(project.get('authors')),
+      license: optional(project.get('license')),
+      packageType: archive.manifest.kind,
+      targets: list(project.get('targets')),
+      tags: list(project.get('tags')),
+      projectUrl: optional(project.get('project_url')),
+      repositoryUrl: optional(project.get('repository_url')),
+      releaseNotes: optional(project.get('release_notes')),
+      readme: (readme && (await archive.text(readme))) || undefined,
+      publishedAt,
+      dependencies,
+    },
   });
 }
 
-const feed = {
-  generatedAt: new Date().toISOString(),
-  count: packages.length,
-  data: packages,
-};
+const index = existsSync(join(feed, 'index.json')) ? json(join(feed, 'index.json')) : { resources: [] };
+const signed = index.resources.some((resource) => resource['@type'].startsWith('TufRepository'));
+const { rootFingerprint = null } = existsSync(join(registry, 'feed.json')) ? json(join(registry, 'feed.json')) : {};
+if (signed !== !!rootFingerprint) {
+  problems.push('registry/feed.json and registry/v3 disagree about the signature. Run "npm run registry:export".');
+}
+const search = existsSync(join(feed, 'search.json')) ? json(join(feed, 'search.json')).results : [];
+for (const { name, versions } of search) {
+  for (const version of versions) {
+    if (!packages.get(name)?.some((item) => item.version === version)) {
+      problems.push(`registry/v3 has ${name} ${version}, but registry/packages does not. Run "npm run registry:export".`);
+    }
+  }
+}
 
-mkdirSync(dirname(outFile), { recursive: true });
-writeFileSync(outFile, `${JSON.stringify(feed, null, 2)}\n`, 'utf8');
-console.log(`Wrote ${packages.length} package(s) → registry/v3/query/packages.json`);
+if (problems.length) {
+  for (const problem of problems) console.error(`${process.env.GITHUB_ACTIONS ? '::error::' : ''}${problem}`);
+  process.exit(1);
+}
+
+const data = [...packages].map(([id, unsorted]) => {
+  const versions = sortVersions(unsorted);
+  const visible = versions.filter((item) => item.listed);
+  const latest = visible.find((item) => !isPrerelease(item.version)) ?? visible[0] ?? versions[0];
+  return { id, listed: visible.length > 0, latestVersion: latest.version, versions };
+});
+mkdirSync(join(feed, 'query'), { recursive: true });
+writeFileSync(
+  join(feed, 'query', 'packages.json'),
+  `${JSON.stringify({ count: data.length, rootFingerprint, data }, null, 2)}\n`,
+);
+console.log(`${data.length} package(s) in registry/v3/query/packages.json; the feed is ${signed ? 'signed' : 'NOT signed'}.`);

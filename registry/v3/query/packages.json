@@ -1,60 +1,184 @@
 {
-  "generatedAt": "2026-07-19T21:11:25.955Z",
-  "count": 1,
+  "count": 6,
+  "rootFingerprint": "fc783e36239cc84abfdf8faacfa6bd086a0c2d2ac8fe51e99afe4553651da71c",
   "data": [
     {
       "id": "vela.sample.hello",
-      "title": "Vela.Sample.Hello",
-      "description": "Sample package used to validate the static GitHub Pages registry feed.",
-      "authors": [
-        "Vela Team"
-      ],
-      "license": "MIT",
-      "packageType": "library",
-      "targets": [
-        "native-aot",
-        "windows",
-        "linux",
-        "macos"
-      ],
-      "tags": [
-        "sample",
-        "hello"
-      ],
       "listed": true,
       "latestVersion": "0.1.0",
       "versions": [
         {
           "version": "0.1.0",
           "listed": true,
-          "artifact": "vela.sample.hello.0.1.0.vpkg",
+          "size": 1277,
+          "sha256": "12e148e0f5a09718456b7d94e0fc33f740363118c2d8aabf7c4a0590c7971f30",
           "downloadUrl": "../packages/vela.sample.hello/0.1.0/vela.sample.hello.0.1.0.vpkg",
           "manifest": {
-            "id": "vela.sample.hello",
-            "version": "0.1.0",
-            "title": "Vela.Sample.Hello",
-            "description": "Sample package used to validate the static GitHub Pages registry feed.",
+            "title": "Vela Sample Hello",
+            "summary": "Greets by name. A small library to try installing packages.",
             "authors": [
               "Vela Team"
             ],
             "license": "MIT",
-            "packageType": "library",
-            "targets": [
-              "native-aot",
-              "windows",
-              "linux",
-              "macos"
-            ],
+            "packageType": "source-library",
+            "targets": [],
             "tags": [
               "sample",
               "hello"
             ],
-            "listed": true,
-            "projectUrl": "https://stescobedo92.github.io/VelaMiniCompiler/"
+            "projectUrl": "https://stescobedo92.github.io/VelaMiniCompiler/",
+            "repositoryUrl": "https://github.com/stescobedo92/vela-packages-io",
+            "releaseNotes": "First version.",
+            "readme": "# vela.sample.hello\n\nGreets by name. Use it to check that your computer can install Vela packages.\n\n```vela\ninclude vela.core;\ninclude vela.sample.hello as hello;\n\nfn main() -> Int {\n    print(hello.greet(\"Ada\"));\n    return 0;\n}\n```\n\nIt prints `Hello, Ada!`.\n",
+            "dependencies": {}
           }
         }
-      ],
-      "totalDownloads": 0
+      ]
+    },
+    {
+      "id": "vela.std.cli",
+      "listed": true,
+      "latestVersion": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "listed": true,
+          "size": 3412,
+          "sha256": "5b16fd21bd122663e402c7f3636907ec163018bd9ed30663e17a678ae60e4d62",
+          "downloadUrl": "../packages/vela.std.cli/0.1.0/vela.std.cli.0.1.0.vpkg",
+          "manifest": {
+            "summary": "Commands, options and help for a command-line program.",
+            "authors": [
+              "Vela"
+            ],
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "cli",
+              "console"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.std.cli\n\nOptions, flags, subcommands and help for a command-line program.\n\n```vela\ninclude vela.std.cli as cli;\n\nfn main() -> Void {\n    let command = cli.command(\"greet\", \"Greets somebody.\", \"0.1.0\");\n    command.option(\"--name\", \"Name to greet.\", default_value: \"Vela\", alias: \"-n\");\n\n    let parsed = command.parse();\n    if parsed.show_help {\n        print(command.render_help());\n        return;\n    }\n    if parsed.is_error {\n        cli.print_error_and_help(command, parsed.error);\n        return;\n    }\n    print(\"Hello, \" + parsed.require_text(\"--name\"));\n}\n```\n\n| Function | Result |\n| --- | --- |\n| `cli.command(name, description, version)` | A command. Add to it with `option`, `flag` and `subcommand` |\n| `command.parse()` | The values of the program's arguments, or the error and the help to show |\n| `parsed.require_text`, `require_int`, `require_long`, `require_double`, `require_bool` | One value with its type |\n| `cli.argument_or(index, fallback)` | One argument by position |\n| `cli.has_flag(flag)` | Whether the program received a flag |\n",
+            "dependencies": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "vela.std.config",
+      "listed": true,
+      "latestVersion": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "listed": true,
+          "size": 1850,
+          "sha256": "69c697c5421a06f9b9e4746b1fb8d79aaa97f3dec93b04ac90dd0a3858e39fdf",
+          "downloadUrl": "../packages/vela.std.config/0.1.0/vela.std.config.0.1.0.vpkg",
+          "manifest": {
+            "summary": "Settings from environment variables and JSON files.",
+            "authors": [
+              "Vela"
+            ],
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "config",
+              "json"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.std.config\n\nSettings from environment variables and JSON files, with a value for when they are missing.\n\n```vela\ninclude vela.std.config as config;\n\nfn main() -> Int {\n    let settings = \"{ \\\"name\\\": \\\"Vela\\\", \\\"retries\\\": 3 }\";\n    print(config.get_text(settings, \"name\", \"nobody\"));\n    print(config.get_int(settings, \"retries\", 0));\n    print(config.get_int(settings, \"timeout\", 30));\n    return 0;\n}\n```\n\nPrints `Vela`, `3` and `30`.\n\n| Function | Result |\n| --- | --- |\n| `config.from_environment(name, fallback)` | An environment variable |\n| `config.read_json(path)` | The content of a JSON file. It fails if the file does not exist or is not JSON |\n| `config.get_text(payload, key, fallback)` | A text field of the first level |\n| `config.get_int(payload, key, fallback)` | An integer field of the first level |\n",
+            "dependencies": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "vela.std.http",
+      "listed": true,
+      "latestVersion": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "listed": true,
+          "size": 2392,
+          "sha256": "a10fc99f6cb29bc7e4e7b5a26ffebd72c0ee1b695aa02bfe0ed7b8a2bcadadfc",
+          "downloadUrl": "../packages/vela.std.http/0.1.0/vela.std.http.0.1.0.vpkg",
+          "manifest": {
+            "summary": "Small HTTP/1.1 requests without TLS, for services in your own network.",
+            "authors": [
+              "Vela"
+            ],
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "http",
+              "network"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.std.http\n\nSmall HTTP/1.1 requests **without TLS**, for services in your own network. For `https`, redirects or large answers, use\n`vela.core.http`, which is part of Vela.\n\n```vela\ninclude vela.std.http as http;\ninclude vela.concurrent as concurrent;\n\nasync fn main() -> Int {\n    let cancellation = concurrent.create();\n    print(await http.get(\"127.0.0.1\", 8080, \"/health\", cancellation));\n    return 0;\n}\n```\n\n| Function | Result |\n| --- | --- |\n| `http.get(host, port, path, cancellation)` | The whole answer as text, with its headers |\n| `http.get_with_headers(host, port, path, headers, cancellation)` | The same, with your own request headers |\n| `http.post(host, port, path, body, content_type, cancellation)` | The answer to a text body |\n| `http.compact_json(payload)` | JSON without spaces |\n\nAn answer has at most 1 MiB, and a connection must open in 5 seconds.\n",
+            "dependencies": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "vela.std.log",
+      "listed": true,
+      "latestVersion": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "listed": true,
+          "size": 2416,
+          "sha256": "e3fed4d885e4c19246ac20364986490fd27d72f0d47bb1d837f35d70841350db",
+          "downloadUrl": "../packages/vela.std.log/0.1.0/vela.std.log.0.1.0.vpkg",
+          "manifest": {
+            "summary": "Log messages with levels and fields, as text or JSON.",
+            "authors": [
+              "Vela"
+            ],
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "logging",
+              "json"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.std.log\n\nLog messages with levels and fields, as text for people or as JSON for tools.\n\n```vela\ninclude vela.std.log as log;\n\nfn main() -> Void {\n    let logger = log.logger(\"worker\");\n    logger.info(\"started\");\n    logger.warn(\"the queue is almost full\");\n\n    let structured = log.logger(\"worker\", json: true, color: false);\n    structured.with_field(\"result\", \"ok\").info(\"finished\");\n}\n```\n\n| Function | Result |\n| --- | --- |\n| `log.logger(name, min_level, json, color)` | A logger. It writes `trace` (0), `debug` (1), `info` (2), `warn` (3) and `error` (4) |\n| `logger.with_field(key, value)` | Another logger that adds the field to its JSON messages. Text messages do not show fields |\n| `log.info(message)`, `log.warn(message)` | One message without creating a logger |\n| `log.json(payload)` | One line of JSON that you already have |\n\nErrors go to standard error, and the other levels to standard output.\n",
+            "dependencies": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "vela.std.test",
+      "listed": true,
+      "latestVersion": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "listed": true,
+          "size": 3111,
+          "sha256": "d274b3e529bd192616988581b358225172159bf48263ad6bf6e04bcc4c8e1a63",
+          "downloadUrl": "../packages/vela.std.test/0.1.0/vela.std.test.0.1.0.vpkg",
+          "manifest": {
+            "summary": "Comparisons and generated values for tests.",
+            "authors": [
+              "Vela"
+            ],
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "testing",
+              "property-based"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.std.test\n\nComparisons with a clear message, and tests that try many generated values.\n\n```vela\ninclude vela.std.test as test;\n\n@test\nfn adds() -> Void {\n    test.equal_int(4, 2 + 2, \"sum\");\n}\n\n@test\nfn order_does_not_matter() -> Void {\n    test.forall_int(42L, 100, 0, 1000, fn(value: Int) -> Bool { return value + 1 == 1 + value; }, \"sum\");\n}\n```\n\nRun them with `vela test`.\n\n| Function | Result |\n| --- | --- |\n| `test.equal_int(expected, actual, name)`, `test.equal_text(...)` | Fails and names the comparison when the values differ |\n| `test.forall_int(seed, iterations, min, max, property, name)` | Tries a property with generated numbers and reports a small one that fails |\n| `test.forall_text(seed, iterations, max_length, property, name)` | The same with lower-case text |\n| `test.start_timer()`, `test.assert_elapsed(start, end, name)` | Checks that time went forward |\n",
+            "dependencies": {}
+          }
+        }
+      ]
     }
   ]
 }
