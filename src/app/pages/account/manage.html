@@ -25,7 +25,7 @@
     @if (problem(); as text) {
       <div class="notice notice--danger" role="alert"><p>{{ text }}</p></div>
     }
-    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="versions-title">
+    <div class="table-scroll" tabindex="0">
       <table class="table table--stack" [attr.aria-busy]="busy()">
         <thead>
           <tr>

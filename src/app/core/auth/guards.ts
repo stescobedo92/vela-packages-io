@@ -34,7 +34,7 @@ export const administrator: CanActivateFn = () => {
 export const signedOut: CanActivateFn = (route) => {
   const router = inject(Router);
   return inject(Session)
-    .ensure()
+    .resume()
     .pipe(
       map((me) =>
         me ? router.parseUrl(internalPath(route.queryParamMap.get('returnUrl'), '/account')) : true,

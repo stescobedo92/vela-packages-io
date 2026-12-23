@@ -191,11 +191,10 @@ async function api(request, url) {
       return reply(200, state.packages.map((p) => p.id).filter((id) => id.includes(q)).slice(0, 10));
     }
     case 'POST auth/register': {
-      const errors = {};
       if (!/^[a-z][a-z0-9-]{1,38}$/.test(input.handle)) throw new Problem(400, 'invalid_handle', 'That user name is not valid.', { errors: { handle: ['Use letters, digits and hyphens.'] } });
       if (state.users.some((u) => u.handle === input.handle)) throw new Problem(409, 'handle_taken', 'That handle is in use.');
       if (state.users.some((u) => u.email === input.email)) throw new Problem(409, 'account_unavailable', 'An account cannot be created with these details.');
-      if (input.password.length < 12) throw new Problem(400, 'weak_password', 'Use at least 12 characters.', { errors });
+      if (input.password.length < 10) throw new Problem(400, 'weak_password', 'Use at least 10 characters.', { errors: { password: ['Use at least 10 characters.'] } });
       const user = { handle: input.handle, displayName: null, email: input.email, password: input.password, bio: null, website: null, isAdmin: false, twoFactorEnabled: false, createdAt: new Date().toISOString() };
       state.users.push(user);
       signIn(user);
@@ -219,7 +218,7 @@ async function api(request, url) {
       return reply(200, toMe(me));
     case 'PUT account/password':
       if (input.currentPassword !== needUser().password) throw new Problem(401, 'invalid_credentials', 'Wrong password.');
-      if (input.newPassword.length < 12) throw new Problem(400, 'weak_password', 'Use at least 12 characters.');
+      if (input.newPassword.length < 10) throw new Problem(400, 'weak_password', 'Use at least 10 characters.');
       me.password = input.newPassword;
       return reply(204);
     case 'POST account/two-factor/setup':
@@ -342,7 +341,7 @@ function serveFile(url, response) {
   const nonce = randomUUID();
   const path = known ? file : join(dist, 'index.html');
   let body = readFileSync(path);
-  if (path.endsWith('index.html')) body = body.toString().replace('__CSP_NONCE__', nonce);
+  if (path.endsWith('index.html')) body = body.toString().replaceAll('__CSP_NONCE__', nonce);
   response.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream', ...securityHeaders(nonce) }).end(body);
 }
 
