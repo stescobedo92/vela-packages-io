@@ -1,37 +1,30 @@
 #!/usr/bin/env node
 /**
- * Prepares the Angular browser build for GitHub Pages:
- * - SPA fallback (404.html)
- * - .nojekyll
- * - copies static registry feed next to the app
+ * Turns the production build into the read-only site for GitHub Pages: it selects the static feed, copies that feed
+ * next to the site, and adds the page that Pages serves for addresses that only the app knows.
  */
-import {
-  copyFileSync,
-  cpSync,
-  existsSync,
-  mkdirSync,
-  writeFileSync,
-} from 'node:fs';
-import { join, dirname } from 'node:path';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const browserDir = join(root, 'dist', 'vela-gallery', 'browser');
-const registrySrc = join(root, 'registry');
+const site = join(root, 'dist', 'vela-gallery', 'browser');
 
-if (!existsSync(join(browserDir, 'index.html'))) {
-  console.error(`Missing build output: ${browserDir}/index.html`);
+if (!existsSync(join(site, 'index.html'))) {
+  console.error(`There is no build in ${site}. Run "npm run build:pages".`);
   process.exit(1);
 }
 
-copyFileSync(join(browserDir, 'index.html'), join(browserDir, '404.html'));
-writeFileSync(join(browserDir, '.nojekyll'), '');
+writeFileSync(join(site, 'config.json'), `${JSON.stringify({ feed: 'static' }, null, 2)}\n`);
 
-const registryDest = join(browserDir, 'registry');
-mkdirSync(registryDest, { recursive: true });
-cpSync(registrySrc, registryDest, { recursive: true });
+// Pages cannot send a Content-Security-Policy with a nonce, so the placeholder of the server is removed.
+const index = readFileSync(join(site, 'index.html'), 'utf8').replace(/ (ngcsp)?nonce="__CSP_NONCE__"/gi, '');
+writeFileSync(join(site, 'index.html'), index);
+writeFileSync(join(site, '404.html'), index);
+writeFileSync(join(site, '.nojekyll'), '');
 
-console.log('GitHub Pages artifacts ready in dist/vela-gallery/browser');
-console.log('  - 404.html (SPA fallback)');
-console.log('  - .nojekyll');
-console.log('  - registry/ (package feed + uploads)');
+for (const name of ['packages', 'v3']) {
+  cpSync(join(root, 'registry', name), join(site, 'registry', name), { recursive: true });
+}
+
+console.log(`GitHub Pages site ready in ${site}`);

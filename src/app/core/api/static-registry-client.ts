@@ -51,6 +51,8 @@ interface FeedPackage {
 }
 
 interface Feed {
+  /** The signing key that `vela package trust` accepts; null when the feed is not signed. */
+  readonly rootFingerprint?: string | null;
   readonly data: readonly FeedPackage[];
 }
 
@@ -65,7 +67,11 @@ export class StaticRegistryClient extends RegistryClient {
   private readonly http = inject(HttpClient);
   private readonly feedUrl = new URL(inject(APP_CONFIG).staticFeedUrl, document.baseURI).href;
 
-  private readonly details = this.http.get<Feed>(this.feedUrl).pipe(
+  private readonly feed = this.http
+    .get<Feed>(this.feedUrl)
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+
+  private readonly details = this.feed.pipe(
     map((feed) =>
       feed.data
         .filter((item) => item.versions.length > 0)
@@ -75,7 +81,17 @@ export class StaticRegistryClient extends RegistryClient {
   );
 
   override site(): Observable<Site> {
-    return unsupported();
+    return this.feed.pipe(
+      map((feed) => ({
+        name: 'Vela Packages',
+        publicUrl: document.baseURI,
+        // The feed that the CLI reads lies one folder above the one of the gallery.
+        sourceUrl: new URL('../index.json', this.feedUrl).href,
+        tufRootFingerprint: feed.rootFingerprint ?? null,
+        registration: 'closed' as const,
+        maxPackageBytes: 0,
+      })),
+    );
   }
 
   override stats(): Observable<GalleryStats> {

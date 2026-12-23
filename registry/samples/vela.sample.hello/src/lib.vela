@@ -1,0 +1,8 @@
+fn hello_greet(name: Text) -> Text {
+    return "Hello, " + name + "!";
+}
+
+@test
+fn hello_greet_uses_the_name() -> Void {
+    assert hello_greet("Ada") == "Hello, Ada!";
+}

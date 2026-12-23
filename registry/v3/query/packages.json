@@ -1,60 +1,39 @@
 {
-  "generatedAt": "2026-07-19T21:11:25.955Z",
   "count": 1,
+  "rootFingerprint": null,
   "data": [
     {
       "id": "vela.sample.hello",
-      "title": "Vela.Sample.Hello",
-      "description": "Sample package used to validate the static GitHub Pages registry feed.",
-      "authors": [
-        "Vela Team"
-      ],
-      "license": "MIT",
-      "packageType": "library",
-      "targets": [
-        "native-aot",
-        "windows",
-        "linux",
-        "macos"
-      ],
-      "tags": [
-        "sample",
-        "hello"
-      ],
       "listed": true,
       "latestVersion": "0.1.0",
       "versions": [
         {
           "version": "0.1.0",
           "listed": true,
-          "artifact": "vela.sample.hello.0.1.0.vpkg",
+          "size": 1277,
+          "sha256": "12e148e0f5a09718456b7d94e0fc33f740363118c2d8aabf7c4a0590c7971f30",
           "downloadUrl": "../packages/vela.sample.hello/0.1.0/vela.sample.hello.0.1.0.vpkg",
           "manifest": {
-            "id": "vela.sample.hello",
-            "version": "0.1.0",
-            "title": "Vela.Sample.Hello",
-            "description": "Sample package used to validate the static GitHub Pages registry feed.",
+            "title": "Vela Sample Hello",
+            "summary": "Greets by name. A small library to try installing packages.",
             "authors": [
               "Vela Team"
             ],
             "license": "MIT",
-            "packageType": "library",
-            "targets": [
-              "native-aot",
-              "windows",
-              "linux",
-              "macos"
-            ],
+            "packageType": "source-library",
+            "targets": [],
             "tags": [
               "sample",
               "hello"
             ],
-            "listed": true,
-            "projectUrl": "https://stescobedo92.github.io/VelaMiniCompiler/"
+            "projectUrl": "https://stescobedo92.github.io/VelaMiniCompiler/",
+            "repositoryUrl": "https://github.com/stescobedo92/vela-packages-io",
+            "releaseNotes": "First version.",
+            "readme": "# vela.sample.hello\n\nGreets by name. Use it to check that your computer can install Vela packages.\n\n```vela\ninclude vela.core;\ninclude vela.sample.hello as hello;\n\nfn main() -> Int {\n    print(hello.greet(\"Ada\"));\n    return 0;\n}\n```\n\nIt prints `Hello, Ada!`.\n",
+            "dependencies": {}
           }
         }
-      ],
-      "totalDownloads": 0
+      ]
     }
   ]
 }

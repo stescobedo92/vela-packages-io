@@ -1,4 +1,4 @@
-import { PackageKind } from '../api/models';
+import type { PackageKind } from '../api/models';
 
 /** What an archive says about itself. */
 export interface ArchiveSummary {
@@ -15,9 +15,21 @@ export interface ArchiveSummary {
 export type ArchiveProblem = 'not-an-archive' | 'no-manifest' | 'bad-manifest';
 
 export class ArchiveError extends Error {
-  constructor(readonly problem: ArchiveProblem) {
+  readonly problem: ArchiveProblem;
+
+  constructor(problem: ArchiveProblem) {
     super(problem);
+    this.problem = problem;
   }
+}
+
+/** An archive whose files are read when they are asked for. */
+export interface OpenArchive {
+  readonly files: readonly string[];
+  /** `[package]` of vela.toml. */
+  readonly project: ReadonlyMap<string, string>;
+  readonly manifest: Readonly<Record<string, unknown>>;
+  text(name: string): Promise<string | null>;
 }
 
 const END = 0x06054b50;
@@ -34,29 +46,42 @@ interface Entry {
   readonly offset: number;
 }
 
+// scripts/build-registry-index.mjs imports this file into Node, which only removes types: keep to syntax it can erase.
+export async function openArchive(file: Blob): Promise<OpenArchive> {
+  const entries = await readDirectory(file);
+  const text = (name: string) => readText(file, entries.get(name));
+  const manifest = await text('vpkg.json');
+  if (manifest === null) throw new ArchiveError('no-manifest');
+  return {
+    files: [...entries.keys()].filter((name) => !name.endsWith('/')),
+    project: readPackageTable((await text('vela.toml')) ?? ''),
+    manifest: readManifest(manifest),
+    text,
+  };
+}
+
+/** The readme that the project names, or README.md, as it is written in the archive. */
+export function readmeOf({ files, project }: OpenArchive): string | null {
+  const readme = (project.get('readme') ?? 'README.md').toLowerCase();
+  return files.find((name) => name.toLowerCase() === readme) ?? null;
+}
+
 /**
  * Reads the manifest of a `.vpkg` in the browser, so that people see what they are about to publish. It is a preview:
  * the registry validates the whole archive when it arrives.
  */
 export async function readArchive(file: Blob): Promise<ArchiveSummary> {
-  const entries = await readDirectory(file);
-  const manifest = await readText(file, entries.get('vpkg.json'));
-  if (manifest === null) throw new ArchiveError('no-manifest');
-
-  const { name, version, kind } = readManifest(manifest);
+  const archive = await openArchive(file);
+  const { name, version, kind } = archive.manifest;
   if (typeof name !== 'string' || typeof version !== 'string') throw new ArchiveError('bad-manifest');
-
-  const project = readPackageTable((await readText(file, entries.get('vela.toml'))) ?? '');
-  const files = [...entries.keys()].filter((name) => !name.endsWith('/'));
-  const readme = project.get('readme') ?? 'README.md';
   return {
     id: name,
     version,
     kind: typeof kind === 'string' ? kind : 'source-library',
-    files,
-    hasReadme: files.some((name) => name.toLowerCase() === readme.toLowerCase()),
-    summary: project.get('summary') ?? project.get('description') ?? null,
-    license: project.get('license') ?? null,
+    files: archive.files,
+    hasReadme: readmeOf(archive) !== null,
+    summary: archive.project.get('summary') ?? archive.project.get('description') ?? null,
+    license: archive.project.get('license') ?? null,
   };
 }
 

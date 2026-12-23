@@ -49,3 +49,7 @@ Thumbs.db
 /deploy/keys
 /deploy/backups
 /deploy/e2e/.work
+
+# Packed samples; the published copy is under registry/packages
+/registry/samples/*/artifacts
+/registry/.export-*

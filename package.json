@@ -5,10 +5,13 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:vps": "ng build --configuration vps",
     "build:pages": "node scripts/build-registry-index.mjs && ng build --configuration production --base-href /vela-packages-io/ && node scripts/prepare-pages.mjs",
+    "registry:export": "node scripts/export-registry.mjs && node scripts/build-registry-index.mjs",
     "registry:index": "node scripts/build-registry-index.mjs",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:e2e": "playwright test",
+    "mock": "node e2e/mock/server.mjs"
   },
   "prettier": {
     "printWidth": 100,
@@ -55,6 +58,6 @@
     "typescript": "5.9.3"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   }
 }

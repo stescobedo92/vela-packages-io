@@ -1,0 +1,12 @@
+{
+  "LockVersion": 1,
+  "Packages": [
+    {
+      "Name": "vela.sample.hello",
+      "Version": "0.1.0",
+      "Kind": "source-library",
+      "Path": ".",
+      "ManifestHash": "aee671572671995d81c81cddf67acfbd95d1fa1746626334fcdd864ca6ed873b"
+    }
+  ]
+}
