@@ -11,7 +11,7 @@
     <a routerLink="/docs" fragment="rules" i18n>Rules</a>
   </nav>
 
-  <div class="text">
+  <div class="text" [class.is-pending]="pending()" [attr.aria-busy]="pending()">
     <h1 i18n>Using Vela packages</h1>
     @if (info.error(); as error) {
       <app-failure [error]="error" (retry)="info.load()" />

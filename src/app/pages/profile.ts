@@ -45,26 +45,27 @@ import { Pager } from '../shared/pager';
                 <a [href]="url" rel="nofollow noopener noreferrer me">{{ hostOf(url) }}</a>
               }
             </p>
-          } @else {
-            <p>&nbsp;</p>
           }
         </header>
 
-        <section aria-labelledby="packages-title" class="section">
-          <h2 id="packages-title" i18n>Packages</h2>
-          @if (packages.error(); as error) {
-            <app-failure [error]="error" (retry)="packages.reload()" />
-          } @else if (packages.value()?.total === 0) {
-            <p i18n>{{ handle() }} has not published any package yet.</p>
-          } @else {
-            <div>
-              <app-package-list [packages]="packages.value()?.items" />
-              @if (packages.value(); as list) {
-                <app-pager [page]="number()" [total]="list.total" [params]="pageParams" />
-              }
-            </div>
-          }
-        </section>
+        <!-- Together with the lines above, whose number depends on the person, so that the list does not move. -->
+        @if (owner.value()) {
+          <section aria-labelledby="packages-title" class="section">
+            <h2 id="packages-title" i18n>Packages</h2>
+            @if (packages.error(); as error) {
+              <app-failure [error]="error" (retry)="packages.reload()" />
+            } @else if (packages.value()?.total === 0) {
+              <p i18n>{{ handle() }} has not published any package yet.</p>
+            } @else {
+              <div>
+                <app-package-list [packages]="packages.value()?.items" />
+                @if (packages.value(); as list) {
+                  <app-pager [page]="number()" [total]="list.total" [params]="pageParams" />
+                }
+              </div>
+            }
+          </section>
+        }
       }
     </div>
   `,

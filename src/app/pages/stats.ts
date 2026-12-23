@@ -74,6 +74,8 @@ const RANKING = 25;
     caption { padding-bottom: var(--s2); font-size: var(--t-xl); font-weight: 700; text-align: left; }
     .tables th { color: var(--ink); font-weight: 400; }
     .tables td { width: 8rem; padding-right: 0; font-size: var(--t-l); font-weight: 700; }
+    /* The row keeps its height until the number arrives. */
+    .tables td:empty::after { content: '\\200b'; }
     .rank { width: 4.5rem; color: var(--ink-soft); }
     .ranking th[scope='row'] { white-space: normal; }
     .ranking .share { width: 40%; vertical-align: middle; }

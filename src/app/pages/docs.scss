@@ -17,6 +17,11 @@ nav {
   max-width: 46rem;
 }
 
+/* Not transparent: hidden commands cannot be read, selected or copied. */
+.is-pending app-command {
+  visibility: hidden;
+}
+
 section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

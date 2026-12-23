@@ -10,7 +10,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY angular.json tsconfig.json tsconfig.app.json ./
 COPY public ./public
 COPY src ./src
-COPY scripts/prepare-vps.mjs ./scripts/
+COPY scripts/prepare-vps.mjs scripts/preload.mjs ./scripts/
 RUN npm run build:vps && node scripts/prepare-vps.mjs dist/vela-gallery/browser
 
 FROM caddy:2.11.9-alpine

@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import { addPreloads } from './preload.mjs';
 
 const site = process.argv[2];
 if (!site) throw new Error('Usage: node scripts/prepare-vps.mjs FOLDER');
@@ -13,7 +14,7 @@ const page = join(site, 'index.html');
 const html = readFileSync(page, 'utf8');
 if (!html.includes('"__CSP_NONCE__"')) throw new Error(`${page} has no __CSP_NONCE__ to replace.`);
 if (html.includes('{{')) throw new Error(`${page} has "{{", which Caddy would run as a template.`);
-writeFileSync(page, html.replaceAll('__CSP_NONCE__', '{{placeholder "http.request.uuid"}}'));
+writeFileSync(page, addPreloads(html, site).replaceAll('__CSP_NONCE__', '{{placeholder "http.request.uuid"}}'));
 
 const config = JSON.parse(readFileSync(join(site, 'config.json'), 'utf8'));
 if (config.feed !== 'server') throw new Error('config.json must select the registry server.');

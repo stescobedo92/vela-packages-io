@@ -171,12 +171,24 @@
             }
             @case ('notes') {
               @if (shown.releaseNotes) {
-                <app-markdown [source]="shown.releaseNotes" [repositoryUrl]="repositoryUrl()" idPrefix="notes-" />
+                @defer (on immediate) {
+                  <app-markdown [source]="shown.releaseNotes" [repositoryUrl]="repositoryUrl()" idPrefix="notes-" />
+                } @placeholder {
+                  <div class="text-space"></div>
+                } @error {
+                  <p i18n>This text could not be loaded. Reload the page to see it.</p>
+                }
               }
             }
             @default {
               @if (shown.readme) {
-                <app-markdown [source]="shown.readme" [repositoryUrl]="repositoryUrl()" />
+                @defer (on immediate) {
+                  <app-markdown [source]="shown.readme" [repositoryUrl]="repositoryUrl()" />
+                } @placeholder {
+                  <div class="text-space"></div>
+                } @error {
+                  <p i18n>This text could not be loaded. Reload the page to see it.</p>
+                }
               } @else {
                 <p i18n>This version was published without a README.</p>
                 @if (mine()) {

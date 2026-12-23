@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -27,18 +28,21 @@ export class SiteHeader {
   private readonly path = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
-      map((event) => event.urlAfterRedirects.split(/[?#]/)[0]),
-      startWith(null),
+      map((event) => event.urlAfterRedirects),
+      // Until the first page is ready, so that the search field does not appear later and move the page.
+      startWith(inject(Location).path() || '/'),
+      map((url) => url.split(/[?#]/)[0]),
     ),
+    { requireSync: true },
   );
   /** The home and results pages have their own search field, bigger or with filters. */
   protected readonly showsSearch = computed(() => {
     const path = this.path();
-    return !!path && path !== '/' && path !== '/packages';
+    return path !== '/' && path !== '/packages';
   });
   protected readonly returnUrl = computed(() => {
     const path = this.path();
-    return path && !['/', '/login', '/register'].includes(path) ? { returnUrl: path } : {};
+    return !['/', '/login', '/register'].includes(path) ? { returnUrl: path } : {};
   });
 
   constructor() {

@@ -21,7 +21,8 @@ import { ConfirmDialog } from './shared/confirm';
   `,
   styles: `
     :host { display: flex; flex-direction: column; min-height: 100dvh; }
-    main { flex: 1; }
+    /* The footer starts below the first screen, so it does not move when the content arrives. */
+    main { flex: 1; min-height: 100svh; }
     .skip {
       position: absolute; z-index: 60; left: var(--s4); top: var(--s2); padding: var(--s2) var(--s4);
       background: var(--flag-yellow); color: var(--flag-ink); font-weight: 600; translate: 0 -200%;

@@ -9,6 +9,7 @@
 import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addPreloads } from './preload.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = process.argv[2] ?? join(root, 'dist', 'vela-gallery', 'browser');
@@ -23,7 +24,7 @@ writeFileSync(join(site, 'config.json'), `${JSON.stringify({ feed: 'static' }, n
 // Pages cannot send a Content-Security-Policy with a nonce, so the placeholder of the server is removed.
 const app = readFileSync(join(site, 'index.html'), 'utf8').replace(/ (ngcsp)?nonce="__CSP_NONCE__"/gi, '');
 const movedTo = process.env.GALLERY_MOVED_TO;
-const index = movedTo ? redirect(new URL(movedTo).origin, /<base href="([^"]*)"/.exec(app)?.[1] ?? '/') : app;
+const index = movedTo ? redirect(new URL(movedTo).origin, /<base href="([^"]*)"/.exec(app)?.[1] ?? '/') : addPreloads(app, site);
 writeFileSync(join(site, 'index.html'), index);
 writeFileSync(join(site, '404.html'), index);
 writeFileSync(join(site, '.nojekyll'), '');

@@ -76,7 +76,7 @@ http://127.0.0.1:2020 {
 			}
 		}
 
-		@asset path /theme.js /favicon.svg /icon.png
+		@asset path /theme.js /favicon.svg /icon.png /robots.txt
 		handle @asset {
 			header Cache-Control "public, max-age=3600"
 			file_server {

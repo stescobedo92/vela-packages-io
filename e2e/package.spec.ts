@@ -15,7 +15,7 @@ test('the package page shows how to install it, its versions and its statistics'
   await page.getByRole('tab', { name: /Versions/ }).click();
   await expect(page).toHaveURL(/tab=versions/);
   const versions = page.getByRole('tabpanel', { name: /Versions/ }).getByRole('row');
-  expect(await versions.count()).toBeGreaterThan(2);
+  await expect(versions).toHaveCount(6); // The header and five versions.
   await versions.last().getByRole('link').click();
   await expect(page).toHaveURL(/\/packages\/acme\.math\/\d/);
   await expect(page.getByText('There is a newer version')).toBeVisible();

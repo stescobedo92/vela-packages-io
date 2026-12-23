@@ -39,7 +39,8 @@ export async function loadAppConfig(
   baseUrl: string = document.baseURI,
   request: typeof fetch = fetch,
 ): Promise<AppConfig> {
-  const response = await request(new URL('config.json', baseUrl), { cache: 'no-cache' });
+  // Without options, so that the browser uses the copy that the page preloads.
+  const response = await request(new URL('config.json', baseUrl));
   if (!response.ok) {
     throw new Error(`config.json could not be loaded (HTTP ${response.status}).`);
   }
