@@ -30,6 +30,8 @@ function reset() {
     packages: gallery === 'full' ? fullGallery() : gallery === 'one' ? oneGallery() : [],
     users: initialUsers(),
     sessions: new Map(),
+    /** Whether people signed in so long ago that creating an API key needs the password again. */
+    stale: false,
     keys: new Map(),
     invitations: [
       { packageId: 'tideline.json', handle: 'ana', invitedBy: 'tideline', createdAt: new Date().toISOString() },
@@ -223,6 +225,7 @@ async function api(request, url) {
       if (input.currentPassword !== needUser().password) throw new Problem(401, 'invalid_credentials', 'Wrong password.');
       if (input.newPassword.length < 10) throw new Problem(400, 'weak_password', 'Use at least 10 characters.');
       me.password = input.newPassword;
+      if (input.revokeApiKeys !== false) state.keys.delete(me.handle);
       return reply(204);
     case 'POST account/two-factor/setup':
       return reply(200, { secret: 'JBSWY3DPEHPK3PXP', otpauthUri: `otpauth://totp/Vela%20Packages:${needUser().handle}?secret=JBSWY3DPEHPK3PXP&issuer=Vela%20Packages` });
@@ -242,6 +245,9 @@ async function api(request, url) {
     case 'GET account/api-keys':
       return reply(200, state.keys.get(needUser().handle) ?? []);
     case 'POST account/api-keys': {
+      if (state.stale && !input.password) throw new Problem(403, 'password_required', 'Enter your password again.', { errors: { password: ['Enter your password again.'] } });
+      if (state.stale && input.password !== needUser().password) throw new Problem(400, 'invalid_credentials', 'Wrong password.', { errors: { password: ['Wrong password.'] } });
+      state.stale = false;
       const key = { id: randomUUID(), name: input.name, scopes: input.scopes, pattern: input.pattern, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + input.expiresInDays * 86_400_000).toISOString(), lastUsedAt: null };
       state.keys.set(needUser().handle, [key, ...(state.keys.get(me.handle) ?? [])]);
       return reply(201, { ...key, secret: `test_${randomUUID().replaceAll('-', '')}` });
@@ -294,32 +300,32 @@ async function api(request, url) {
       state.reports.unshift({ id: state.reports.length + 1, packageId: item.id, reason: input.reason, message: input.message, reportedBy: needUser().handle, createdAt: new Date().toISOString() });
       return reply(202);
     }
+    if (third === 'invitations' && method === 'GET') {
+      needOwner(item);
+      return reply(200, state.invitations.filter((i) => i.packageId === item.id).map(({ packageId, ...i }) => i));
+    }
     if (third === 'owners') {
       if (method === 'GET') return reply(200, item.owners.map((handle) => ({ handle, displayName: state.users.find((u) => u.handle === handle)?.displayName ?? null })));
       needOwner(item);
       if (method === 'POST') {
         if (!state.users.some((u) => u.handle === input.handle)) throw new Problem(404, 'not_found', 'There is no user with that name.');
         state.invitations.push({ packageId: item.id, handle: input.handle, invitedBy: me.handle, createdAt: new Date().toISOString() });
-    if (third === 'invitations' && method === 'GET') {
-      needOwner(item);
-      return reply(200, state.invitations.filter((i) => i.packageId === item.id).map(({ packageId, ...i }) => i));
-    }
         return reply(201);
       }
-      if (item.owners.length === 1) throw new Problem(409, 'last_owner', 'A package needs an owner.');
-      item.owners = item.owners.filter((handle) => handle !== fourth);
-      return reply(204);
-    }
-    const version = findVersion(item, third);
-    if (!fourth) return reply(200, toVersion(item, version));
       const invitation = state.invitations.find((i) => i.packageId === item.id && i.handle === fourth);
       if (invitation) {
         state.invitations = state.invitations.filter((i) => i !== invitation);
         return reply(204);
       }
+      if (item.owners.length === 1) throw new Problem(409, 'last_owner', 'A package needs an owner.');
+      item.owners = item.owners.filter((handle) => handle !== fourth);
+      state.invitations = state.invitations.filter((i) => i.packageId !== item.id || i.invitedBy !== fourth);
+      return reply(204);
+    }
+    const version = findVersion(item, third);
+    if (!fourth) return reply(200, toVersion(item, version));
     if (fourth === 'download') {
       version.downloads++;
-      state.invitations = state.invitations.filter((i) => i.packageId !== item.id || i.invitedBy !== fourth);
       headers['Content-Type'] = 'application/octet-stream';
       headers['Content-Disposition'] = `attachment; filename="${item.id}.${version.version}.vpkg"`;
       return reply(200, bytesOf(item, version));
@@ -363,6 +369,10 @@ createServer(async (request, response) => {
   try {
     if (url.pathname === '/test/reset') {
       reset();
+      return response.writeHead(204).end();
+    }
+    if (url.pathname === '/test/stale') {
+      state.stale = true;
       return response.writeHead(204).end();
     }
     if (url.pathname === '/test/fail') {

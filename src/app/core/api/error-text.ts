@@ -11,6 +11,8 @@ export function describeError(error: ApiError): string {
       return $localize`Your session has ended. Sign in again to continue.`;
     case 'invalid_credentials':
       return $localize`The user name or password is not correct.`;
+    case 'password_required':
+      return $localize`Enter your password: some time has passed since you signed in.`;
     case 'two_factor_required':
       return $localize`Enter the code from your authenticator app.`;
     case 'invalid_code':

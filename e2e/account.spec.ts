@@ -1,4 +1,4 @@
-import { expect, failRequests, signIn, test } from './fixtures';
+import { PASSWORD, expect, failRequests, signIn, test } from './fixtures';
 
 test.describe('register', () => {
   test.use({ allowed: /status of 409/ });
@@ -66,6 +66,72 @@ test('an API key is shown once, with the command that saves it', async ({ page }
   await page.getByRole('button', { name: 'Revoke Laptop' }).click();
   await dialog.getByRole('button', { name: /Revoke/ }).click();
   await expect(page.getByText('You have no keys.')).toBeVisible();
+});
+
+test.describe('an API key some time after signing in', () => {
+  test.use({ allowed: /status of (400|403)/ });
+
+  test('needs the password again', async ({ page, request }) => {
+    await signIn(page);
+    await page.goto('/account/api-keys');
+    const password = page.getByRole('textbox', { name: 'Password' });
+    await expect(password).toHaveCount(0);
+    await request.post('/test/stale');
+    await page.getByLabel('Name').fill('Laptop');
+    await page.getByRole('button', { name: 'Create key' }).click();
+    await expect(password).toBeFocused();
+    await expect(password).toHaveAccessibleDescription(/Enter your password/);
+    await expect(page.locator('.secret')).toHaveCount(0);
+
+    await password.fill('not my password');
+    await page.getByRole('button', { name: 'Create key' }).click();
+    await expect(password).toHaveAccessibleDescription(/not correct/);
+    await password.fill(PASSWORD);
+    await page.getByRole('button', { name: 'Create key' }).click();
+    await expect(page.locator('.secret code')).toHaveText(/^test_/);
+    await expect(password).toHaveCount(0);
+  });
+});
+
+test('changing the password deletes the API keys unless the person refuses', async ({ page }) => {
+  await signIn(page);
+  const createKey = async (name: string) => {
+    await page.goto('/account/api-keys');
+    await page.getByLabel('Name').fill(name);
+    await page.getByRole('button', { name: 'Create key' }).click();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  };
+  const change = async (current: string, next: string, keepKeys: boolean) => {
+    await page.goto('/account');
+    const revoke = page.getByRole('checkbox', { name: /delete my API keys/ });
+    await expect(revoke).toBeChecked();
+    if (keepKeys) await revoke.uncheck();
+    await page.getByRole('textbox', { name: 'Current password' }).fill(current);
+    await page.getByRole('textbox', { name: 'New password' }).fill(next);
+    await page.getByRole('button', { name: 'Change password' }).click();
+    await expect(page.getByText('Password changed')).toBeVisible();
+    await page.goto('/account/api-keys');
+  };
+  await createKey('Laptop');
+  await change(PASSWORD, 'sail-Harbor-42', true);
+  await expect(page.getByRole('heading', { name: 'Laptop' })).toBeVisible();
+  await change('sail-Harbor-42', 'sail-Harbor-43', false);
+  await expect(page.getByText('You have no keys.')).toBeVisible();
+});
+
+test('owners see the invitations of a package and can withdraw them', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/account/packages/acme.math');
+  await expect(page.getByRole('list', { name: 'Pending invitations' })).toContainText(/rosa\s+invited by ana on/);
+  await page.getByLabel('Invite an owner').fill('root');
+  await page.getByRole('button', { name: 'Send invitation' }).click();
+  await expect(page.getByRole('list', { name: 'Pending invitations' }).getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Withdraw rosa' }).click();
+  await expect(page.getByRole('list', { name: 'Pending invitations' }).getByRole('listitem')).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByRole('list', { name: 'Pending invitations' })).toContainText('root');
+  await page.getByRole('button', { name: 'Withdraw root' }).click();
+  await expect(page.getByRole('heading', { name: 'Pending invitations' })).toHaveCount(0);
 });
 
 test.describe('when the session ends', () => {

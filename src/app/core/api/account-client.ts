@@ -29,8 +29,16 @@ export class AccountClient {
     return this.http.put(apiPath('account', 'profile'), profile);
   }
 
-  changePassword(currentPassword: string, newPassword: string): Observable<unknown> {
-    return this.http.put(apiPath('account', 'password'), { currentPassword, newPassword });
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+    revokeApiKeys: boolean,
+  ): Observable<unknown> {
+    return this.http.put(apiPath('account', 'password'), {
+      currentPassword,
+      newPassword,
+      revokeApiKeys,
+    });
   }
 
   startTwoFactor(): Observable<TwoFactorSetup> {
@@ -101,6 +109,11 @@ export class AccountClient {
     return this.http.post(apiPath('packages', id, 'owners'), { handle });
   }
 
+  pendingInvitations(id: string): Observable<readonly PendingInvitation[]> {
+    return this.http.get<PendingInvitation[]>(apiPath('packages', id, 'invitations'));
+  }
+
+  /** Removes an owner, or withdraws the invitation of somebody who has not accepted it. */
   removeOwner(id: string, handle: string): Observable<unknown> {
     return this.http.delete(apiPath('packages', id, 'owners', handle));
   }
@@ -109,11 +122,6 @@ export class AccountClient {
     return this.http.post(apiPath('packages', id, 'report'), { reason, message });
   }
 
-  pendingInvitations(id: string): Observable<readonly PendingInvitation[]> {
-    return this.http.get<PendingInvitation[]>(apiPath('packages', id, 'invitations'));
-  }
-
-  /** Removes an owner, or withdraws the invitation of somebody who has not accepted it. */
   prefixes(): Observable<readonly ReservedPrefix[]> {
     return this.http.get<ReservedPrefix[]>(apiPath('admin', 'prefixes'));
   }

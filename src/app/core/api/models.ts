@@ -166,6 +166,8 @@ export interface NewApiKey {
   readonly scopes: readonly ApiKeyScope[];
   readonly pattern: string;
   readonly expiresInDays: number;
+  /** Needed when the person signed in some minutes ago; the registry then answers `password_required`. */
+  readonly password?: string;
 }
 
 export interface TwoFactorSetup {
@@ -179,8 +181,6 @@ export interface Invitation {
   readonly createdAt: string;
 }
 
-export interface PackageOwner {
-  readonly handle: string;
 /** An invitation as the owners of the package see it. */
 export interface PendingInvitation {
   readonly handle: string;
@@ -188,6 +188,8 @@ export interface PendingInvitation {
   readonly createdAt: string;
 }
 
+export interface PackageOwner {
+  readonly handle: string;
   readonly displayName: string | null;
 }
 

@@ -21,6 +21,10 @@ import { TextField } from '../../shared/text-field';
       <app-text-field inputId="new-password" label="New password" i18n-label type="password" autocomplete="new-password"
         hint="At least 10 characters." i18n-hint
         [(value)]="next" [error]="form.fields()['newPassword']" />
+      <label class="choice">
+        <input #revoke type="checkbox" name="revoke-api-keys" [checked]="revokeKeys()" (change)="revokeKeys.set(revoke.checked)" />
+        <span i18n>Also delete my API keys. Keep this on if somebody else may know your password.</span>
+      </label>
       <div class="form__actions">
         <button type="submit" class="btn" [disabled]="form.busy()" i18n>Change password</button>
         <span role="status">
@@ -38,6 +42,8 @@ export class PasswordForm {
 
   protected readonly current = signal('');
   protected readonly next = signal('');
+  /** On by default: a key that somebody made with the old password would keep publishing. */
+  protected readonly revokeKeys = signal(true);
   protected readonly saved = signal(false);
   protected readonly form = new Submission({
     invalid_credentials: 'currentPassword',
@@ -53,9 +59,11 @@ export class PasswordForm {
       newPassword: passwordProblem(this.next(), user?.handle ?? '', user?.email ?? ''),
     });
     if (!complete) return;
-    this.form.send(this.account.changePassword(this.current(), this.next()), () => {
+    const request = this.account.changePassword(this.current(), this.next(), this.revokeKeys());
+    this.form.send(request, () => {
       this.current.set('');
       this.next.set('');
+      this.revokeKeys.set(true);
       this.saved.set(true);
     });
   }
