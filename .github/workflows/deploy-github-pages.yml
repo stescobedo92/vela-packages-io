@@ -4,6 +4,9 @@ on:
   push:
     branches: [master, main]
   workflow_dispatch:
+  # A signed feed expires after 90 days, so it is signed again every month. Without a signature this run does nothing.
+  schedule:
+    - cron: '23 4 1 * *'
 
 permissions:
   contents: read
@@ -17,6 +20,7 @@ concurrency:
 jobs:
   build:
     name: Build gallery + registry
+    if: github.event_name != 'schedule' || vars.PAGES_SIGNING == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,6 +34,31 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # The repository has the feed that a maintainer exported. When the registry image exists, set the variable
+      # REGISTRY_IMAGE to export it here instead. See "Sign the feed" in registry/README.md for PAGES_SIGNING.
+      - name: Export the installable feed
+        if: vars.REGISTRY_IMAGE != ''
+        env:
+          VELA_REGISTRY_IMAGE: ${{ vars.REGISTRY_IMAGE }}
+          PAGES_FEED_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/registry/v3/
+          SIGNING: ${{ vars.PAGES_SIGNING }}
+          TARGETS_KEY: ${{ secrets.PAGES_TARGETS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ "$SIGNING" != "true" ]; then
+            node scripts/export-registry.mjs
+            exit 0
+          fi
+          if [ -z "$TARGETS_KEY" ]; then
+            echo "::error::PAGES_SIGNING is true, but the secret PAGES_TARGETS_KEY is empty."
+            exit 1
+          fi
+          keys="$(mktemp -d)"
+          trap 'rm -rf "$keys"' EXIT
+          cp registry/keys/*.root.json "$keys/"
+          (umask 077 && printf '%s\n' "$TARGETS_KEY" > "$keys/targets.key.pem")
+          node scripts/export-registry.mjs --keys "$keys"
 
       - name: Build package feed index
         run: node scripts/build-registry-index.mjs
