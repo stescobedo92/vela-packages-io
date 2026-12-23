@@ -42,7 +42,14 @@ const markdown = new Marked({
  * parses it a second time.
  */
 export function renderMarkdown(source: string, options: MarkdownOptions = {}): DocumentFragment {
-  const html = markdown.parse(source.slice(0, MAX_MARKDOWN_LENGTH)) as string;
+  const text = source.slice(0, MAX_MARKDOWN_LENGTH);
+  let html: string;
+  try {
+    html = markdown.parse(text) as string;
+  } catch {
+    // Thousands of nested quotes or lists exhaust the parser's stack. The reader still gets the text.
+    return plainText(text);
+  }
   const fragment = DOMPurify.sanitize(html, PURIFY) as unknown as DocumentFragment;
   const prefix = options.idPrefix ?? 'readme-';
   const repository = githubRepository(options.repositoryUrl);
@@ -51,6 +58,14 @@ export function renderMarkdown(source: string, options: MarkdownOptions = {}): D
   fragment.querySelectorAll('a').forEach((link) => prepareLink(link, prefix, repository));
   fragment.querySelectorAll('img').forEach((image) => prepareImage(image, repository));
   fragment.querySelectorAll('table, pre').forEach(makeScrollable);
+  return fragment;
+}
+
+function plainText(text: string): DocumentFragment {
+  const fragment = document.createDocumentFragment();
+  const block = fragment.appendChild(document.createElement('pre'));
+  block.textContent = text;
+  makeScrollable(block);
   return fragment;
 }
 
