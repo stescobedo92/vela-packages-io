@@ -1,0 +1,20 @@
+# Everything on your own computer at http://localhost:8080, without certificates. Start it with `npm run stack`.
+services:
+  web:
+    restart: 'no'
+    environment:
+      SITE_ADDRESS: http://localhost
+    ports: !override
+      - '127.0.0.1:${VELA_LOCAL_PORT:-8080}:80'
+  registry:
+    restart: 'no'
+    environment:
+      Registry__PublicUrl: http://localhost:${VELA_LOCAL_PORT:-8080}
+      Registry__KeysPath: /keys/local/keys
+    volumes: !override
+      - registry-data:/data
+      # stack.mjs creates these keys. Real ones are made on another computer, and the root key never reaches the server.
+      - registry-trust:/keys
+
+volumes:
+  registry-trust:

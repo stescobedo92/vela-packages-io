@@ -11,7 +11,11 @@
     "registry:index": "node scripts/build-registry-index.mjs",
     "test": "ng test",
     "test:e2e": "playwright test",
-    "mock": "node e2e/mock/server.mjs"
+    "test:stack": "node deploy/e2e/run.mjs",
+    "mock": "node e2e/mock/server.mjs",
+    "stack": "node deploy/stack.mjs up",
+    "stack:down": "node deploy/stack.mjs down",
+    "stack:reset": "node deploy/stack.mjs reset"
   },
   "prettier": {
     "printWidth": 100,

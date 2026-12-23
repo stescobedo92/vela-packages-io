@@ -1,0 +1,12 @@
+# Only what the web image needs: nothing else, such as local keys or settings, can reach the build.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!angular.json
+!tsconfig.json
+!tsconfig.app.json
+!public
+!src
+!scripts/prepare-vps.mjs
+!deploy/caddy/Caddyfile
