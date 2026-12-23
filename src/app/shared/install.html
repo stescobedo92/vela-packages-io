@@ -22,7 +22,7 @@
         } @else {
           <ng-container i18n>Run it in your project's folder. It downloads the package, checks its signature and adds it to vela.toml.</ng-container>
         }
-        &ngsp;<span i18n>If this registry is your default source, <code>{{ short() }}</code> is enough.</span>
+        {{ ' ' }}<span i18n>If this registry is your default source, <code>{{ short() }}</code> is enough.</span>
       }
     }
   </p>

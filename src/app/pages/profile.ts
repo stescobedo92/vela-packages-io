@@ -19,6 +19,7 @@ import { Pager } from '../shared/pager';
         <h1 i18n>There is no user called {{ handle() }}</h1>
         <p><a routerLink="/packages" i18n>Search packages</a></p>
       } @else if (owner.error(); as error) {
+        <h1 class="mono">{{ handle() }}</h1>
         <app-failure [error]="error" (retry)="owner.reload()" />
       } @else {
         <header class="page__head">

@@ -6,6 +6,7 @@
       <p><a class="btn" routerLink="/packages" [queryParams]="{ q: id() }" i18n>Search for it</a></p>
     </section>
   } @else if (detail.error(); as error) {
+    <h1 class="mono">{{ id() }}</h1>
     <app-failure [error]="error" (retry)="detail.reload(); requested.reload()" />
   } @else if (version() && requested.status() === 'missing') {
     <section class="section missing">
@@ -13,6 +14,7 @@
       <p><a class="btn" [routerLink]="['/packages', id()]" i18n>See the latest version</a></p>
     </section>
   } @else if (requested.error(); as error) {
+    <h1 class="mono">{{ id() }}</h1>
     <app-failure [error]="error" (retry)="requested.reload()" />
   } @else if (shown(); as shown) {
     <header class="top">

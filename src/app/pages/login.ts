@@ -40,12 +40,14 @@ import { TextField } from '../shared/text-field';
           }
         </div>
       </form>
-      @if (info.site()?.registration === 'open') {
-        <p i18n>No account yet? <a routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Register</a></p>
+      @if (!needsCode()) {
+        @if (info.site()?.registration === 'open') {
+          <p i18n>No account yet? <a routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Register</a></p>
+        }
+        <p class="soft small" i18n>
+          Forgot your password? This registry does not send email. Ask its administrator to set a new one.
+        </p>
       }
-      <p class="soft small" i18n>
-        Forgot your password? This registry does not send email. Ask its administrator to set a new one.
-      </p>
     </div>
   `,
   styles: `

@@ -25,7 +25,7 @@ import { SiteInfo } from '../core/site';
     :host { border-top: 1px solid var(--line); background: var(--sunken); }
     footer { display: grid; gap: var(--s3); padding-block: var(--s5); font-size: var(--t-s); }
     nav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
-    a { color: var(--ink); }
+    a { padding-block: var(--s1); color: var(--ink); }
   `,
 })
 export class SiteFooter {

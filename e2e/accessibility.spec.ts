@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Page } from '@playwright/test';
-import { expect, signIn, test } from './fixtures';
+import { expect, failRequests, signIn, test } from './fixtures';
 
 const visitor = [
   '/', '/packages', '/packages?q=http&target=linux', '/packages?q=doesnotexist', '/packages/acme.math', '/packages/acme.math?tab=versions',
@@ -23,6 +23,8 @@ async function check(page: Page, path: string): Promise<string[]> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) problems.push(`${path}: the page is ${overflow}px too wide`);
   if ((await page.getByRole('heading', { level: 1 }).count()) !== 1) problems.push(`${path}: it needs exactly one h1`);
+  const joined = /\S*[a-z]\.[A-Z][a-z]\S*/.exec(await page.getByRole('main').innerText());
+  if (joined) problems.push(`${path}: two sentences without a space: ${joined[0]}`);
   return problems;
 }
 
@@ -42,6 +44,29 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test.describe('when the registry does not answer', () => {
+  test.use({ allowed: /status of (401|503)/ });
+
+  test('every page still says where you are', async ({ page, request }) => {
+    await failRequests(request, { path: '/api/v1', status: 503, code: 'server_error', detail: 'The database is busy.' });
+    const problems: string[] = [];
+    for (const path of ['/', '/packages', '/packages/acme.math', '/profiles/ana', '/stats', '/docs']) {
+      problems.push(...(await check(page, path)));
+      await expect(page.getByRole('main').getByRole('button', { name: 'Try again' }).first(), path).toBeVisible();
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
+test('the header has room for the search box at every width', async ({ page }) => {
+  await page.goto('/packages/acme.math');
+  const box = page.getByRole('combobox', { name: 'Search packages' });
+  for (let width = 320; width <= 1440; width += 80) {
+    await page.setViewportSize({ width, height: 800 });
+    expect((await box.boundingBox())!.width, `${width}px`).toBeGreaterThan(160);
+  }
+});
 
 test('the first Tab offers to skip to the content, and a new page is announced', async ({ page }) => {
   await page.goto('/docs');
