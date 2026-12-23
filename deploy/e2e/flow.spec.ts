@@ -28,6 +28,16 @@ let recoveryCodes: string[] = [];
 
 const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
+/** What the browser refused because of the site's own Content-Security-Policy. */
+let violations: string[] = [];
+test.beforeEach(({ page }) => {
+  violations = [];
+  page.on('console', (message) => {
+    if (/Content Security Policy|Trusted/i.test(message.text())) violations.push(message.text());
+  });
+});
+test.afterEach(() => expect(violations).toEqual([]));
+
 async function register(page: Page, account: typeof publisher): Promise<void> {
   await page.goto('/register');
   await page.getByLabel('User name').fill(account.handle);

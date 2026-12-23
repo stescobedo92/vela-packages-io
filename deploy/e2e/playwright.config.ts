@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * `stack`: the full flow against a running registry; run.sh starts one and sets the variables.
+ * `stack`: the full flow against a running registry; run.mjs starts one and sets the variables.
  * `pages`: the read-only site that `npm run build:pages` writes.
  */
 export default defineConfig({
@@ -11,7 +11,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   workers: 1,
   projects: [
-    { name: 'stack', testMatch: 'flow.spec.ts' },
+    { name: 'stack', testMatch: ['server.spec.ts', 'flow.spec.ts'] },
     { name: 'pages', testMatch: 'pages.spec.ts' },
   ],
   reporter: [['list']],
