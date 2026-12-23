@@ -11,6 +11,9 @@ on:
     branches: [master, main]
     paths:
       - 'registry/**'
+  # A feed that a maintainer signed by hand expires after 90 days. This run fails while there is still time to sign it again.
+  schedule:
+    - cron: '41 5 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -31,6 +34,12 @@ jobs:
 
       - name: Check that every archive is valid and installable
         run: node scripts/build-registry-index.mjs
+
+      - name: Check that the signature does not expire soon
+        if: vars.PAGES_SIGNING != 'true' && hashFiles('registry/v3/tuf/targets.json') != ''
+        env:
+          MINIMUM_DAYS: ${{ github.event_name == 'schedule' && 35 || 1 }}
+        run: node scripts/check-feed-expiry.mjs "$MINIMUM_DAYS"
 
       - name: Show the packages
         run: |

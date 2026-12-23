@@ -28,33 +28,49 @@ script; then commit the result together with the archive:
 ```bash
 export VELA_REGISTRY=/path/to/vela-registry          # the executable, or
 export VELA_REGISTRY_IMAGE=ghcr.io/OWNER/vela-registry:TAG   # its image
-npm run registry:export
+node scripts/export-registry.mjs --keys ../pages-trust/keys     # see "Sign the feed"; without --keys the feed loses its signature
+npm run registry:index
 ```
 
 When the repository variable `REGISTRY_IMAGE` has the name of that image, the Pages workflow does this on its own.
 
 ## Install from it
 
-The feed is **not signed** yet, and Vela refuses unsigned packages unless you allow them. The variable turns off signature checks
-for every source used in that terminal, so do not set it permanently.
+The feed is signed. Trust its key once on each computer, and then add packages:
 
 ```bash
-export VELA_ALLOW_UNSIGNED=1          # PowerShell: $env:VELA_ALLOW_UNSIGNED = "1"
-vela package add vela.sample.hello@0.1.0 --source https://stescobedo92.github.io/vela-packages-io/registry/v3/index.json
+vela package trust --source https://stescobedo92.github.io/vela-packages-io/registry/v3/index.json \
+  --fingerprint fc783e36239cc84abfdf8faacfa6bd086a0c2d2ac8fe51e99afe4553651da71c
+vela package source https://stescobedo92.github.io/vela-packages-io/registry/v3/index.json    # optional: your default registry
+vela package add vela.std.cli@^0.1.0
 ```
+
+`vela package trust` came after Vela 0.7.0.
 
 ## Sign the feed
 
-Use keys made only for this feed, never the ones of the server: the workflow has to know one of them.
+A maintainer signs it on their own computer, so no key is on GitHub. The keys belong only to this feed, never to the server:
 
-1. On your own computer: `vela-registry init-trust --out pages-trust`. Keep `pages-trust/offline` offline, with a backup.
-2. Commit `pages-trust/keys/1.root.json` as `registry/keys/1.root.json`. It is public.
-3. Save the content of `pages-trust/keys/targets.key.pem` as the repository secret `PAGES_TARGETS_KEY`.
-4. Set the repository variables `REGISTRY_IMAGE` (see above) and `PAGES_SIGNING` = `true`.
+```bash
+vela-registry init-trust --out ../pages-trust     # once, outside the repository; keep offline/ offline, with a backup
+export VELA_REGISTRY=/path/to/vela-registry
+node scripts/export-registry.mjs --keys ../pages-trust/keys
+npm run registry:index
+```
 
-The site then shows the `vela package trust` command instead of the warning. The signature lasts 90 days and the workflow renews
-it every month. The root lasts one year: before it expires, run `vela-registry renew-trust --dir pages-trust` and commit the new
-`N.root.json` next to the first one.
+Commit the result. Do it again after every new package and **before the signature expires, 90 days later**. The workflow *Validate
+package upload* checks the date on the first day of each month and fails when less than 35 days are left, so GitHub sends a
+message. The root lasts one year: before it expires, run `vela-registry renew-trust --dir ../pages-trust` and export again.
+
+### Let GitHub sign it
+
+The workflow can sign instead, but then it has to know one of the keys.
+
+1. Commit `pages-trust/keys/1.root.json` as `registry/keys/1.root.json`. It is public.
+2. Save the content of `pages-trust/keys/targets.key.pem` as the repository secret `PAGES_TARGETS_KEY`.
+3. Set the repository variables `REGISTRY_IMAGE` (see above) and `PAGES_SIGNING` = `true`.
+
+It renews the signature every month. After `renew-trust`, commit the new `N.root.json` next to the first one.
 
 ## When the server is ready
 
