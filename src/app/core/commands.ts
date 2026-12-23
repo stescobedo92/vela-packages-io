@@ -14,7 +14,8 @@ export function commandsFor(source: string) {
     restore: (id: string, version: string) =>
       `vela package restore ${id} --version ${version}${from}`,
     search: (text: string) => `vela package search ${text}${from}`,
-    login: (key: string) => `vela package login${from} --api-key ${key}`,
+    /** It asks for the key: other users of a computer can read the arguments of a command, and shells remember them. */
+    login: () => `vela package login${from}`,
     push: (id: string, version: string) =>
       `vela package push artifacts/${id}.${version}.vpkg${from}`,
     /** What `add` writes to vela.toml. */

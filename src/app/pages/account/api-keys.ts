@@ -56,9 +56,7 @@ export class ApiKeys {
   protected readonly form = new Submission();
 
   protected readonly created = signal<CreatedApiKey | null>(null);
-  protected readonly loginCommand = computed(
-    () => this.info.commands()?.login(this.created()?.secret ?? '') ?? '',
-  );
+  protected readonly loginCommand = computed(() => this.info.commands()?.login() ?? '');
   protected readonly revokeError = signal<string | null>(null);
   private readonly secret = viewChild<ElementRef<HTMLElement>>('secret');
 

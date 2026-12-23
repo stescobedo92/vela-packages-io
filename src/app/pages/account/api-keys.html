@@ -11,7 +11,7 @@
       <code class="break">{{ key.secret }}</code>
       <app-copy [text]="key.secret" label="Copy the API key" i18n-label />
     </p>
-    <p i18n>To save it on this computer for <code>vela package push</code>:</p>
+    <p i18n>To save it on this computer for <code>vela package push</code>, run this and paste the key when it asks:</p>
     <app-command [text]="loginCommand()" label="Copy the login command" i18n-label />
   </div>
 }

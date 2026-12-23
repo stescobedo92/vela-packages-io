@@ -138,7 +138,7 @@ test('the CLI pushes a new version with the key', async () => {
   const page = context;
   const folder = join(work, id);
   await pack('1.1.0', `${double}\nfn math_triple(value: Int) -> Int {\n    return value * 3;\n}\n`);
-  const login = await publisherCli.run(folder, 'package', 'login', '--source', source, '--api-key', secret);
+  const login = await publisherCli.answer(folder, secret, 'package', 'login', '--source', source);
   expect(login.code, login.output).toBe(0);
   expect(login.output).not.toContain(secret);
   const push = await publisherCli.run(folder, 'package', 'push', `artifacts/${id}.1.1.0.vpkg`, '--source', source);

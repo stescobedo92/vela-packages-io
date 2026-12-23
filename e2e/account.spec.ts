@@ -49,7 +49,10 @@ test('an API key is shown once, with the command that saves it', async ({ page }
   await page.getByRole('button', { name: 'Create key' }).click();
   const secret = await page.locator('.secret code').innerText();
   expect(secret).toMatch(/^test_/);
-  await expect(page.getByText(`vela package login --source http://localhost:4315/v3/index.json --api-key ${secret}`)).toBeVisible();
+  // The command asks for the key. As an argument, other users of the computer could read it.
+  await expect(page.locator('app-command').filter({ hasText: 'vela package login' })).toContainText('vela package login --source http://localhost:4315/v3/index.json');
+  await expect(page.locator('app-command').filter({ hasText: secret })).toHaveCount(0);
+  await expect(page.getByText('--api-key')).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Laptop' })).toBeVisible();
   await expect(page.getByText(secret)).toHaveCount(0);

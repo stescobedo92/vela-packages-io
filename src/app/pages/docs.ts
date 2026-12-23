@@ -33,7 +33,7 @@ export class Docs {
         search: commands.search('math'),
         add: commands.add(ID, VERSION),
         manifest: commands.manifest(ID, VERSION),
-        login: commands.login('YOUR_KEY'),
+        login: commands.login(),
         push: commands.push(ID, VERSION),
       }
     );

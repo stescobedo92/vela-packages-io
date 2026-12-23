@@ -27,6 +27,12 @@ export class Vela {
     return this.execute(cwd, args);
   }
 
+  /** Runs a command that reads something from standard input, such as an API key. */
+  async answer(cwd: string, input: string, ...args: string[]): Promise<Result> {
+    await (this.isolated ??= this.proveIsolation());
+    return this.execute(cwd, args, `${input}\n`);
+  }
+
   /** Runs a command line as the site shows it, for example `vela package add acme.math@1.0.0 --source …`. */
   line(cwd: string, command: string): Promise<Result> {
     const [program, ...args] = command.trim().split(/\s+/);
@@ -47,14 +53,14 @@ export class Vela {
     await this.execute(this.home, ['package', 'source', 'none']);
   }
 
-  private execute(cwd: string, args: string[]): Promise<Result> {
+  private execute(cwd: string, args: string[], input = ''): Promise<Result> {
     const env = { ...inherited, ...this.settings, VELA_HOME: this.home, NO_COLOR: '1' };
     return new Promise((done, failed) => {
       const child = execFile(process.env['VELA_CLI'] ?? 'vela', args, { cwd, env, timeout: 170_000 }, (error, stdout, stderr) => {
         if (error && typeof error.code !== 'number') failed(error);
         else done({ code: child.exitCode ?? -1, output: `${stdout}${stderr}` });
       });
-      child.stdin?.end();
+      child.stdin?.end(input);
     });
   }
 }

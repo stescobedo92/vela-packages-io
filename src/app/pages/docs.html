@@ -116,7 +116,7 @@
             <h3 i18n>Publish the file</h3>
             <p i18n>
               Upload it on <a routerLink="/upload">the publishing page</a>, or push it from the terminal with an
-              <a routerLink="/account/api-keys">API key</a>. Save the key once, then push:
+              <a routerLink="/account/api-keys">API key</a>. The first command asks for the key and saves it; you need it only once:
             </p>
             @if (commands(); as commands) {
               <app-command [text]="commands.login + '\n' + commands.push" label="Copy the publish commands" i18n-label />
