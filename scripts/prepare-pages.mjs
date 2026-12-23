@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const site = join(root, 'dist', 'vela-gallery', 'browser');
+const site = process.argv[2] ?? join(root, 'dist', 'vela-gallery', 'browser');
 
 if (!existsSync(join(site, 'index.html'))) {
   console.error(`There is no build in ${site}. Run "npm run build:pages".`);

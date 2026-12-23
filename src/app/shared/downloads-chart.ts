@@ -55,7 +55,7 @@ import { fillDays, niceCeiling } from './daily';
     .plot { position: relative; display: flex; height: 5rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line-strong); }
     .top { position: absolute; top: 0; left: 0; padding-right: var(--s1); background: var(--page); font-size: var(--t-xs); line-height: 1.3; }
     .slot { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding-inline: 1px; }
-    .column { width: 100%; max-width: 1.5rem; border-radius: 2px 2px 0 0; background: light-dark(#1451b4, #8fbaff); }
+    .column { width: 100%; max-width: 1.5rem; border-radius: 2px 2px 0 0; background: var(--chart); }
     .is-active .column { background: var(--ink); }
     .is-active { background: var(--sunken); }
     .axis { display: flex; justify-content: space-between; font-size: var(--t-xs); }

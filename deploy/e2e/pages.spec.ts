@@ -1,5 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -14,11 +15,12 @@ const PORT = 4320;
 const SITE = `http://localhost:${PORT}/vela-packages-io/`;
 const FEED = `${SITE}registry/v3/index.json`;
 const ID = 'vela.sample.hello';
+const BUILT = resolve(__dirname, '../../dist/vela-gallery/browser');
 const work = mkdtempSync(join(tmpdir(), 'vela-pages-'));
 let host: Server;
 
 test.beforeAll(async () => {
-  host = await servePages(resolve(__dirname, '../../dist/vela-gallery/browser'), '/vela-packages-io/', PORT);
+  host = await servePages(BUILT, '/vela-packages-io/', PORT);
 });
 test.afterAll(() => host.close());
 
@@ -86,4 +88,24 @@ test('the CLI installs the package only when unsigned feeds are allowed, and run
   const push = await willing.run(project, 'package', 'push', join(work, 'hello.vpkg'), '--source', FEED, '--api-key', 'none');
   expect(push.code, push.output).not.toBe(0);
   expect(push.output.replace(/\s+/g, ' ')).toContain('read-only');
+});
+
+test('after the move, every address opens on the new site and the feed stays', async ({ page, request }) => {
+  const site = join(work, 'moved');
+  cpSync(BUILT, site, { recursive: true });
+  execFileSync(process.execPath, [resolve(__dirname, '../../scripts/prepare-pages.mjs'), site], {
+    env: { ...process.env, GALLERY_MOVED_TO: 'https://packages.example.test/' },
+  });
+  const moved = await servePages(site, '/vela-packages-io/', PORT + 1);
+  const old = `http://localhost:${PORT + 1}/vela-packages-io/`;
+  try {
+    await page.route('https://packages.example.test/**', (route) => route.fulfill({ contentType: 'text/html', body: 'The new site' }));
+    for (const address of ['', 'packages?q=http', `packages/${ID}/0.1.0?tab=versions#usage`]) {
+      await page.goto(old + address);
+      await page.waitForURL(`https://packages.example.test/${address}`);
+    }
+    expect((await request.get(`${old}registry/v3/index.json`)).status()).toBe(200);
+  } finally {
+    moved.close();
+  }
 });

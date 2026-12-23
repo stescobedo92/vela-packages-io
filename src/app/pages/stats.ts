@@ -77,7 +77,7 @@ const RANKING = 25;
     .rank { width: 4.5rem; color: var(--ink-soft); }
     .ranking th[scope='row'] { white-space: normal; }
     .ranking .share { width: 40%; vertical-align: middle; }
-    .bar { display: block; height: 0.75rem; min-width: 1px; border-radius: 0 2px 2px 0; background: light-dark(#1451b4, #8fbaff); }
+    .bar { display: block; height: 0.75rem; min-width: 1px; border-radius: 0 2px 2px 0; background: var(--chart); }
     @media (max-width: 40rem) { .share { display: none; } .ranking .num:nth-child(3) { padding-right: 0; } }
     @media (forced-colors: active) { .bar { background: CanvasText; } }
   `,
