@@ -11,7 +11,8 @@ Para probarlo todo antes en tu computadora, ejecuta `npm run stack` en la raíz 
 ## Qué necesitas
 
 - Un servidor con una dirección IP pública, 1 CPU, 1 GB de memoria y 20 GB de disco. En nuestras pruebas los dos contenedores
-  usaron unos 60 MB de memoria; el disco es para los paquetes y sus copias de seguridad. Sirve amd64 o arm64.
+  usaron unos 60 MB de memoria, y el registro nunca puede usar más de 640 MB. El disco es para los paquetes y sus copias de
+  seguridad. Sirve amd64 o arm64.
 - [Docker Engine](https://docs.docker.com/engine/install/) 28 o posterior, con Docker Compose. Instálalo desde el repositorio de
   Docker, no desde el de la distribución.
 - Un nombre de dominio; aquí, `packages.example.com`.
@@ -130,7 +131,8 @@ Ahora inicia sesión en `https://packages.example.com/login`:
 3. Compara la huella que muestra `/docs` con la que anotaste.
 
 `VELA_REGISTRATION=closed` deja entrar solo a las cuentas que existen. Para que cualquiera pueda registrarse y publicar, cámbialo
-a `open` y ejecuta `docker compose up -d`. No hay confirmación por correo, así que revisa **Reports** de vez en cuando.
+a `open` y ejecuta `docker compose up -d`. No hay confirmación por correo, así que revisa **Reports** de vez en cuando. El paso 12
+tiene los límites de cada cuenta y explica cómo quitar un paquete malicioso.
 
 ## 6. Publicar e instalar un paquete
 
@@ -204,7 +206,8 @@ nada más, e instala las actualizaciones del propio servidor (`unattended-upgrad
   registro puede usar su base de datos.
 - **¿Qué pasó?** `docker compose logs --since 1h registry` y `docker compose logs --since 1h web`. El registro de accesos tiene la
   dirección de cada visitante, pero no contraseñas, cookies ni claves de API. Cada contenedor guarda como máximo 50 MB de logs.
-- **¿Queda disco?** `df -h` y `docker system df`. Con el disco lleno nadie puede publicar.
+- **¿Queda disco?** `df -h` y `docker system df`. Con el disco lleno nadie puede publicar. `VELA_MAX_TOTAL_GB` en `.env` detiene los
+  paquetes nuevos antes de llegar a eso.
 - **El certificado** se renueva solo. Un servicio de monitoreo también puede avisarte si uno está por vencer.
 - **La raíz** vence un año después de crearla. El registro escribe un aviso en su log cada día desde 60 días antes.
 
@@ -232,7 +235,38 @@ printf '%s\n' "$PASSWORD" | docker compose run --rm -T --no-deps registry reset-
 unset PASSWORD
 ```
 
-Agrega `--disable-two-factor` al final si la persona también perdió el segundo factor y los códigos de recuperación.
+Agrega `--disable-two-factor` al final si la persona también perdió el segundo factor y los códigos de recuperación. El comando
+cierra las sesiones de la cuenta y borra sus claves de API, porque otra persona pudo haber creado una. El dueño crea claves nuevas.
+
+## 12. Límites y paquetes maliciosos
+
+Una cuenta puede publicar 200 versiones, 50 paquetes nuevos y 256 MB por día (UTC), y conservar 1 GB. Entre todas las cuentas
+pueden conservar 6 GB. Los dos últimos están en `.env`; cámbialos ahí y ejecuta `docker compose up -d`. Para ver los límites de una
+cuenta, o darle otros:
+
+```sh
+docker compose run --rm -T --no-deps registry set-limits NOMBRE
+docker compose run --rm -T --no-deps registry set-limits NOMBRE --versions-per-day 1000 --total-bytes 4000000000
+docker compose run --rm -T --no-deps registry set-limits NOMBRE --defaults
+```
+
+Estos comandos quitan lo que no debería estar. El sitio sigue funcionando:
+
+```sh
+docker compose run --rm -T --no-deps registry remove-version PAQUETE 1.2.0 --reason "roba contraseñas"
+docker compose run --rm -T --no-deps registry remove-package PAQUETE --reason "roba contraseñas"
+docker compose run --rm -T --no-deps registry disable-account NOMBRE --reason "publica malware"
+docker compose run --rm -T --no-deps registry audit
+```
+
+Sin `--yes`, los tres primeros solo dicen lo que quitarían. Con esa opción, borran los archivos y firman otra vez la lista de
+paquetes. Nadie puede volver a publicar un número de versión quitado. `disable-account` también cierra las sesiones de la cuenta,
+borra sus claves de API y quita todas las versiones que publicó. `audit` muestra qué se quitó, cuándo y por qué.
+
+Ningún comando deshace esto. Solo `import`, con el mismo archivo de antes, recupera una versión quitada. Recuerda dos cosas:
+
+- Quien instaló la versión todavía la tiene en su caché. Avísale, por ejemplo en el README de tu proyecto.
+- Las copias de seguridad anteriores todavía la contienen. Si restauras una, ejecuta el comando otra vez.
 
 ## Pasar de GitHub Pages a tu servidor
 

@@ -5,6 +5,9 @@
 	servers {
 		timeouts {
 			read_header 10s
+			# The registry gives up an upload after 10 minutes, or sooner when it is too slow, and says why. This is a little
+			# longer, so it only cuts what the registry did not.
+			read_body 11m
 			idle 2m
 		}
 	}

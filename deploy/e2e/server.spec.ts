@@ -57,6 +57,14 @@ test('the registry answers through the web server, which refuses requests that a
   expect([401, 413]).toContain(upload.status());
 });
 
+test('the registry cannot take all the memory of the server', () => {
+  test.skip(!project, 'needs the containers');
+  const docker = (...args: string[]) => execFileSync('docker', args, { encoding: 'utf8' }).trim();
+  const container = docker('compose', '-p', project!, 'ps', '--quiet', 'registry');
+  // The same value for memory and for memory with swap: the container has no swap.
+  expect(docker('inspect', '--format', '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}', container)).toBe('671088640 671088640');
+});
+
 test('no API key, cookie or password reaches the logs', async ({ request }) => {
   test.skip(!project, 'needs the containers');
   const marker = `secret-marker-${Date.now()}`;

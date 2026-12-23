@@ -11,7 +11,8 @@ To try everything on your own computer first, run `npm run stack` in the root of
 ## What you need
 
 - A server with a public IP address, 1 CPU, 1 GB of memory and 20 GB of disk. In our tests the two containers used about 60 MB
-  of memory; the disk is for the packages and their backups. amd64 and arm64 work.
+  of memory, and the registry can never use more than 640 MB. The disk is for the packages and their backups. amd64 and arm64
+  work.
 - [Docker Engine](https://docs.docker.com/engine/install/) 28 or later, with Docker Compose. Install it from Docker's own
   repository, not from the distribution's.
 - A domain name, here `packages.example.com`.
@@ -130,7 +131,8 @@ Now sign in at `https://packages.example.com/login`:
 3. Compare the fingerprint in `/docs` with the one you wrote down.
 
 `VELA_REGISTRATION=closed` lets in only the accounts that exist. To let anybody register and publish, set it to `open` and run
-`docker compose up -d`. There is no email confirmation, so look at **Reports** from time to time.
+`docker compose up -d`. There is no email confirmation, so look at **Reports** from time to time. Step 12 has the limits of each
+account and says how to remove a malicious package.
 
 ## 6. Publish and install a package
 
@@ -202,7 +204,8 @@ install the updates of the server itself (`unattended-upgrades` on Debian and Ub
   its database.
 - **What happened?** `docker compose logs --since 1h registry` and `docker compose logs --since 1h web`. The access log has the
   address of each visitor, but no passwords, cookies or API keys. Each container keeps at most 50 MB of logs.
-- **Is there disk left?** `df -h` and `docker system df`. When the disk is full, nobody can publish.
+- **Is there disk left?** `df -h` and `docker system df`. When the disk is full, nobody can publish. `VELA_MAX_TOTAL_GB` in `.env`
+  stops new packages before that.
 - **The certificate** renews on its own. An uptime service can also warn you when one is about to expire.
 - **The root** expires one year after you created it. The registry writes a warning to its log every day from 60 days before.
 
@@ -230,7 +233,39 @@ printf '%s\n' "$PASSWORD" | docker compose run --rm -T --no-deps registry reset-
 unset PASSWORD
 ```
 
-Add `--disable-two-factor` at the end if the person also lost the second factor and the recovery codes.
+Add `--disable-two-factor` at the end if the person also lost the second factor and the recovery codes. The command ends the
+sessions of the account and deletes its API keys, because somebody else may have made one. The person creates new keys.
+
+## 12. Limits, and malicious packages
+
+One account may publish 200 versions, 50 new packages and 256 MB per day (UTC), and keep 1 GB. All the accounts together may keep
+6 GB. `.env` has the last two; change them there and run `docker compose up -d`. To show the limits of one account, or to give it
+others:
+
+```sh
+docker compose run --rm -T --no-deps registry set-limits NAME
+docker compose run --rm -T --no-deps registry set-limits NAME --versions-per-day 1000 --total-bytes 4000000000
+docker compose run --rm -T --no-deps registry set-limits NAME --defaults
+```
+
+These commands remove what should not be there. The site keeps running:
+
+```sh
+docker compose run --rm -T --no-deps registry remove-version PACKAGE 1.2.0 --reason "steals passwords"
+docker compose run --rm -T --no-deps registry remove-package PACKAGE --reason "steals passwords"
+docker compose run --rm -T --no-deps registry disable-account NAME --reason "publishes malware"
+docker compose run --rm -T --no-deps registry audit
+```
+
+Without `--yes`, the first three only say what they would remove. With it, they delete the files and sign the list of packages
+again. Nobody can publish a removed version number again. `disable-account` also ends the sessions of the account, deletes its API
+keys, and removes every version that it published. `audit` lists what was removed, when, and why.
+
+There is no command that undoes this. Only `import`, with the same file as before, brings a removed version back. Two things to
+remember:
+
+- People who installed the version still have it in their cache. Tell them, for example in the README of your project.
+- Backups made before still contain it. If you restore one, run the command again.
 
 ## Move from GitHub Pages
 

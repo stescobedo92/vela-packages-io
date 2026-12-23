@@ -37,11 +37,16 @@ services:
   registry:
     <<: *hardening
     image: ${REGISTRY_IMAGE:?set REGISTRY_IMAGE in .env}
+    # Without a limit, an attack on the registry takes the memory of the whole server. Swap would only make it slow.
+    mem_limit: ${VELA_REGISTRY_MEMORY:-640m}
+    memswap_limit: ${VELA_REGISTRY_MEMORY:-640m}
     environment: &registry-settings
       Registry__PublicUrl: https://${VELA_DOMAIN}
       Registry__Name: ${VELA_SITE_NAME:-Vela Packages}
       Registry__Registration: ${VELA_REGISTRATION:-closed}
       Registry__MaxPackageBytes: ${VELA_MAX_PACKAGE_MB:-32}000000
+      Registry__MaxAccountBytes: ${VELA_MAX_ACCOUNT_MB:-1000}000000
+      Registry__MaxTotalBytes: ${VELA_MAX_TOTAL_GB:-6}000000000
       # The real address of a visitor comes from the web container, and from nobody else.
       Registry__TrustedProxies: ${VELA_INTERNAL_SUBNET:-172.30.5.0/24}
     volumes:
