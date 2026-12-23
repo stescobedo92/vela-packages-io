@@ -135,10 +135,11 @@ a `open` y ejecuta `docker compose up -d`. No hay confirmación por correo, así
 ## 6. Publicar e instalar un paquete
 
 La página `/docs` de tu sitio tiene estos pasos con tu dirección y tu huella. Para comprobar todo el camino desde otra
-computadora:
+computadora. El primer comando pide la clave de API. No la escribas en el comando: otros usuarios de la computadora pueden leer
+los argumentos de un programa, y la terminal los guarda en su historial.
 
 ```sh
-vela package login --source https://packages.example.com/v3/index.json --api-key CLAVE
+vela package login --source https://packages.example.com/v3/index.json
 vela package push artifacts/NOMBRE.1.0.0.vpkg --source https://packages.example.com/v3/index.json
 vela package trust --source https://packages.example.com/v3/index.json --fingerprint HUELLA
 vela package add NOMBRE@1.0.0 --source https://packages.example.com/v3/index.json

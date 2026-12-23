@@ -135,10 +135,11 @@ Now sign in at `https://packages.example.com/login`:
 ## 6. Publish and install a package
 
 The page `/docs` of your site has these steps with your own address and fingerprint. To check the whole path from another
-computer:
+computer. The first command asks for the API key. Do not write the key in the command: other users of the computer can read
+the arguments of a program, and the shell keeps them in its history.
 
 ```sh
-vela package login --source https://packages.example.com/v3/index.json --api-key KEY
+vela package login --source https://packages.example.com/v3/index.json
 vela package push artifacts/NAME.1.0.0.vpkg --source https://packages.example.com/v3/index.json
 vela package trust --source https://packages.example.com/v3/index.json --fingerprint FINGERPRINT
 vela package add NAME@1.0.0 --source https://packages.example.com/v3/index.json

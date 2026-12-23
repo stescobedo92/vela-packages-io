@@ -308,14 +308,16 @@ test('an administrator sees the report and reserves the prefix', async ({ browse
   await page.close();
 });
 
-test('the password changes and a revoked key stops working', async () => {
+test('a revoked key stops working, and changing the password deletes the others', async () => {
   const page = context;
   await page.goto('/account');
   await page.getByLabel('Current password').fill('not-the-password');
   await page.getByLabel('New password').fill('new-Anchor-2027');
   await page.getByRole('button', { name: 'Change password' }).click();
   await expect(page.locator('.field__error')).toBeVisible();
+  // The person may keep the keys for this change.
   await page.getByLabel('Current password').fill(publisher.password);
+  await page.getByRole('checkbox', { name: /delete my API keys/ }).uncheck();
   await page.getByRole('button', { name: 'Change password' }).click();
   await expect(page.getByText('Password changed')).toBeVisible();
 
@@ -327,4 +329,15 @@ test('the password changes and a revoked key stops working', async () => {
   const refused = await publisherCli.run(join(work, id), 'package', 'push', `artifacts/${id}.1.2.0.vpkg`, '--source', source);
   expect(refused.code, refused.output).not.toBe(0);
   expect((await page.request.get(`/api/v1/packages/${id}/1.2.0`)).status()).toBe(404);
+
+  await page.getByLabel('Name', { exact: true }).fill('second');
+  await page.getByRole('button', { name: 'Create key' }).click();
+  await expect(page.getByRole('button', { name: 'Revoke second' })).toBeVisible();
+  await page.goto('/account');
+  await page.getByLabel('Current password').fill('new-Anchor-2027');
+  await page.getByLabel('New password').fill('newer-Anchor-2028');
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await expect(page.getByText('Password changed')).toBeVisible();
+  await page.goto('/account/api-keys');
+  await expect(page.getByText('You have no keys.')).toBeVisible();
 });
