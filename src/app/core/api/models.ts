@@ -181,6 +181,13 @@ export interface Invitation {
 
 export interface PackageOwner {
   readonly handle: string;
+/** An invitation as the owners of the package see it. */
+export interface PendingInvitation {
+  readonly handle: string;
+  readonly invitedBy: string;
+  readonly createdAt: string;
+}
+
   readonly displayName: string | null;
 }
 

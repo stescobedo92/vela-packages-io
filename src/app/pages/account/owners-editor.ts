@@ -8,13 +8,14 @@ import { handleProblem } from '../../core/forms/rules';
 import { Submission } from '../../core/forms/submission';
 import { load } from '../../core/util/load';
 import { Confirm } from '../../shared/confirm';
+import { DateText } from '../../shared/date-text';
 import { Failure } from '../../shared/failure';
 import { FormError } from '../../shared/form-error';
 import { TextField } from '../../shared/text-field';
 
 @Component({
   selector: 'app-owners-editor',
-  imports: [RouterLink, Failure, FormError, TextField],
+  imports: [RouterLink, DateText, Failure, FormError, TextField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 id="owners-title" i18n>Owners</h2>
@@ -43,6 +44,24 @@ import { TextField } from '../../shared/text-field';
       <div class="notice notice--danger" role="alert"><p>{{ text }}</p></div>
     }
     @if (editable()) {
+      @if (pending.error(); as error) {
+        <app-failure [error]="error" (retry)="pending.reload()" />
+      } @else if (pending.value()?.length) {
+        <h3 id="pending-title" i18n>Pending invitations</h3>
+        <ul class="rows" aria-labelledby="pending-title">
+          @for (item of pending.value(); track item.handle) {
+            <li>
+              <span>
+                <a class="mono" [routerLink]="['/profiles', item.handle]">{{ item.handle }}</a>
+                <span class="soft" i18n>&nbsp;invited by {{ item.invitedBy }} on <app-date [value]="item.createdAt" /></span>
+              </span>
+              <button type="button" class="btn btn--small btn--danger" (click)="withdraw(item.handle)">
+                <ng-container i18n>Withdraw</ng-container><span class="sr-only">&nbsp;{{ item.handle }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
       <form class="form" novalidate (submit)="invite($event)">
         <app-form-error [message]="form.message()" />
         <app-text-field inputId="new-owner" label="Invite an owner" i18n-label [mono]="true" [maxlength]="39"
@@ -77,6 +96,12 @@ export class OwnersEditor {
     (id) => this.account.owners(id),
     { keepPrevious: true },
   );
+  /** Only owners may see them. */
+  protected readonly pending = load(
+    () => (this.editable() ? this.id() : undefined),
+    (id) => this.account.pendingInvitations(id),
+    { keepPrevious: true },
+  );
   protected readonly handle = signal('');
   protected readonly invited = signal<string | null>(null);
   protected readonly problem = signal<string | null>(null);
@@ -92,6 +117,7 @@ export class OwnersEditor {
     this.form.send(this.account.inviteOwner(this.id(), handle), () => {
       this.invited.set(handle);
       this.handle.set('');
+      this.pending.reload();
     });
   }
 
@@ -101,7 +127,7 @@ export class OwnersEditor {
       title: self ? $localize`Stop owning this package?` : $localize`Remove ${handle}:HANDLE:?`,
       text: self
         ? $localize`You will not be able to publish or manage it, unless another owner invites you again.`
-        : $localize`They will not be able to publish or manage this package any more.`,
+        : $localize`They will not be able to publish or manage this package any more, and the invitations that they sent are withdrawn.`,
       action: self ? $localize`Stop owning it` : $localize`Remove owner`,
       danger: true,
     });
@@ -110,8 +136,20 @@ export class OwnersEditor {
     this.account.removeOwner(this.id(), handle).subscribe({
       complete: () => {
         if (self) void this.router.navigateByUrl('/account/packages');
-        else this.owners.reload();
+        else {
+          this.owners.reload();
+          this.pending.reload();
+        }
       },
+      error: (cause: unknown) => this.problem.set(describeError(ApiError.from(cause))),
+    });
+  }
+
+  protected withdraw(handle: string): void {
+    this.problem.set(null);
+    this.invited.set(null);
+    this.account.removeOwner(this.id(), handle).subscribe({
+      complete: () => this.pending.reload(),
       error: (cause: unknown) => this.problem.set(describeError(ApiError.from(cause))),
     });
   }

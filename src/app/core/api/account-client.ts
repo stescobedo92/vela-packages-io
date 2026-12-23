@@ -13,6 +13,7 @@ import {
   PackageReport,
   PackageSummary,
   Page,
+  PendingInvitation,
   PushResult,
   ReportReason,
   ReservedPrefix,
@@ -108,6 +109,11 @@ export class AccountClient {
     return this.http.post(apiPath('packages', id, 'report'), { reason, message });
   }
 
+  pendingInvitations(id: string): Observable<readonly PendingInvitation[]> {
+    return this.http.get<PendingInvitation[]>(apiPath('packages', id, 'invitations'));
+  }
+
+  /** Removes an owner, or withdraws the invitation of somebody who has not accepted it. */
   prefixes(): Observable<readonly ReservedPrefix[]> {
     return this.http.get<ReservedPrefix[]>(apiPath('admin', 'prefixes'));
   }

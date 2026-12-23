@@ -31,7 +31,10 @@ function reset() {
     users: initialUsers(),
     sessions: new Map(),
     keys: new Map(),
-    invitations: [{ packageId: 'tideline.json', handle: 'ana', invitedBy: 'tideline', createdAt: new Date().toISOString() }],
+    invitations: [
+      { packageId: 'tideline.json', handle: 'ana', invitedBy: 'tideline', createdAt: new Date().toISOString() },
+      ...(gallery === 'full' ? [{ packageId: 'acme.math', handle: 'rosa', invitedBy: 'ana', createdAt: new Date().toISOString() }] : []),
+    ],
     prefixes: [{ prefix: 'acme.', owner: 'ana' }],
     reports: [{ id: 1, packageId: 'evil.readme', reason: 'malware', message: 'The README tries to run a script.', reportedBy: 'rosa', createdAt: new Date().toISOString() }],
     fail: null,
@@ -297,6 +300,10 @@ async function api(request, url) {
       if (method === 'POST') {
         if (!state.users.some((u) => u.handle === input.handle)) throw new Problem(404, 'not_found', 'There is no user with that name.');
         state.invitations.push({ packageId: item.id, handle: input.handle, invitedBy: me.handle, createdAt: new Date().toISOString() });
+    if (third === 'invitations' && method === 'GET') {
+      needOwner(item);
+      return reply(200, state.invitations.filter((i) => i.packageId === item.id).map(({ packageId, ...i }) => i));
+    }
         return reply(201);
       }
       if (item.owners.length === 1) throw new Problem(409, 'last_owner', 'A package needs an owner.');
@@ -305,8 +312,14 @@ async function api(request, url) {
     }
     const version = findVersion(item, third);
     if (!fourth) return reply(200, toVersion(item, version));
+      const invitation = state.invitations.find((i) => i.packageId === item.id && i.handle === fourth);
+      if (invitation) {
+        state.invitations = state.invitations.filter((i) => i !== invitation);
+        return reply(204);
+      }
     if (fourth === 'download') {
       version.downloads++;
+      state.invitations = state.invitations.filter((i) => i.packageId !== item.id || i.invitedBy !== fourth);
       headers['Content-Type'] = 'application/octet-stream';
       headers['Content-Disposition'] = `attachment; filename="${item.id}.${version.version}.vpkg"`;
       return reply(200, bytesOf(item, version));
