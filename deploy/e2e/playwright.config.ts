@@ -1,12 +1,19 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** The full flow against a running registry. run.sh starts one and sets the variables; see README.md in this folder. */
+/**
+ * `stack`: the full flow against a running registry; run.sh starts one and sets the variables.
+ * `pages`: the read-only site that `npm run build:pages` writes.
+ */
 export default defineConfig({
   testDir: '.',
   outputDir: '../../test-results/stack',
   timeout: 180_000,
   expect: { timeout: 10_000 },
   workers: 1,
+  projects: [
+    { name: 'stack', testMatch: 'flow.spec.ts' },
+    { name: 'pages', testMatch: 'pages.spec.ts' },
+  ],
   reporter: [['list']],
   use: {
     ...devices['Desktop Chrome'],

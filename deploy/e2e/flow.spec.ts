@@ -50,7 +50,7 @@ async function signIn(page: Page, account: { handle: string; password: string },
 }
 
 /** Writes a library version and packs it with the CLI. */
-function pack(version: string, body: string): string {
+async function pack(version: string, body: string): Promise<string> {
   const folder = join(work, id);
   writeFileSync(
     join(folder, 'vela.toml'),
@@ -58,7 +58,7 @@ function pack(version: string, body: string): string {
   );
   writeFileSync(join(folder, 'src', 'lib.vela'), body);
   writeFileSync(join(folder, 'README.md'), `# ${id}\n\nReadme of **${version}**.\n\n<script>window.hacked = 1</script><img src=x onerror="window.hacked = 1">\n`);
-  const packed = publisherCli.run(folder, 'package', 'pack');
+  const packed = await publisherCli.run(folder, 'package', 'pack');
   expect(packed.code, packed.output).toBe(0);
   return join(folder, 'artifacts', `${id}.${version}.vpkg`);
 }
@@ -91,9 +91,9 @@ test('a person registers and creates an API key that is shown once', async () =>
 
 test('the CLI packs a library and the browser publishes it', async () => {
   const page = context;
-  const created = publisherCli.run(work, 'new', 'package', id);
+  const created = await publisherCli.run(work, 'new', 'package', id);
   expect(created.code, created.output).toBe(0);
-  const file = pack('1.0.0', double);
+  const file = await pack('1.0.0', double);
 
   await page.goto('/upload');
   await page.getByLabel('Drop a .vpkg file here, or choose one').setInputFiles(file);
@@ -127,11 +127,11 @@ test('the download has the SHA-256 that the page shows', async () => {
 test('the CLI pushes a new version with the key', async () => {
   const page = context;
   const folder = join(work, id);
-  pack('1.1.0', `${double}\nfn math_triple(value: Int) -> Int {\n    return value * 3;\n}\n`);
-  const login = publisherCli.run(folder, 'package', 'login', '--source', source, '--api-key', secret);
+  await pack('1.1.0', `${double}\nfn math_triple(value: Int) -> Int {\n    return value * 3;\n}\n`);
+  const login = await publisherCli.run(folder, 'package', 'login', '--source', source, '--api-key', secret);
   expect(login.code, login.output).toBe(0);
   expect(login.output).not.toContain(secret);
-  const push = publisherCli.run(folder, 'package', 'push', `artifacts/${id}.1.1.0.vpkg`, '--source', source);
+  const push = await publisherCli.run(folder, 'package', 'push', `artifacts/${id}.1.1.0.vpkg`, '--source', source);
   expect(push.code, push.output).toBe(0);
 
   await page.goto(`/packages?q=${id}`);
@@ -140,17 +140,17 @@ test('the CLI pushes a new version with the key', async () => {
   await expect(page.getByText('Readme of 1.1.0.')).toBeVisible();
 
   // The key only covers its pattern.
-  const other = publisherCli.run(work, 'new', 'package', `other${run}.tool`);
+  const other = await publisherCli.run(work, 'new', 'package', `other${run}.tool`);
   expect(other.code, other.output).toBe(0);
   const outside = join(work, `other${run}.tool`);
-  publisherCli.run(outside, 'package', 'pack');
-  const refused = publisherCli.run(outside, 'package', 'push', `artifacts/other${run}.tool.0.1.0.vpkg`, '--source', source);
+  await publisherCli.run(outside, 'package', 'pack');
+  const refused = await publisherCli.run(outside, 'package', 'push', `artifacts/other${run}.tool.0.1.0.vpkg`, '--source', source);
   expect(refused.code, refused.output).not.toBe(0);
 });
 
 test('another computer trusts the registry, installs the package and runs a project with it', async () => {
   const page = context;
-  const created = consumerCli.run(work, 'new', 'console', 'demo');
+  const created = await consumerCli.run(work, 'new', 'console', 'demo');
   expect(created.code, created.output).toBe(0);
   const project = join(work, 'demo');
 
@@ -161,12 +161,12 @@ test('another computer trusts the registry, installs the package and runs a proj
   await page.getByText('First time with this registry?').click();
   const trust = (await page.locator('app-command').filter({ hasText: 'vela package trust' }).innerText()).split('\n')[0].trim();
 
-  const early = consumerCli.line(project, add);
+  const early = await consumerCli.line(project, add);
   expect(early.code, 'a registry that is not trusted yet must be refused').not.toBe(0);
 
-  const trusted = consumerCli.line(project, trust);
+  const trusted = await consumerCli.line(project, trust);
   expect(trusted.code, trusted.output).toBe(0);
-  const added = consumerCli.line(project, add);
+  const added = await consumerCli.line(project, add);
   expect(added.code, added.output).toBe(0);
   expect(readFileSync(join(project, 'vela.toml'), 'utf8')).toContain(id);
 
@@ -175,15 +175,15 @@ test('another computer trusts the registry, installs the package and runs a proj
     `include vela.core;\ninclude ${id} as math;\n\nfn main() -> Int {\n    print(math.double(21));\n    print(math.triple(5));\n    return 0;\n}\n`,
   );
   // With the registry as the default, the short commands of the site work too.
-  const makeDefault = consumerCli.run(project, 'package', 'source', source);
+  const makeDefault = await consumerCli.run(project, 'package', 'source', source);
   expect(makeDefault.code, makeDefault.output).toBe(0);
-  const again = consumerCli.run(project, 'package', 'add', `${id}@1.1.0`);
+  const again = await consumerCli.run(project, 'package', 'add', `${id}@1.1.0`);
   expect(again.code, again.output).toBe(0);
-  const whole = consumerCli.run(project, 'package', 'restore');
+  const whole = await consumerCli.run(project, 'package', 'restore');
   expect(whole.code, whole.output).toBe(0);
-  const restored = consumerCli.run(project, 'package', 'restore', id, '--version', '1.1.0', '--source', source);
+  const restored = await consumerCli.run(project, 'package', 'restore', id, '--version', '1.1.0', '--source', source);
   expect(restored.code, restored.output).toBe(0);
-  const ran = consumerCli.run(project, 'run', '.');
+  const ran = await consumerCli.run(project, 'run', '.');
   expect(ran.code, ran.output).toBe(0);
   expect(ran.output).toContain('42');
   expect(ran.output).toContain('15');
@@ -313,8 +313,8 @@ test('the password changes and a revoked key stops working', async () => {
   await page.getByRole('button', { name: 'Revoke laptop' }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Revoke/ }).click();
   await expect(page.getByText('You have no keys.')).toBeVisible();
-  pack('1.2.0', double);
-  const refused = publisherCli.run(join(work, id), 'package', 'push', `artifacts/${id}.1.2.0.vpkg`, '--source', source);
+  await pack('1.2.0', double);
+  const refused = await publisherCli.run(join(work, id), 'package', 'push', `artifacts/${id}.1.2.0.vpkg`, '--source', source);
   expect(refused.code, refused.output).not.toBe(0);
   expect((await page.request.get(`/api/v1/packages/${id}/1.2.0`)).status()).toBe(404);
 });
