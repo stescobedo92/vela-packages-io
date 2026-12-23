@@ -13,10 +13,12 @@ folder=$1
 say() { printf '\n== %s\n' "$*"; }
 fail() { echo "FAILED: $*" >&2; exit 1; }
 cleanup() {
+  # This container joined the network, and a network in use is not deleted.
+  docker network disconnect "${project}_public" "$(hostname)" >/dev/null 2>&1 || true
   cd "$folder/deploy" 2>/dev/null && docker compose --profile tools down --volumes --remove-orphans >/dev/null 2>&1
   docker rm -f vela-ops-images >/dev/null 2>&1
   docker image rm "$images/web:1" "$images/web:2" "$images/registry:1" "$images/registry:2" "$images/registry:broken" \
-    vela-packages-web:previous vela-registry:previous >/dev/null 2>&1
+    vela-packages-web:previous vela-registry:previous >/dev/null 2>&1 || true
   return 0
 }
 trap cleanup EXIT
