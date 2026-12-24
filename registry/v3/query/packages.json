@@ -5,8 +5,34 @@
     {
       "id": "vela.core.app",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1723,
+          "sha256": "4236e9fc3fca8d1b60a5ee9bb86591b68a3e02235912630d8bcfacbe4f4d7d5f",
+          "downloadUrl": "../packages/vela.core.app/0.12.0/vela.core.app.0.12.0.vpkg",
+          "manifest": {
+            "summary": "One application for the web, Android and the desktop.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "app",
+              "web",
+              "android",
+              "desktop"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.app\n\nOne application for the web, Android and the desktop.\n\n```vela\ninclude vela.core.app as app;\n\nenum Action {\n    Add,\n}\n\nfn update(count: Int, action: Action) -> Int {\n    match action {\n        case Add { return count + 1; }\n    }\n}\n\nfn view(count: Int) -> View<Action> {\n    return app.column([app.heading(\"Count: ${count}\"), app.button(\"Add\", Action.Add)]);\n}\n\nfn main() -> Int {\n    return app.run(0, update, view);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `app.heading(Text) -> View` |\n| `app.text(Text) -> View` |\n| `app.image(Text, Text) -> View` |\n| `app.link(Text, Text) -> View` |\n| `app.divider() -> View` |\n| `app.progress(Int) -> View` |\n| `app.empty() -> View` |\n| `app.platform() -> Text` |\n| `app.is_online() -> Bool` |\n| `app.load(Text) -> Option<Text>` |\n| `app.save(Text, Text) -> Bool` |\n| `app.remove(Text) -> Bool` |\n\nThe guide explains the arguments of these functions: `app.column`, `app.row`, `app.card`, `app.screen`, `app.button`, `app.input`, `app.check`, `app.select`, `app.run`, `app.test`, `app.request_async`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/apps.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -141,8 +167,33 @@
     {
       "id": "vela.core.bytes",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1595,
+          "sha256": "cb229cb1bf47c00446a99d9ca8270a4d7644bd25fefaa516b83dc88891acb76d",
+          "downloadUrl": "../packages/vela.core.bytes/0.12.0/vela.core.bytes.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Binary data: text, hexadecimal, Base64 and slices.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "binary",
+              "hex",
+              "base64"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.bytes\n\nBinary data: text, hexadecimal, Base64 and slices.\n\n```vela\ninclude vela.core.bytes as bytes;\n\nfn main() -> Void {\n    let data = bytes.encode(\"café\");\n    print(bytes.length(data));\n    print(bytes.hex(bytes.slice(data, 0, 3)));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `bytes.encode(Text) -> Bytes` |\n| `bytes.hex(Bytes) -> Text` |\n| `bytes.from_hex(Text) -> Option<Bytes>` |\n| `bytes.decode(Bytes) -> Option<Text>` |\n| `bytes.slice(Bytes, Int, Int) -> Bytes` |\n| `bytes.length(Bytes) -> Int` |\n| `bytes.get(Bytes, Int) -> Int` |\n| `bytes.concat(Bytes, Bytes) -> Bytes` |\n| `bytes.to_base64(Bytes) -> Text` |\n| `bytes.from_base64(Text) -> Option<Bytes>` |\n| `bytes.to_base64_url(Bytes) -> Text` |\n| `bytes.from_base64_url(Text) -> Option<Bytes>` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/data-formats.html#streams).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -271,8 +322,33 @@
     {
       "id": "vela.core.console",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1580,
+          "sha256": "c25de455436fe5ed2d0d41c0d2556e71725ce0174b62d6b193f980fec7447fc5",
+          "downloadUrl": "../packages/vela.core.console/0.12.0/vela.core.console.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Read lines and passwords, and write to standard output and standard error.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "console",
+              "input",
+              "output"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.console\n\nRead lines and passwords, and write to standard output and standard error.\n\n```vela\ninclude vela.core.console as console;\n\nfn main() -> Void {\n    let name = console.read_line(\"Name: \");\n    if name.has_value {\n        console.write_line($\"Hello, {name.value}\");\n    }\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `console.write(Text) -> Void` |\n| `console.write_line(Text) -> Void` |\n| `console.write_error(Text) -> Void` |\n| `console.write_error_line(Text) -> Void` |\n| `console.is_output_redirected() -> Bool` |\n| `console.supports_color() -> Bool` |\n| `console.read_line(Text) -> Option<Text>` |\n| `console.read_password(Text) -> Option<Text>` |\n| `console.read_all() -> Text` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/reference/core-modules.html#console).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -401,8 +477,34 @@
     {
       "id": "vela.core.crypto",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1773,
+          "sha256": "59f652e06db643e59b4928fe2e5b77e9763a44e54b7781f71423f845895428cf",
+          "downloadUrl": "../packages/vela.core.crypto/0.12.0/vela.core.crypto.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Passwords, encryption, digests, signatures and random values.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "crypto",
+              "password",
+              "encryption",
+              "hash"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.crypto\n\nPasswords, encryption, digests, signatures and random values.\n\n```vela\ninclude vela.core.crypto as crypto;\n\nfn main() -> Void {\n    let stored = crypto.hash_password(\"correct horse\");\n    print(crypto.verify_password(\"correct horse\", stored).valid);\n\n    let key = crypto.create_key();\n    let sealed = crypto.encrypt(key, \"+52 55 1234 5678\", \"account.phone:7\");\n    print(crypto.decrypt(key, sealed, \"account.phone:7\").has_value);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `crypto.sha256(Text) -> Text` |\n| `crypto.hmac_sha256(Text, Text) -> Text` |\n| `crypto.constant_time_equals(Text, Text) -> Bool` |\n| `crypto.random_hex(Int) -> Text` |\n| `crypto.random_bytes(Int) -> Bytes` |\n| `crypto.random_token() -> Text` |\n| `crypto.sha256_bytes(Bytes) -> Bytes` |\n| `crypto.sha512_bytes(Bytes) -> Bytes` |\n| `crypto.hmac_sha256_bytes(Bytes, Bytes) -> Bytes` |\n| `crypto.verify_hmac_sha256(Bytes, Bytes, Text) -> Bool` |\n| `crypto.hash_password(Text) -> Text` |\n| `crypto.verify_password(Text, Text) -> PasswordCheck` |\n| `crypto.create_key() -> CryptoKey` |\n| `crypto.key_from_base64(Text) -> CryptoKey` |\n| `crypto.key_to_base64(CryptoKey) -> Text` |\n| `crypto.encrypt(CryptoKey, Text, Text) -> Text` |\n| `crypto.decrypt(CryptoKey, Text, Text) -> Option<Text>` |\n| `crypto.encrypt_bytes(CryptoKey, Bytes, Text) -> Bytes` |\n| `crypto.decrypt_bytes(CryptoKey, Bytes, Text) -> Option<Bytes>` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/secrets-and-encryption.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -536,8 +638,32 @@
     {
       "id": "vela.core.date",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1553,
+          "sha256": "3df06d76204a2cea1bad9a423711c8cc74aa476df334d999207724f98d18f1e7",
+          "downloadUrl": "../packages/vela.core.date/0.12.0/vela.core.date.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Calendar dates without a time.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "date",
+              "calendar"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.date\n\nCalendar dates without a time.\n\n```vela\ninclude vela.core.date as date;\n\nfn main() -> Void {\n    let today = date.today(\"America/Mexico_City\");\n    print(date.to_text(date.add_months(today, 1)));\n    print(date.days_between(today, date.from_parts(2030, 1, 1)));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `date.parse(Text) -> Option<Date>` |\n| `date.add_days(Date, Int) -> Date` |\n| `date.to_text(Date) -> Text` |\n| `date.today(Text) -> Date` |\n| `date.from_parts(Int, Int, Int) -> Date` |\n| `date.year(Date) -> Int` |\n| `date.month(Date) -> Int` |\n| `date.day(Date) -> Int` |\n| `date.weekday(Date) -> Int` |\n| `date.add_months(Date, Int) -> Date` |\n| `date.days_between(Date, Date) -> Int` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/date-and-time.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -662,8 +788,32 @@
     {
       "id": "vela.core.di",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1791,
+          "sha256": "5cb5b516e981992e87087c0e7fc1049ed676d2ebf9a130c888c025c5059819ac",
+          "downloadUrl": "../packages/vela.core.di/0.12.0/vela.core.di.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Dependency injection with singleton, scoped, transient and keyed services.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "di",
+              "architecture"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.di\n\nDependency injection with singleton, scoped, transient and keyed services.\n\n```vela\ninclude vela.core.di as di;\n\ninterface IClock {\n    fn now() -> Text;\n}\n\nclass FixedClock() implements IClock {\n    fn now() -> Text {\n        return \"2026-01-01\";\n    }\n}\n\nfn main() -> Void {\n    let services = di.create_collection();\n    di.add_singleton<IClock, FixedClock>(services);\n    let provider = di.build_provider(services, true);\n    print(di.get_required<IClock>(provider).now());\n    di.dispose(provider);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `di.create_scope(ServiceProvider) -> ServiceScope` |\n| `di.scope_provider(ServiceScope) -> ServiceProvider` |\n| `di.dispose(ServiceProvider) -> Void` |\n| `di.dispose_scope(ServiceScope) -> Void` |\n\nThe guide explains the arguments of these functions: `di.create_collection`, `di.build_provider`, `di.build_provider_with_options`, `di.add_singleton`, `di.add_scoped`, `di.add_transient`, `di.add_keyed_singleton`, `di.add_keyed_scoped`, `di.add_keyed_transient`, `di.add_singleton_factory`, `di.add_scoped_factory`, `di.add_transient_factory`, `di.add_keyed_singleton_factory`, `di.add_keyed_scoped_factory`, `di.add_keyed_transient_factory`, `di.try_add_singleton_factory`, `di.try_add_scoped_factory`, `di.try_add_transient_factory`, `di.add_singleton_instance`, `di.add_keyed_singleton_instance`, `di.get_required`, `di.try_get`, `di.get_all`, `di.get_required_keyed`, `di.try_get_keyed`, `di.get_all_keyed`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/dependency-injection.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -788,8 +938,33 @@
     {
       "id": "vela.core.duckdb",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1735,
+          "sha256": "fa2915715d58541e12c2366a89ae74561e548466b4710c659e864e76fd2100f7",
+          "downloadUrl": "../packages/vela.core.duckdb/0.12.0/vela.core.duckdb.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Analyze data with DuckDB, in memory or in a file.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "database",
+              "sql",
+              "analytics"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.duckdb\n\nAnalyze data with DuckDB, in memory or in a file.\n\n```vela\ninclude vela.core.duckdb as duckdb;\n\nfn main() -> Void {\n    let db = duckdb.open(\":memory:\");\n    defer duckdb.close(db);\n    duckdb.execute(db, \"CREATE TABLE sale(amount INTEGER)\");\n    duckdb.execute(db, \"INSERT INTO sale VALUES (3), (4)\");\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `duckdb.open(Text) -> DuckDatabase` |\n| `duckdb.close(DuckDatabase) -> Void` |\n| `duckdb.execute(DuckDatabase, Text) -> Int` |\n| `duckdb.migrate(DuckDatabase, Text) -> Void` |\n| `duckdb.revert(DuckDatabase, Text) -> Bool` |\n| `duckdb.begin(DuckDatabase) -> Void` |\n| `duckdb.commit(DuckDatabase) -> Void` |\n| `duckdb.rollback(DuckDatabase) -> Void` |\n\nThe guide explains the arguments of these functions: `duckdb.query_one`, `duckdb.query_many`, `duckdb.select_where`, `duckdb.create_table`, `duckdb.matches_table`, `duckdb.select_range`, `duckdb.select_join`, `duckdb.group_count`, `duckdb.query_checked`, `duckdb.query_many_async`, `duckdb.query_checked_async`, `duckdb.execute_typed`, `duckdb.execute_checked`, `duckdb.execute_typed_async`, `duckdb.execute_checked_async`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/sql-engines.html#duckdb).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -919,8 +1094,34 @@
     {
       "id": "vela.core.encoding",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1545,
+          "sha256": "0190d7c3b166c82f6d1c4642d1d7b3f3c726b2e459bae1fbaefa02a447c74fbb",
+          "downloadUrl": "../packages/vela.core.encoding/0.12.0/vela.core.encoding.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Base64, hexadecimal, URL and HTML text.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "encoding",
+              "base64",
+              "url",
+              "html"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.encoding\n\nBase64, hexadecimal, URL and HTML text.\n\n```vela\ninclude vela.core.encoding as encoding;\n\nfn main() -> Void {\n    print(encoding.base64_encode(\"hello\"));\n    print(encoding.url_encode(\"café & té\"));\n    print(encoding.html_encode(\"<b>hello</b>\"));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `encoding.utf8_byte_count(Text) -> Int` |\n| `encoding.hex_encode(Text) -> Text` |\n| `encoding.base64_encode(Text) -> Text` |\n| `encoding.hex_decode(Text) -> Text` |\n| `encoding.base64_decode(Text) -> Text` |\n| `encoding.url_encode(Text) -> Text` |\n| `encoding.url_decode(Text) -> Text` |\n| `encoding.html_encode(Text) -> Text` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/reference/core-modules.html#encoding).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -1054,8 +1255,32 @@
     {
       "id": "vela.core.env",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1525,
+          "sha256": "8bc6a8bc6c2e9dc7d3dba99f8032f8c15d1240a7850a2b3584d5fe0f5c33c578",
+          "downloadUrl": "../packages/vela.core.env/0.12.0/vela.core.env.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Environment variables, arguments and the current directory.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "environment",
+              "arguments"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.env\n\nEnvironment variables, arguments and the current directory.\n\n```vela\ninclude vela.core.env as env;\n\nfn main() -> Void {\n    print(env.get_or(\"APP_MODE\", \"development\"));\n    print(env.argument_count());\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `env.get(Text) -> Option<Text>` |\n| `env.get_or(Text, Text) -> Text` |\n| `env.argument_count() -> Int` |\n| `env.argument(Int) -> Option<Text>` |\n| `env.current_directory() -> Text` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/files-and-processes.html#message).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -1180,8 +1405,33 @@
     {
       "id": "vela.core.graphql",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1708,
+          "sha256": "3bd27161afddff539a3a38e2b9a06732b7161aea96e892ae8440a58591b56ffb",
+          "downloadUrl": "../packages/vela.core.graphql/0.12.0/vela.core.graphql.0.12.0.vpkg",
+          "manifest": {
+            "summary": "A typed GraphQL schema from records and enums, with batches and subscriptions.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "graphql",
+              "api",
+              "web"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.graphql\n\nA typed GraphQL schema from records and enums, with batches and subscriptions.\n\n```vela\ninclude vela.core.graphql as graphql;\n\nrecord Book {\n    title: Text;\n}\n\nfn book() -> Book {\n    return Book(\"Ficciones\");\n}\n\nfn main() -> Void {\n    let schema = graphql.create_schema();\n    graphql.query<Book>(schema, \"book\", book);\n    print(graphql.execute(schema, \"{ book { title } }\"));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `graphql.create_schema() -> GraphqlSchema` |\n| `graphql.mount(HttpServer, Text, GraphqlSchema) -> Void` |\n| `graphql.limits(GraphqlSchema, Int, Int, Int) -> Void` |\n| `graphql.introspection(GraphqlSchema, Bool) -> Void` |\n| `graphql.on_error(GraphqlSchema, fn(Text, Text) -> Void) -> Void` |\n| `graphql.sdl(GraphqlSchema) -> Text` |\n| `graphql.execute(GraphqlSchema, Text, Text) -> Text` |\n| `graphql.execute(GraphqlSchema, Text) -> Text` |\n\nThe guide explains the arguments of these functions: `graphql.query`, `graphql.query_args`, `graphql.mutation`, `graphql.subscription`, `graphql.field`, `graphql.batch`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/graphql.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -1311,8 +1561,33 @@
     {
       "id": "vela.core.grpc",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1843,
+          "sha256": "7322c432463c3bf328dbfeaaae4474db724ab8a73ba5d9ba9267f6501d8b11d4",
+          "downloadUrl": "../packages/vela.core.grpc/0.12.0/vela.core.grpc.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Typed gRPC services and clients from records and enums.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "grpc",
+              "protobuf",
+              "api"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.grpc\n\nTyped gRPC services and clients from records and enums.\n\n```vela\ninclude vela.core.grpc as grpc;\n\nrecord Question {\n    text: Text;\n}\n\nrecord Answer {\n    text: Text;\n}\n\nfn reply(question: Question) -> Answer {\n    return Answer(\"You said \" + question.text);\n}\n\nfn main() -> Void {\n    let server = grpc.create_server(\"127.0.0.1\", 0);\n    grpc.unary<Question, Answer>(server, \"demo.v1.Echo/Say\", reply);\n    print(grpc.proto(server, \"demo.v1\"));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `grpc.create_server(Text, Int) -> GrpcServer` |\n| `grpc.before(GrpcServer, fn(GrpcCall) -> Option<GrpcError>) -> Void` |\n| `grpc.before_async(GrpcServer, fn(GrpcCall) -> Future<Option<GrpcError>>) -> Void` |\n| `grpc.use_tls(GrpcServer, Text, Text) -> Void` |\n| `grpc.set_max_message(GrpcServer, Int) -> Void` |\n| `grpc.on_error(GrpcServer, fn(Text, Text) -> Void) -> Void` |\n| `grpc.health(GrpcServer) -> Void` |\n| `grpc.set_health(GrpcServer, Text, Bool) -> Void` |\n| `grpc.proto(GrpcServer, Text) -> Text` |\n| `grpc.start(GrpcServer) -> Int` |\n| `grpc.run(GrpcServer) -> Int` |\n| `grpc.stop(GrpcServer) -> Void` |\n| `grpc.header(GrpcCall, Text) -> Text` |\n| `grpc.trailer(GrpcCall, Text, Text) -> Void` |\n| `grpc.connect(Text) -> GrpcClient` |\n| `grpc.connect_tls(Text, Text) -> GrpcClient` |\n| `grpc.close(GrpcClient) -> Void` |\n| `grpc.client_call(Text, Int, Text, Text) -> Text` |\n\nThe guide explains the arguments of these functions: `grpc.map`, `grpc.unary`, `grpc.server_stream`, `grpc.client_stream`, `grpc.duplex`, `grpc.error`, `grpc.call_async`, `grpc.read`, `grpc.open`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/grpc.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -1442,8 +1717,33 @@
     {
       "id": "vela.core.gui",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 2207,
+          "sha256": "6cbb5251aca7dd8dbbaf3da8549012c27304323eae9031d86b00ce3997338d9d",
+          "downloadUrl": "../packages/vela.core.gui/0.12.0/vela.core.gui.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Desktop windows, controls and dialogs.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "desktop",
+              "gui",
+              "windows"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.gui\n\nDesktop windows, controls and dialogs.\n\n```vela\ninclude vela.core.gui as gui;\n\nfn main() -> Int {\n    let form = gui.create_form(\"Greeting\", 320, 160);\n    let button = gui.add_button(form, \"Say hello\", 20, 20, 120, 32);\n    gui.on_click(button, fn() -> Void {\n        gui.set_text(button, \"Hello!\");\n    });\n    gui.show(form);\n    return 0;\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `gui.show_message(Text, Text) -> Void` |\n| `gui.prompt(Text, Text, Text) -> Text` |\n| `gui.create_form(Text, Int, Int) -> GuiForm` |\n| `gui.add_label(GuiForm, Text, Int, Int) -> GuiControl` |\n| `gui.add_button(GuiForm, Text, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_textbox(GuiForm, Text, Int, Int, Int, Int) -> GuiControl` |\n| `gui.show(GuiForm) -> Void` |\n| `gui.show_owned(GuiForm, GuiForm) -> Void` |\n| `gui.process_events(GuiForm) -> Void` |\n| `gui.is_open(GuiForm) -> Bool` |\n| `gui.close(GuiForm) -> Void` |\n| `gui.set_text(GuiControl, Text) -> Void` |\n| `gui.get_text(GuiControl) -> Text` |\n| `gui.was_clicked(GuiControl) -> Bool` |\n| `gui.run(GuiForm) -> Int` |\n| `gui.create_form_layout(Text, Int, Int, Text) -> GuiForm` |\n| `gui.add_checkbox(GuiForm, Text, Int, Int) -> GuiControl` |\n| `gui.add_progress(GuiForm, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_combo(GuiForm, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_list(GuiForm, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_grid(GuiForm, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_slider(GuiForm, Int, Int, Int, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_textarea(GuiForm, Text, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_numeric(GuiForm, Int, Int, Int, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_radio(GuiForm, Text, Int, Int) -> GuiControl` |\n| `gui.add_separator(GuiForm, Int, Int, Int) -> GuiControl` |\n| `gui.get_value(GuiControl) -> Int` |\n| `gui.set_value(GuiControl, Int) -> Void` |\n| `gui.open_file(GuiForm, Text) -> Text` |\n| `gui.save_file(GuiForm, Text, Text) -> Text` |\n| `gui.combo_add(GuiControl, Text) -> Void` |\n| `gui.combo_selected(GuiControl) -> Text` |\n| `gui.list_add(GuiControl, Text) -> Void` |\n| `gui.list_clear(GuiControl) -> Void` |\n| `gui.list_selected(GuiControl) -> Text` |\n| `gui.grid_add_row(GuiControl, Text) -> Void` |\n| `gui.grid_clear(GuiControl) -> Void` |\n| `gui.is_checked(GuiControl) -> Bool` |\n| `gui.set_checked(GuiControl, Bool) -> Void` |\n| `gui.set_progress(GuiControl, Int) -> Void` |\n| `gui.set_enabled(GuiControl, Bool) -> Void` |\n| `gui.set_visible(GuiControl, Bool) -> Void` |\n| `gui.add_panel(GuiForm, Text, Int, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_groupbox(GuiForm, Text, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_tabs(GuiForm, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_tree(GuiForm, Int, Int, Int, Int) -> GuiControl` |\n| `gui.add_timer(GuiForm, Int) -> GuiControl` |\n| `gui.panel_add(GuiControl, GuiControl) -> Void` |\n| `gui.set_dock(GuiControl, Text) -> Void` |\n| `gui.tabs_add(GuiControl, Text, GuiControl) -> Void` |\n| `gui.tabs_selected(GuiControl) -> Int` |\n| `gui.tabs_select(GuiControl, Int) -> Bool` |\n| `gui.tree_add(GuiControl, Text) -> Void` |\n| `gui.tree_remove(GuiControl, Text) -> Bool` |\n| `gui.tree_expand(GuiControl, Text) -> Bool` |\n| `gui.tree_select(GuiControl, Text) -> Bool` |\n| `gui.tree_selected(GuiControl) -> Text` |\n| `gui.tree_clear(GuiControl) -> Void` |\n| `gui.timer_start(GuiControl) -> Void` |\n| `gui.timer_stop(GuiControl) -> Void` |\n| `gui.timer_is_running(GuiControl) -> Bool` |\n| `gui.timer_set_interval(GuiControl, Int) -> Void` |\n| `gui.open_folder(GuiForm, Text) -> Text` |\n| `gui.confirm(GuiForm, Text, Text) -> Bool` |\n| `gui.clipboard_set(GuiForm, Text) -> Void` |\n| `gui.clipboard_get(GuiForm) -> Text` |\n| `gui.invoke(GuiForm, fn() -> Void) -> Void` |\n| `gui.begin_invoke(GuiForm, fn() -> Void) -> Void` |\n| `gui.focus(GuiControl) -> Void` |\n| `gui.set_tooltip(GuiControl, Text) -> Void` |\n| `gui.set_bounds(GuiControl, Int, Int, Int, Int) -> Void` |\n| `gui.set_margin(GuiControl, Int, Int, Int, Int) -> Void` |\n| `gui.set_font_size(GuiControl, Int) -> Void` |\n| `gui.set_foreground(GuiControl, Text) -> Void` |\n| `gui.set_background(GuiControl, Text) -> Void` |\n\nThe guide explains the arguments of these functions: `gui.run_hello_form`, `gui.run_counter_app`, `gui.on_click`, `gui.on_text_changed`, `gui.on_checked_changed`, `gui.on_value_changed`, `gui.add_menu_item`, `gui.on_tab_changed`, `gui.on_tree_selected`, `gui.on_timer_tick`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/gui.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -1573,8 +1873,34 @@
     {
       "id": "vela.core.http",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 2092,
+          "sha256": "14137d56f1b314d4b870340712637148c54418509e07639180f903d48a8ce537",
+          "downloadUrl": "../packages/vela.core.http/0.12.0/vela.core.http.0.12.0.vpkg",
+          "manifest": {
+            "summary": "REST servers with JWT, roles, CORS, OpenAPI, TLS and WebSockets.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "http",
+              "rest",
+              "api",
+              "web"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.http\n\nREST servers with JWT, roles, CORS, OpenAPI, TLS and WebSockets.\n\n```vela\ninclude vela.core.http as http;\n\nfn main() -> Int {\n    let server = http.create_server(\"127.0.0.1\", 8080);\n    http.get(server, \"/health\", fn() -> Text {\n        return \"{\\\"status\\\":\\\"ok\\\"}\";\n    });\n    return http.run(server);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `http.use_jwt(HttpServer, Text, Text, Text) -> Void` |\n| `http.use_jwt_keys(HttpServer, Text, Text, fn() -> Text) -> Void` |\n| `http.claim(HttpRequest, Text) -> Text` |\n| `http.has_role(HttpRequest, Text) -> Bool` |\n| `http.allow_origin(HttpServer, Text) -> Void` |\n| `http.rate_limit(HttpServer, Int, Int, Text) -> Void` |\n| `http.rate_limit(HttpServer, Int, Int) -> Void` |\n| `http.trust_proxy(HttpServer, Text) -> Void` |\n| `http.use_security_headers(HttpServer) -> Void` |\n| `http.use_tls(HttpServer, Text, Text) -> Void` |\n| `http.use_logging(HttpServer) -> Void` |\n| `http.health(HttpServer, fn() -> Bool) -> Void` |\n| `http.websocket(HttpServer, Text, fn(Text) -> Text) -> Void` |\n| `http.middleware_async(HttpServer, fn(HttpRequest) -> Future<Option<HttpResponse>>) -> Void` |\n| `http.middleware(HttpServer, fn(HttpRequest) -> Option<HttpResponse>) -> Void` |\n| `http.route_async(HttpServer, Text, Text, fn(HttpRequest) -> Future<HttpResponse>) -> Void` |\n| `http.route(HttpServer, Text, Text, fn(HttpRequest) -> HttpResponse) -> Void` |\n| `http.response(Int, Text) -> HttpResponse` |\n| `http.created(Text, Text) -> HttpResponse` |\n| `http.with_header(HttpResponse, Text, Text) -> HttpResponse` |\n| `http.add_header(Text, Text, Text) -> Text` |\n| `http.describe_query_int(HttpServer, Text, Text, Text, Int, Int, Int) -> Void` |\n| `http.param(HttpRequest, Text) -> Text` |\n| `http.query(HttpRequest, Text) -> Text` |\n| `http.header(HttpRequest, Text) -> Text` |\n| `http.param_int(HttpRequest, Text) -> Option<Int>` |\n| `http.query_int(HttpRequest, Text) -> Option<Int>` |\n| `http.create_server(Text, Int) -> HttpServer` |\n| `http.use_swagger(HttpServer, Text, Text, Text) -> Void` |\n| `http.describe(HttpServer, Text, Text, Text, Text, Text, Text, Text, Bool) -> Void` |\n| `http.start(HttpServer) -> Int` |\n| `http.run(HttpServer) -> Int` |\n| `http.stop(HttpServer) -> Void` |\n| `http.set_max_body(HttpServer, Int) -> Void` |\n| `http.client_get(Text, Int, Text) -> Text` |\n| `http.client_post(Text, Int, Text, Text) -> Text` |\n| `http.request_get(Text, Int) -> Text` |\n| `http.request_post(Text, Text, Text, Int) -> Text` |\n| `http.request_send(Text, Text, Text, Text, Int, Int) -> HttpResponse` |\n| `http.request_get_detailed(Text, Text, Int) -> HttpResponse` |\n| `http.request_post_detailed(Text, Text, Text, Int) -> HttpResponse` |\n| `http.request_stream(Text, Text, Int) -> HttpStream` |\n| `http.stream_read(HttpStream, Int) -> Text` |\n| `http.stream_close(HttpStream) -> Void` |\n\nThe guide explains the arguments of these functions: `http.controller`, `http.issue_token`, `http.contract`, `http.describe_query`, `http.get`, `http.post`, `http.put`, `http.delete`, `http.get_with_headers`, `http.post_with_headers`, `http.put_with_headers`, `http.delete_with_headers`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/rest.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -1709,8 +2035,32 @@
     {
       "id": "vela.core.io",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1743,
+          "sha256": "5374f7425da97cd01f1174230b9f8f512231aafc13a8afdff4f7007ce7ca1384",
+          "downloadUrl": "../packages/vela.core.io/0.12.0/vela.core.io.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Files and directories.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "files",
+              "directories"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.io\n\nFiles and directories.\n\n```vela\ninclude vela.core.io as io;\n\nfn main() -> Void {\n    let folder = io.temporary_directory();\n    let path = io.child(folder, \"note.txt\");\n    if path.has_value {\n        io.write_text_atomic(path.value, \"first line\");\n        print(io.read_text(path.value));\n    }\n    print(io.child(folder, \"../note.txt\").has_value);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `io.exists(Text) -> Bool` |\n| `io.directory_exists(Text) -> Bool` |\n| `io.read_text(Text) -> Text` |\n| `io.write_text(Text, Text) -> Void` |\n| `io.append_text(Text, Text) -> Void` |\n| `io.read_lines(Text) -> Array<Text>` |\n| `io.write_lines(Text, List<Text>) -> Void` |\n| `io.delete_file(Text) -> Void` |\n| `io.copy_file(Text, Text, Bool) -> Void` |\n| `io.move_file(Text, Text, Bool) -> Void` |\n| `io.file_size(Text) -> Long` |\n| `io.create_directory(Text) -> Void` |\n| `io.delete_directory(Text, Bool) -> Void` |\n| `io.list_files(Text) -> Array<Text>` |\n| `io.list_directories(Text) -> Array<Text>` |\n| `io.combine(Text, Text) -> Text` |\n| `io.file_name(Text) -> Text` |\n| `io.extension(Text) -> Text` |\n| `io.full_path(Text) -> Text` |\n| `io.temporary_file() -> Text` |\n| `io.temporary_directory() -> Text` |\n| `io.read_bytes(Text) -> Bytes` |\n| `io.write_bytes(Text, Bytes) -> Void` |\n| `io.write_text_atomic(Text, Text) -> Void` |\n| `io.write_bytes_atomic(Text, Bytes) -> Void` |\n| `io.child(Text, Text) -> Option<Text>` |\n| `io.modified_at(Text) -> Instant` |\n| `io.list_all_files(Text) -> Array<Text>` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/files-and-processes.html#process).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -1835,8 +2185,32 @@
     {
       "id": "vela.core.json",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1602,
+          "sha256": "e483e5e44d86ba95453ead595f99fd782ec1aa6de27b25a9258573e86c052b5f",
+          "downloadUrl": "../packages/vela.core.json/0.12.0/vela.core.json.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Read, write and check JSON.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "json",
+              "serialization"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.json\n\nRead, write and check JSON.\n\n```vela\ninclude vela.core.json as json;\n\nrecord Point {\n    x: Int;\n    y: Int;\n}\n\nfn main() -> Void {\n    let text = json.serialize(Point(1, 2));\n    let point = json.deserialize<Point>(text);\n    if point.has_value {\n        print(point.value.y);\n    }\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `json.is_valid(Text) -> Bool` |\n| `json.quote(Text) -> Text` |\n| `json.compact(Text) -> Text` |\n| `json.pretty(Text) -> Text` |\n| `json.try_get_text(Text, Text) -> Option<Text>` |\n| `json.try_get_int(Text, Text) -> Option<Int>` |\n| `json.try_get_bool(Text, Text) -> Option<Bool>` |\n\nThe guide explains the arguments of these functions: `json.serialize`, `json.deserialize`, `json.read`, `json.read_partial`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/data-formats.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -1961,8 +2335,31 @@
     {
       "id": "vela.core.math",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1615,
+          "sha256": "5a05bfef35d2e5b32ef8f82ea250fbca3c4f49dd6fe76ad4fec735b75af43ba0",
+          "downloadUrl": "../packages/vela.core.math/0.12.0/vela.core.math.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Rounding, roots, logarithms and trigonometry with checked results.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "math"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.math\n\nRounding, roots, logarithms and trigonometry with checked results.\n\n```vela\ninclude vela.core.math as math;\n\nfn main() -> Void {\n    print(math.clamp(12, 0, 10));\n    print(math.round(2.345m, 2));\n    print(math.sqrt(2.0));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `math.abs(T) -> T` |\n| `math.min(T, T) -> T` |\n| `math.max(T, T) -> T` |\n| `math.clamp(T, T, T) -> T` |\n| `math.sqrt(Double) -> Double` |\n| `math.pow(Double, Double) -> Double` |\n| `math.round(T) -> T` |\n| `math.round(T, Int) -> T` |\n| `math.round_even(T) -> T` |\n| `math.round_even(T, Int) -> T` |\n| `math.floor(T) -> T` |\n| `math.ceil(T) -> T` |\n| `math.truncate(T) -> T` |\n| `math.sin(Double) -> Double` |\n| `math.cos(Double) -> Double` |\n| `math.tan(Double) -> Double` |\n| `math.asin(Double) -> Double` |\n| `math.acos(Double) -> Double` |\n| `math.atan(Double) -> Double` |\n| `math.atan2(Double, Double) -> Double` |\n| `math.exp(Double) -> Double` |\n| `math.log(Double) -> Double` |\n| `math.log2(Double) -> Double` |\n| `math.log10(Double) -> Double` |\n| `math.pi() -> Double` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/text-and-numbers.html#rounding).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -2082,8 +2479,33 @@
     {
       "id": "vela.core.nuget",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1544,
+          "sha256": "6f5b1ade29e1d0aa41951ad368a32d5db1a1c5124f7cefa8c3eddb59a4f463b2",
+          "downloadUrl": "../packages/vela.core.nuget/0.12.0/vela.core.nuget.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Call a static method of a .NET package.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "nuget",
+              "dotnet",
+              "interop"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.nuget\n\nCall a static method of a .NET package.\n\n```vela\ninclude vela.core.nuget as nuget;\n\n// vela.toml needs the package under [nuget], and the first build writes a lock file.\nfn plural(word: Text) -> Text {\n    return nuget.call<Text>(\"Humanizer.Core\", \"Humanizer.InflectorExtensions.Pluralize\", word, true);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `nuget.call<T>(package: Text, method: Text, arguments...) -> T` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/native-targets.html#managed).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -2213,8 +2635,32 @@
     {
       "id": "vela.core.ownership",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1511,
+          "sha256": "af90692980738b754b4d78c92e7799d5fb04f80351cb71c0fd6e64a92933df4b",
+          "downloadUrl": "../packages/vela.core.ownership/0.12.0/vela.core.ownership.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Move a resource and lend it for a limited time.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "ownership",
+              "resources"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.ownership\n\nMove a resource and lend it for a limited time.\n\n```vela\ninclude vela.core.ownership as ownership;\n\nrecord Snapshot {\n    units: Int;\n}\n\nfn main() -> Void {\n    let snapshot = ownership.own(Snapshot(7));\n    let view = ownership.borrow(snapshot);\n    print(view.units);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `ownership.own(T) -> T` |\n| `ownership.move(T) -> T` |\n| `ownership.borrow(T) -> T` |\n| `ownership.borrow_mut(T) -> T` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/native-targets.html#ownership).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -2339,8 +2785,33 @@
     {
       "id": "vela.core.parallel",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1614,
+          "sha256": "8f904a1a3cbb86c2f067f420fd7f5d82945f7d10be1eb5a6c79eeb99534f19d0",
+          "downloadUrl": "../packages/vela.core.parallel/0.12.0/vela.core.parallel.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Loops, sums and sorts on all the cores of the processor.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "parallel",
+              "performance",
+              "concurrency"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.parallel\n\nLoops, sums and sorts on all the cores of the processor.\n\n```vela\ninclude vela.core.parallel as parallel;\n\nfn main() -> Void {\n    let squares = parallel.map(0..1000, fn(i: Int) -> Int { return i * i; });\n    print(parallel.sum(squares, fn(value: Int) -> Int { return value; }));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.10.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `parallel.for_each(items, fn(T) -> Void) -> Void` |\n| `parallel.map(range or Array<T>, fn(T) -> R) -> Array<R>` |\n| `parallel.map(List<T>, fn(T) -> R) -> List<R>` |\n| `parallel.sum(items, fn(T) -> Number) -> Number` |\n| `parallel.reduce(items, R, fn(T) -> R, fn(R, R) -> R) -> R` |\n| `parallel.sort(List<T>) -> Void` |\n| `parallel.sort(Array<T>) -> Void` |\n| `parallel.sort_by(List<T>, fn(T) -> Key) -> Void` |\n| `parallel.sort_with(List<T>, fn(T, T) -> Int) -> Void` |\n| `parallel.cores() -> Int` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/parallel.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -2396,8 +2867,33 @@
     {
       "id": "vela.core.postgres",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1771,
+          "sha256": "efded1b1087bee7a1082143c398c4eaa6d4667bcc3a54add815d15986f241ce5",
+          "downloadUrl": "../packages/vela.core.postgres/0.12.0/vela.core.postgres.0.12.0.vpkg",
+          "manifest": {
+            "summary": "PostgreSQL with typed rows, transactions and migrations.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "database",
+              "sql",
+              "postgresql"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.postgres\n\nPostgreSQL with typed rows, transactions and migrations.\n\n```vela\ninclude vela.core.postgres as postgres;\n\nfn main() -> Void {\n    let db = postgres.open(\"Host=localhost;Database=shop;Username=shop\");\n    defer postgres.close(db);\n    print(postgres.query(db, \"SELECT now()\"));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `postgres.begin(PostgresDatabase) -> Void` |\n| `postgres.commit(PostgresDatabase) -> Void` |\n| `postgres.rollback(PostgresDatabase) -> Void` |\n| `postgres.revert(PostgresDatabase, Text) -> Bool` |\n| `postgres.open(Text) -> PostgresDatabase` |\n| `postgres.execute(PostgresDatabase, Text) -> Int` |\n| `postgres.execute_params(PostgresDatabase, Text, List<Text>) -> Int` |\n| `postgres.query(PostgresDatabase, Text) -> Text` |\n| `postgres.query_params(PostgresDatabase, Text, List<Text>) -> Text` |\n| `postgres.migrate_once(Text, Text, Text) -> Bool` |\n| `postgres.revert_once(Text, Text, Text) -> Bool` |\n| `postgres.migrate(PostgresDatabase, Text) -> Void` |\n| `postgres.close(PostgresDatabase) -> Void` |\n\nThe guide explains the arguments of these functions: `postgres.query_one`, `postgres.query_many`, `postgres.select_where`, `postgres.create_table`, `postgres.matches_table`, `postgres.select_range`, `postgres.select_join`, `postgres.group_count`, `postgres.query_checked`, `postgres.query_many_async`, `postgres.query_checked_async`, `postgres.execute_typed`, `postgres.execute_checked`, `postgres.execute_typed_async`, `postgres.execute_checked_async`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/sql-engines.html#postgres).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -2527,8 +3023,31 @@
     {
       "id": "vela.core.random",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1456,
+          "sha256": "ff2427a706dacb99f2b25dfcb5d240c5348bb8b6ed776b9d4c214a156f6b398c",
+          "downloadUrl": "../packages/vela.core.random/0.12.0/vela.core.random.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Random numbers. Use vela.core.crypto for secrets.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "random"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.random\n\nRandom numbers. Use vela.core.crypto for secrets.\n\n```vela\ninclude vela.core.random as random;\n\nfn main() -> Void {\n    print(random.next_int(1, 7));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `random.next_int(Int, Int) -> Int` |\n| `random.next_double() -> Double` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/files-and-processes.html#message).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -2648,8 +3167,32 @@
     {
       "id": "vela.core.regex",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1485,
+          "sha256": "e85a74ee56fbdb80c5e7c3677726dc76e3fc090b5f7dab7ead6a93ef55b94bc3",
+          "downloadUrl": "../packages/vela.core.regex/0.12.0/vela.core.regex.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Regular expressions with a time limit.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "regex",
+              "text"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.regex\n\nRegular expressions with a time limit.\n\n```vela\ninclude vela.core.regex as regex;\n\nfn main() -> Void {\n    let result = regex.matches(\"INV-42\", \"^INV-[0-9]+$\");\n    print(result.has_value && result.value);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `regex.matches(Text, Text) -> Option<Bool>` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/data-formats.html#streams).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -2774,8 +3317,33 @@
     {
       "id": "vela.core.secret",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1546,
+          "sha256": "e3c24b3297d42211daf945653c58420c4b2d8bbc2bfba557c9201f227d40f549",
+          "downloadUrl": "../packages/vela.core.secret/0.12.0/vela.core.secret.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Values that never appear in the output, in logs or in JSON.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "secret",
+              "configuration",
+              "security"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.secret\n\nValues that never appear in the output, in logs or in JSON.\n\n```vela\ninclude vela.core.secret as secret;\n\nfn main() -> Void {\n    let password = secret.from_env(\"DATABASE_PASSWORD\");\n    print(password);\n    print(secret.reveal(password) != \"\");\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.9.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `secret.of(Text) -> Secret` |\n| `secret.from_env(Text) -> Secret` |\n| `secret.from_file(Text) -> Secret` |\n| `secret.reveal(Secret) -> Text` |\n| `secret.bytes(Secret) -> Bytes` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/secrets-and-encryption.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -2881,8 +3449,34 @@
     {
       "id": "vela.core.simd",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1754,
+          "sha256": "028c89a393b54be754027e5779eacbf4c1f02ad4821ff764c84af374dd8e5ed5",
+          "downloadUrl": "../packages/vela.core.simd/0.12.0/vela.core.simd.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Compute four numbers at a time in images, statistics and simulations.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "simd",
+              "vector",
+              "performance",
+              "math"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.simd\n\nCompute four numbers at a time in images, statistics and simulations.\n\n```vela\ninclude vela.core.simd as simd;\n\nfn main() -> Void {\n    let prices = simd.of(10.0, 20.0, 30.0, 40.0);\n    print(simd.sum(prices * 1.16 + 5.0));\n    print(simd.largest([3.5, 8.0, 1.25]).value);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.11.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `simd.of(Double, Double, Double, Double) -> Double4` |\n| `simd.repeat(Double) -> Double4` |\n| `simd.read(Array<Double>, Int) -> Double4` |\n| `simd.read(List<Double>, Int) -> Double4` |\n| `simd.write(Array<Double>, Int, Double4) -> Void` |\n| `simd.write(List<Double>, Int, Double4) -> Void` |\n| `simd.get(Double4, Int) -> Double` |\n| `simd.sum(Double4) -> Double` |\n| `simd.sum(Array<Double>) -> Double` |\n| `simd.sum(List<Double>) -> Double` |\n| `simd.dot(Double4, Double4) -> Double` |\n| `simd.dot(Array<Double>, Array<Double>) -> Double` |\n| `simd.dot(List<Double>, List<Double>) -> Double` |\n| `simd.min(Double4, Double4) -> Double4` |\n| `simd.max(Double4, Double4) -> Double4` |\n| `simd.abs(Double4) -> Double4` |\n| `simd.sqrt(Double4) -> Double4` |\n| `simd.floor(Double4) -> Double4` |\n| `simd.less(Double4, Double4) -> Mask4` |\n| `simd.less_or_equal(Double4, Double4) -> Mask4` |\n| `simd.equal(Double4, Double4) -> Mask4` |\n| `simd.select(Mask4, Double4, Double4) -> Double4` |\n| `simd.any(Mask4) -> Bool` |\n| `simd.all(Mask4) -> Bool` |\n| `simd.count(Mask4) -> Int` |\n| `simd.smallest(Array<Double>) -> Option<Double>` |\n| `simd.smallest(List<Double>) -> Option<Double>` |\n| `simd.largest(Array<Double>) -> Option<Double>` |\n| `simd.largest(List<Double>) -> Option<Double>` |\n| `simd.sum_bytes(Bytes) -> Long` |\n| `simd.dot_bytes(Bytes, Bytes) -> Long` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/simd.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -3009,8 +3603,33 @@
     {
       "id": "vela.core.sqlite",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1882,
+          "sha256": "fdfd03ebaeedd0a02ffb626479b3966fa6c37b9986397c8fa3914aa4ce6e8ad4",
+          "downloadUrl": "../packages/vela.core.sqlite/0.12.0/vela.core.sqlite.0.12.0.vpkg",
+          "manifest": {
+            "summary": "SQLite with typed rows, transactions and migrations.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "database",
+              "sql",
+              "sqlite"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.sqlite\n\nSQLite with typed rows, transactions and migrations.\n\n```vela\ninclude vela.core.sqlite as sqlite;\n\nrecord Note {\n    id: Int;\n    body: Text;\n}\n\nrecord Key {\n    id: Int;\n}\n\nfn main() -> Void {\n    let db = sqlite.open(\":memory:\");\n    defer sqlite.close(db);\n    sqlite.execute(db, \"CREATE TABLE note(id INTEGER, body TEXT)\");\n    sqlite.execute(db, \"INSERT INTO note VALUES (1, 'Buy bread')\");\n    let note = sqlite.query_one<Note>(db, \"SELECT id, body FROM note WHERE id = $1\", Key(1));\n    if note.has_value {\n        print(note.value.body);\n    }\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `sqlite.begin(SqliteDatabase) -> Void` |\n| `sqlite.commit(SqliteDatabase) -> Void` |\n| `sqlite.rollback(SqliteDatabase) -> Void` |\n| `sqlite.revert(SqliteDatabase, Text) -> Bool` |\n| `sqlite.open(Text) -> SqliteDatabase` |\n| `sqlite.execute(SqliteDatabase, Text) -> Int` |\n| `sqlite.execute_params(SqliteDatabase, Text, List<Text>) -> Int` |\n| `sqlite.query(SqliteDatabase, Text) -> Text` |\n| `sqlite.query_params(SqliteDatabase, Text, List<Text>) -> Text` |\n| `sqlite.migrate(SqliteDatabase, Text) -> Void` |\n| `sqlite.close(SqliteDatabase) -> Void` |\n\nThe guide explains the arguments of these functions: `sqlite.query_one`, `sqlite.query_many`, `sqlite.select_where`, `sqlite.create_table`, `sqlite.matches_table`, `sqlite.select_range`, `sqlite.select_join`, `sqlite.group_count`, `sqlite.query_checked`, `sqlite.query_many_async`, `sqlite.query_checked_async`, `sqlite.execute_typed`, `sqlite.execute_checked`, `sqlite.execute_typed_async`, `sqlite.execute_checked_async`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/sql-engines.html#sqlite).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -3140,8 +3759,33 @@
     {
       "id": "vela.core.stream",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1633,
+          "sha256": "d61edf3fdb857054dbf9cf7b6c0606b4d2570b5f3cad0856159fc0860dfec0dd",
+          "downloadUrl": "../packages/vela.core.stream/0.12.0/vela.core.stream.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Read and write binary streams in memory or in files.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "stream",
+              "binary",
+              "files"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.stream\n\nRead and write binary streams in memory or in files.\n\n```vela\ninclude vela.core.stream as stream;\ninclude vela.core.bytes as bytes;\n\nfn main() -> Void {\n    let memory = stream.memory();\n    defer stream.close(memory);\n    stream.write(memory, bytes.encode(\"hello\"));\n    stream.rewind(memory);\n    print(bytes.length(stream.read(memory, 16)));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `stream.move(ByteStream) -> ByteStream` |\n| `stream.borrow(ByteStream) -> ByteStream` |\n| `stream.borrow_mut(ByteStream) -> ByteStream` |\n| `stream.length(ByteStream) -> Long` |\n| `stream.memory() -> ByteStream` |\n| `stream.open_read(Text) -> ByteStream` |\n| `stream.create(Text) -> ByteStream` |\n| `stream.read(ByteStream, Int) -> Bytes` |\n| `stream.write(ByteStream, Bytes) -> Void` |\n| `stream.read_async(ByteStream, Int, Cancellation) -> Future<Bytes>` |\n| `stream.write_async(ByteStream, Bytes, Cancellation) -> Future<Void>` |\n| `stream.rewind(ByteStream) -> Void` |\n| `stream.close(ByteStream) -> Void` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/data-formats.html#streams).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -3271,8 +3915,32 @@
     {
       "id": "vela.core.system",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1511,
+          "sha256": "966d11275311a509945d27410d80ca64949ef234181732bf27e181e49c819c4e",
+          "downloadUrl": "../packages/vela.core.system/0.12.0/vela.core.system.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Run programs and read their output.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "process",
+              "system"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.system\n\nRun programs and read their output.\n\n```vela\ninclude vela.core.system as system;\n\nfn main() -> Void {\n    print(system.process_id());\n    print(system.which(\"git\").has_value);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `system.which(Text) -> Option<Text>` |\n| `system.process_id() -> Int` |\n| `system.temporary_directory() -> Text` |\n\nThe guide explains the arguments of these functions: `system.exec`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/files-and-processes.html#process).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -3397,8 +4065,32 @@
     {
       "id": "vela.core.tcp",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1572,
+          "sha256": "d4c8f15888c245e9378d62a5583031cb190b9dd7ba2abd4a53d5935a4d4cc3dc",
+          "downloadUrl": "../packages/vela.core.tcp/0.12.0/vela.core.tcp.0.12.0.vpkg",
+          "manifest": {
+            "summary": "TCP connections, with cancellation.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "tcp",
+              "network"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.tcp\n\nTCP connections, with cancellation.\n\n```vela\ninclude vela.core.tcp as tcp;\n\nfn main() -> Void {\n    let connection = tcp.connect(\"127.0.0.1\", 7000, 1000);\n    defer tcp.close(connection);\n    tcp.send_text(connection, \"ping\");\n    print(tcp.receive_text(connection, 1024));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `tcp.connect(Text, Int, Int) -> TcpConnection` |\n| `tcp.connect_async(Text, Int, Int, Cancellation) -> Future<TcpConnection>` |\n| `tcp.send_text(TcpConnection, Text) -> Void` |\n| `tcp.send_text_async(TcpConnection, Text, Cancellation) -> Future<Void>` |\n| `tcp.receive_text(TcpConnection, Int) -> Text` |\n| `tcp.receive_text_async(TcpConnection, Int, Cancellation) -> Future<Text>` |\n| `tcp.close(TcpConnection) -> Void` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/network-services.html#tcp).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -3523,8 +4215,32 @@
     {
       "id": "vela.core.text",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1804,
+          "sha256": "eef33aceffa892f50366662f50e9c41887166efc51ef70a1d440964da8b30d94",
+          "downloadUrl": "../packages/vela.core.text/0.12.0/vela.core.text.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Search, cut, join and convert text.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "text",
+              "strings"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.text\n\nSearch, cut, join and convert text.\n\n```vela\ninclude vela.core.text as text;\n\nfn main() -> Void {\n    print(text.trim(\"  Vela  \"));\n    print(text.try_parse_int(\"42\").value_or(0) + 1);\n    let names = text.split(\"Eva,Ana\", \",\");\n    names.sort();\n    print(text.join(names, \" and \"));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `text.length(Text) -> Int` |\n| `text.contains(Text, Text) -> Bool` |\n| `text.starts_with(Text, Text) -> Bool` |\n| `text.ends_with(Text, Text) -> Bool` |\n| `text.trim(Text) -> Text` |\n| `text.to_upper_invariant(Text) -> Text` |\n| `text.to_lower_invariant(Text) -> Text` |\n| `text.from_int(Int) -> Text` |\n| `text.from_long(Long) -> Text` |\n| `text.from_double(Double) -> Text` |\n| `text.from_bool(Bool) -> Text` |\n| `text.try_parse_int(Text) -> Option<Int>` |\n| `text.try_parse_long(Text) -> Option<Long>` |\n| `text.try_parse_double(Text) -> Option<Double>` |\n| `text.try_parse_bool(Text) -> Option<Bool>` |\n| `text.from_code_point(Int) -> Text` |\n| `text.slice(Text, Int, Int) -> Text` |\n| `text.code_at(Text, Int) -> Int` |\n| `text.index_of(Text, Text) -> Option<Int>` |\n| `text.last_index_of(Text, Text) -> Option<Int>` |\n| `text.split(Text, Text) -> List<Text>` |\n| `text.lines(Text) -> List<Text>` |\n| `text.join(List<Text>, Text) -> Text` |\n| `text.replace(Text, Text, Text) -> Text` |\n| `text.repeat(Text, Int) -> Text` |\n| `text.pad_left(Text, Int, Text) -> Text` |\n| `text.pad_left(Text, Int) -> Text` |\n| `text.pad_right(Text, Int, Text) -> Text` |\n| `text.pad_right(Text, Int) -> Text` |\n| `text.trim_start(Text) -> Text` |\n| `text.trim_end(Text) -> Text` |\n| `text.from_decimal(Decimal) -> Text` |\n| `text.try_parse_decimal(Text) -> Option<Decimal>` |\n| `text.format_decimal(Decimal, Int) -> Text` |\n| `text.format_double(Double, Int) -> Text` |\n| `text.builder() -> TextBuilder` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/text-and-numbers.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -3649,8 +4365,33 @@
     {
       "id": "vela.core.time",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1669,
+          "sha256": "a39f9a99509f90b79b91f1e6d2b3a1a1c515b0e2ac883398960f8ead358bf4c7",
+          "downloadUrl": "../packages/vela.core.time/0.12.0/vela.core.time.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Exact moments, time zones and measurements of elapsed time.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "time",
+              "clock",
+              "time-zone"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.time\n\nExact moments, time zones and measurements of elapsed time.\n\n```vela\ninclude vela.core.time as time;\n\nfn main() -> Void {\n    let now = time.now();\n    print(time.format(now, \"yyyy-MM-dd HH:mm\", \"America/Mexico_City\"));\n    print(now < time.add_days(now, 1));\n\n    let start = time.monotonic_ticks();\n    print(time.elapsed_milliseconds(start, time.monotonic_ticks()));\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `time.utc_unix_milliseconds() -> Long` |\n| `time.monotonic_ticks() -> Long` |\n| `time.elapsed_milliseconds(Long, Long) -> Long` |\n| `time.elapsed_microseconds(Long, Long) -> Long` |\n| `time.now() -> Instant` |\n| `time.parse(Text) -> Option<Instant>` |\n| `time.to_text(Instant) -> Text` |\n| `time.format(Instant, Text, Text) -> Text` |\n| `time.add_milliseconds(Instant, Long) -> Instant` |\n| `time.add_seconds(Instant, Long) -> Instant` |\n| `time.add_days(Instant, Long) -> Instant` |\n| `time.milliseconds_between(Instant, Instant) -> Long` |\n| `time.seconds_between(Instant, Instant) -> Long` |\n| `time.from_unix_milliseconds(Long) -> Instant` |\n| `time.to_unix_milliseconds(Instant) -> Long` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/guides/date-and-time.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -3779,8 +4520,32 @@
     {
       "id": "vela.core.uuid",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1478,
+          "sha256": "5c3bce3066182f87cae4cff13cbbc939dea506e1e9d4c2ba2487787f08f18422",
+          "downloadUrl": "../packages/vela.core.uuid/0.12.0/vela.core.uuid.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Create and read unique identifiers.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "uuid",
+              "identifiers"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.uuid\n\nCreate and read unique identifiers.\n\n```vela\ninclude vela.core.uuid as uuid;\n\nfn main() -> Void {\n    print(uuid.to_text(uuid.generate()));\n    print(uuid.parse(\"not an identifier\").has_value);\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `uuid.generate() -> Uuid` |\n| `uuid.parse(Text) -> Option<Uuid>` |\n| `uuid.to_text(Uuid) -> Text` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/data-formats.html#streams).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -3905,8 +4670,31 @@
     {
       "id": "vela.core.xml",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1483,
+          "sha256": "70a0d307db899a72e14720fd8e9f1677e670bad01275112cd0519e1764d17fb0",
+          "downloadUrl": "../packages/vela.core.xml/0.12.0/vela.core.xml.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Read elements and attributes of XML.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "xml"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.xml\n\nRead elements and attributes of XML.\n\n```vela\ninclude vela.core.xml as xml;\n\nfn main() -> Void {\n    let id = xml.element(\"<order><id>43</id></order>\", \"id\");\n    if id.has_value {\n        print(id.value);\n    }\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `xml.element(Text, Text) -> Option<Text>` |\n| `xml.attribute(Text, Text, Text) -> Option<Text>` |\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/data-formats.html#streams).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
@@ -4026,8 +4814,32 @@
     {
       "id": "vela.core.yaml",
       "listed": true,
-      "latestVersion": "0.11.0",
+      "latestVersion": "0.12.0",
       "versions": [
+        {
+          "version": "0.12.0",
+          "listed": true,
+          "size": 1558,
+          "sha256": "fd3bdfb300ec1e120952d1306003389236cd1d816753c0bf6c04c81446c156ac",
+          "downloadUrl": "../packages/vela.core.yaml/0.12.0/vela.core.yaml.0.12.0.vpkg",
+          "manifest": {
+            "summary": "Read YAML into records, lists and maps.",
+            "authors": [
+              "Vela"
+            ],
+            "license": "Apache-2.0",
+            "packageType": "source-library",
+            "targets": [],
+            "tags": [
+              "core",
+              "yaml",
+              "configuration"
+            ],
+            "repositoryUrl": "https://github.com/stescobedo92/VelaMiniCompiler",
+            "readme": "# vela.core.yaml\n\nRead YAML into records, lists and maps.\n\n```vela\ninclude vela.core.yaml as yaml;\n\nrecord Service {\n    name: Text;\n    replicas: Int;\n}\n\nfn main() -> Void {\n    let service = yaml.deserialize<Service>(\"name: api\\nreplicas: 2\\n\");\n    if service.has_value {\n        print(service.value.replicas);\n    }\n}\n```\n\nThe compiler contains this module, so a program can use it **without installing a package**. This package has the reference of the module in Vela 0.12.0 and no code. Installing it changes nothing in your program. It needs Vela 0.8.0 or later.\n\n## Functions\n\n| Function |\n| --- |\n| `yaml.get_path(Text, Text) -> Option<Text>` |\n| `yaml.get(Text, Text) -> Option<Text>` |\n\nThe guide explains the arguments of these functions: `yaml.deserialize`, `yaml.deserialize_all`.\n\nRead the [guide with complete examples](https://stescobedo92.github.io/VelaMiniCompiler/examples/data-formats.html).\n",
+            "dependencies": {}
+          }
+        },
         {
           "version": "0.11.0",
           "listed": true,
