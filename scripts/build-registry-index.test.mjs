@@ -152,10 +152,29 @@ test('an archive of the same version stays, because it can be downloaded', async
   assert.equal(versions[0].manifest.readme, '# vela.core.math 0.14.0\n');
 });
 
+test('does not offer a module that left the compiler', async () => {
+  const compiler = compilerWith({ 'vela.core.math': moduleToml('vela.core.math', '0.15.0') });
+  const { read } = await complete([{ name: 'vela.core.gone', version: '0.14.0' }, { name: 'acme.math', version: '1.0.0' }], undefined, compiler);
+  assert.deepEqual(read('packages.json').data.map((item) => [item.id, item.listed]), [
+    ['acme.math', true],
+    ['vela.core.gone', false],
+    ['vela.core.math', true],
+  ]);
+});
+
+test('refuses a module of the compiler that has no files', async () => {
+  const compiler = compilerWith({ 'vela.core.math': moduleToml('vela.core.math', '0.15.0') });
+  mkdirSync(join(compiler, 'packages', 'vela.core.text'));
+  rmSync(join(compiler, 'packages', 'vela.core.math', 'README.md'));
+  const { status, stderr } = await complete([{ name: 'acme.math', version: '1.0.0' }], undefined, compiler);
+  assert.equal(status, 1);
+  assert.match(stderr, /vela\.core\.math: it must have a README\.md[^]*vela\.core\.text: it must have/);
+});
+
 for (const [what, packages, message] of [
   ['a folder without modules', { 'vela.std.log': moduleToml('vela.std.log', '0.1.0') }, /has no vela\.core\.\* package/],
-  ['a module with another name', { 'vela.core.math': moduleToml('vela.core.text', '0.15.0') }, /must have the name vela\.core\.math and a valid version/],
-  ['a module without a valid version', { 'vela.core.math': moduleToml('vela.core.math', '../0.15') }, /must have the name vela\.core\.math and a valid version/],
+  ['a module with another name', { 'vela.core.math': moduleToml('vela.core.text', '0.15.0') }, /with the name vela\.core\.math and a valid version/],
+  ['a module without a valid version', { 'vela.core.math': moduleToml('vela.core.math', '../0.15') }, /with the name vela\.core\.math and a valid version/],
 ]) {
   test(`refuses ${what} in the compiler`, async () => {
     const { status, stderr } = await complete([{ name: 'acme.math', version: '1.0.0' }], undefined, compilerWith(packages));

@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: pages-deploy
-  cancel-in-progress: true
+  # The daily run waits for a deployment that somebody started.
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   # The only job that sees the key. It runs nothing from npm, and the environment gives the key to the default branch only.

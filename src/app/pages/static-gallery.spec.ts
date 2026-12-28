@@ -138,12 +138,12 @@ describe('static gallery', () => {
     it('shows the reference of a module without a file to download', async () => {
       const published = version('0.13.0', { downloadUrl: '../packages/a.vpkg', sha256: 'ab12', size: 10 });
       const core = { ...CORE, versions: [version('0.14.0'), published] };
-      const file = (page: HTMLElement) => [page.querySelectorAll('a[download]').length, page.querySelectorAll('.hash').length];
+      const headings = (page: HTMLElement) => [...page.querySelectorAll('aside h2')].map((heading) => heading.textContent);
 
-      expect(file(await open('packages/vela.core.http', { ...FEED, data: [core] }))).toEqual([0, 0]);
+      expect(headings(await open('packages/vela.core.http', { ...FEED, data: [core] }))).toEqual(['About']);
       TestBed.resetTestingModule();
       configure();
-      expect(file(await open('packages/vela.core.http/0.13.0', { ...FEED, data: [core] }))).toEqual([2, 1]);
+      expect(headings(await open('packages/vela.core.http/0.13.0', { ...FEED, data: [core] }))).toEqual(['About', 'File']);
     });
 
     for (const path of ['packages/vela.core.http', 'packages/vela.core.http/0.13.0']) {

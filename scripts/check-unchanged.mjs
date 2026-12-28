@@ -18,7 +18,7 @@ const changes = (...options) =>
 const problems = [
   ...changes('--diff-filter=a', before, after, '--', 'registry/packages/*.vpkg').map(
     (path) => `${path} is already published and must not change. Raise the version instead.`),
-  ...changes('--diff-filter=A', before, after, '--', ':(icase)registry/packages/vela.core.*').map(
+  ...changes('--diff-filter=A', before, after, '--', ':(icase)registry/packages/vela.core.*.vpkg').map(
     (path) => `${path} has a name that belongs to the compiler. Its modules are not published here.`),
   ...changes('--diff-filter=a', before, after, '--', 'registry/v3/tuf/*.root.json').map(
     (path) => `${path} is already published and must not change. Add the next root instead.`),

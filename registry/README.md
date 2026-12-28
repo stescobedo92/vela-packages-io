@@ -33,9 +33,13 @@ The compiler contains the modules `vela.core.*`, and nobody installs them. Their
 Vela: the workflow *Deploy GitHub Pages* takes it from the folder `packages` of that
 [release](https://github.com/stescobedo92/VelaMiniCompiler/releases/latest), so there is nothing to publish here. It runs every
 day; to see a new release at once, press *Run workflow*. The archives up to 0.14.0 stay, because a published version is never
-removed, and *Validate package upload* refuses new ones.
+removed, and *Validate package upload* refuses new ones. A module that leaves the compiler keeps its page, as unlisted.
 
-To see those pages on your computer, set `VELA_COMPILER` to the folder of the compiler before you run `npm run registry:index`.
+When the latest release cannot be read, or has no `packages` folder, nothing is published and the site stays as it was. Mark a
+good release of the compiler as the latest one, and run the workflow again.
+
+To see those pages on your computer, set `VELA_COMPILER` to the folder of the compiler before you run `npm run build:pages`. Do not
+commit the `registry/v3/query/packages.json` that this writes.
 
 ## Try the feed on your computer
 

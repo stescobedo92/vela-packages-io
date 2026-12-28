@@ -295,4 +295,8 @@ test('refuses a change of what is already published', () => {
   const reserved = check(before, tree());
   assert.equal(reserved.status, 1);
   assert.equal(reserved.stdout.match(/has a name that belongs to the compiler/g).length, 2, reserved.stdout);
+
+  const withArchive = tree();
+  put('registry/packages/vela.core.evil/1.0.0/manifest.json', '{"listed": false}');
+  assert.equal(check(withArchive, tree()).status, 0, 'a version can be hidden');
 });

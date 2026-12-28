@@ -137,18 +137,22 @@ if (process.env.VELA_COMPILER) {
   const folder = join(process.env.VELA_COMPILER, 'packages');
   const modules = existsSync(folder) ? readdirSync(folder).filter(isBundled).sort() : [];
   if (modules.length === 0) problems.push(`${folder} has no vela.core.* package. VELA_COMPILER must be the folder of the compiler.`);
+  // Searches must not offer the reference of a module that left the compiler. Its page stays, and says that it is unlisted.
+  for (const [id, versions] of packages) {
+    if (isBundled(id) && !modules.includes(id)) for (const item of versions) item.listed = false;
+  }
   for (const id of modules) {
-    const project = readPackageTable(readFileSync(join(folder, id, 'vela.toml'), 'utf8'));
+    const [toml, readme] = ['vela.toml', 'README.md'].map((name) => join(folder, id, name)).map((path) => existsSync(path) && readFileSync(path, 'utf8'));
+    const project = readPackageTable(toml || '');
     const version = project.get('version');
-    if (project.get('name') !== id || !isPackageId(id) || !isPackageVersion(version)) {
-      problems.push(`${join(folder, id)}: its vela.toml must have the name ${id} and a valid version`);
+    if (!readme || project.get('name') !== id || !isPackageId(id) || !isPackageVersion(version)) {
+      problems.push(`${join(folder, id)}: it must have a README.md, and a vela.toml with the name ${id} and a valid version`);
       continue;
     }
     const versions = packages.get(id) ?? [];
     packages.set(id, versions);
     // An archive that was published for the same version says the same, and it can be downloaded.
     if (versions.some((item) => item.version === version)) continue;
-    const readme = readFileSync(join(folder, id, 'README.md'), 'utf8');
     versions.push({ version, listed: true, manifest: { ...describe(project, project.get('kind')), readme } });
   }
 }
