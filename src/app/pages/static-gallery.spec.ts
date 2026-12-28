@@ -101,11 +101,21 @@ describe('static gallery', () => {
       expect(page.querySelector('.term-card__note')).toBeNull();
     });
 
-    it('lists first what a project can install, and does not offer to push', async () => {
+    it('lists what a project can install, and does not offer to push', async () => {
       const page = await open('');
-      expect([...page.querySelectorAll('.pkg-link')].map((link) => link.textContent)).toEqual(['acme.beta', 'vela.std.cli', 'vela.core.http']);
+      expect([...page.querySelectorAll('.pkg-link')].map((link) => link.textContent)).toEqual(['acme.beta', 'vela.std.cli']);
       expect(text(page, '.publish-banner')).toContain('pull request');
       expect(text(page, '.publish-banner')).not.toContain('vela package push');
+    });
+
+    it('links the documentation of the modules that the compiler contains', async () => {
+      const page = await open('');
+      const links = [...page.querySelectorAll('.modules a')].map((link) => link.getAttribute('href'));
+      expect(links).toEqual(['/packages/vela.core.http']);
+      const without = { data: FEED.data.filter((item) => item !== CORE) };
+      TestBed.resetTestingModule();
+      configure();
+      expect((await open('', without)).querySelector('.modules')).toBeNull();
     });
   });
 

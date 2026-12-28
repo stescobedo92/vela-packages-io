@@ -306,6 +306,37 @@
   }
 }
 
+.modules {
+  margin-top: var(--s7);
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s2) var(--s4);
+    margin-top: var(--s3);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    gap: 0.1rem;
+    align-content: start;
+    padding: var(--s2) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  li a {
+    justify-self: start;
+    font-weight: 600;
+  }
+
+  li span {
+    color: var(--ink-soft);
+    font-size: var(--t-s);
+  }
+}
+
 .publish-banner {
   display: grid;
   gap: var(--s5) var(--s7);

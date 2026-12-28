@@ -127,27 +127,51 @@
           }
         </section>
       }
-      <section class="section" aria-labelledby="recent-title">
-        <div class="section__head">
-          <div class="head-title">
-            <span class="head-badge"><app-icon [name]="info.hasServer ? 'clock' : 'package'" /></span>
-            @if (!info.hasServer) {
-              <h2 id="recent-title" i18n>Packages to start with</h2>
-            } @else if (small()) {
-              <h2 id="recent-title" i18n>Published so far</h2>
-            } @else {
-              <h2 id="recent-title" i18n>Recently updated</h2>
+      @if (featured()?.length !== 0) {
+        <section class="section" aria-labelledby="recent-title">
+          <div class="section__head">
+            <div class="head-title">
+              <span class="head-badge"><app-icon [name]="info.hasServer ? 'clock' : 'package'" /></span>
+              @if (!info.hasServer) {
+                <h2 id="recent-title" i18n>Packages to start with</h2>
+              } @else if (small()) {
+                <h2 id="recent-title" i18n>Published so far</h2>
+              } @else {
+                <h2 id="recent-title" i18n>Recently updated</h2>
+              }
+            </div>
+            @if (!small()) {
+              <a class="see-all" routerLink="/packages" [queryParams]="{ sort: 'updated' }" i18n>See all by date</a>
+            } @else if (!info.hasServer) {
+              <a class="see-all" routerLink="/packages" i18n>See all packages</a>
             }
           </div>
-          @if (!small()) {
-            <a class="see-all" routerLink="/packages" [queryParams]="{ sort: 'updated' }" i18n>See all by date</a>
-          } @else if (!info.hasServer) {
-            <a class="see-all" routerLink="/packages" i18n>See all packages</a>
-          }
-        </div>
-        <app-package-list [packages]="recent.value()?.items" [compact]="!small()" [expected]="info.hasServer && small() ? 1 : 6" />
-      </section>
+          <app-package-list [packages]="featured()" [compact]="!small()" [expected]="info.hasServer && small() ? 1 : 6" />
+        </section>
+      }
     </div>
+
+    @if (modules.value()?.items; as items) {
+      @if (items.length) {
+        <section class="section modules" aria-labelledby="modules-title">
+          <div class="section__head">
+            <div class="head-title">
+              <span class="head-badge"><app-icon name="verified" /></span>
+              <h2 id="modules-title" i18n>Included in Vela</h2>
+            </div>
+          </div>
+          <p class="soft" i18n>The compiler contains these modules. There is nothing to install: read here how to use them.</p>
+          <ul>
+            @for (item of items; track item.id) {
+              <li>
+                <a class="mono" [routerLink]="['/packages', item.id]">{{ item.id }}</a>
+                <span>{{ item.summary }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
 
     <section class="publish-banner" aria-labelledby="publish-title">
       <div class="publish-banner__copy">
