@@ -147,7 +147,7 @@ test.describe('the sessions of an account', () => {
     // Signing out of this browser is in the menu of the header.
     await expect(sessions.filter({ hasText: 'This browser' }).getByRole('button')).toHaveCount(0);
     const end = new Date(Date.now() + 14 * 86_400_000).toLocaleDateString('en-US', { dateStyle: 'medium' });
-    await expect(sessions.first()).toContainText(`Ends on ${end} if it is not used again`);
+    await expect(sessions.first()).toContainText(`Ends on ${end}. Using it may extend that.`);
 
     // The latest sign-in comes first.
     await sessions.nth(2).getByRole('button', signOut).click();
@@ -156,6 +156,12 @@ test.describe('the sessions of an account', () => {
     await expect(sessions).toHaveCount(2);
     expect(await isSignedIn(request)).toBe(false);
     expect(await isSignedIn(other)).toBe(true);
+
+    // The next one starts without the message of the last one.
+    await request.post('/test/stale');
+    await sessions.nth(1).getByRole('button', signOut).click();
+    await expect(passwordOf(page)).toBeFocused();
+    await expect(page.getByText('That browser was signed out.')).toHaveCount(0);
   });
 
   test('need the password some time after signing in', async ({ page, request, other }) => {
@@ -204,7 +210,7 @@ test.describe('the sessions of an account', () => {
     await sessions.getByRole('button', signOut).click();
     await passwordOf(page).fill(PASSWORD);
     await passwordOf(page).press('Enter');
-    await expect(page.getByText('That browser was already signed out.')).toBeVisible();
+    await expect(page.getByText('The registry did not find that session')).toBeVisible();
     await expect(sessions).toHaveCount(1);
     await expect(passwordOf(page)).toHaveCount(0);
   });
@@ -243,6 +249,36 @@ test.describe('the sessions of an account', () => {
     await expect(page.getByText('Every other browser was signed out.')).toBeVisible();
     await expect(sessions).toHaveCount(1);
     await expect(sessions).toContainText('This browser');
+    await expect(passwordOf(page)).toHaveCount(0);
+  });
+
+  test('may end with a new password while the registry answers about one', async ({ page, request }) => {
+    await signInElsewhere(request);
+    await signIn(page);
+    await page.goto('/account');
+    await request.post('/test/stale');
+    const ends = '**/api/v1/account/sessions/*/end';
+    const held = () => new Promise<() => void>((resolve) => page.route(ends, (route) => resolve(() => void route.continue()), { times: 1 }));
+    const newPassword = 'sail-Harbor-42';
+
+    let holding = held();
+    await sessionsOf(page).getByRole('button', signOut).click();
+    let release = await holding;
+    await page.getByRole('textbox', { name: 'Current password' }).fill(PASSWORD);
+    await page.getByRole('textbox', { name: 'New password' }).fill(newPassword);
+    await page.getByRole('button', { name: 'Change password' }).click();
+    await expect(sessionsOf(page)).toHaveCount(1);
+    release();
+    await expect(passwordOf(page)).toBeFocused();
+    await expect(page.getByRole('button', signOut)).toHaveAccessibleName(/ of \w+ \d+, \d{4}/);
+
+    holding = held();
+    await passwordOf(page).fill(newPassword);
+    await passwordOf(page).press('Enter');
+    release = await holding;
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    release();
+    await expect(page.getByText('The registry did not find that session')).toBeVisible();
     await expect(passwordOf(page)).toHaveCount(0);
   });
 

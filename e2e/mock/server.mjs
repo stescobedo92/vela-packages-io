@@ -270,7 +270,7 @@ async function api(request, url) {
       return reply(201, { ...key, secret: `test_${randomUUID().replaceAll('-', '')}` });
     }
     case 'GET account/sessions': {
-      // The registry ends a session 14 days after its last use.
+      // The registry ends a session 14 days after its last use, and 30 days after the sign-in at the latest.
       const { handle } = needUser();
       const mine = [...state.sessions].filter(([, session]) => session.handle === handle).reverse();
       return reply(200, mine.map(([key, { id, createdAt }]) => ({ id, createdAt, expiresAt: new Date(Date.parse(createdAt) + 14 * 86_400_000).toISOString(), current: key === cookie })));

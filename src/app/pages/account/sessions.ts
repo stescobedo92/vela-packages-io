@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DOCUMENT, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { catchError, map, of } from 'rxjs';
 import { AccountClient } from '../../core/api/account-client';
@@ -21,8 +21,10 @@ import { TextField } from '../../shared/text-field';
       <h2 #title id="sessions-title" tabindex="-1" i18n>Where you are signed in</h2>
       <p i18n>Sign out the browsers that you no longer use. If you do not recognise one, change your password, which signs out every other browser at once.</p>
       <div role="status">
-        @if (ended(); as text) {
-          <p class="notice notice--success">{{ text }}</p>
+        @if (ended() === true) {
+          <p class="notice notice--success" i18n>That browser was signed out.</p>
+        } @else if (ended() === false) {
+          <p class="notice" i18n>The registry did not find that session, so the list was updated.</p>
         }
       </div>
       @if (sessions.error(); as error) {
@@ -47,7 +49,7 @@ import { TextField } from '../../shared/text-field';
                   @if (item.current) {
                     <span class="state state--success" i18n>This browser</span>
                   }
-                  <span class="soft" i18n>Ends on <time [attr.datetime]="item.expiresAt">{{ item.expiresAt | date: 'mediumDate' }}</time> if it is not used again</span>
+                  <span class="soft" i18n>Ends on <time [attr.datetime]="item.expiresAt">{{ item.expiresAt | date: 'mediumDate' }}</time>. Using it may extend that.</span>
                 </p>
                 @if (!item.current) {
                   <button type="button" class="btn btn--small" [id]="'end-' + item.id" [disabled]="form.busy()" (click)="choose($event, item)" i18n>
@@ -94,14 +96,16 @@ export class Sessions {
     invalid_credentials: 'password',
   });
 
-  /** What happened to the last session that the person ended. */
-  protected readonly ended = signal<string | null>(null);
+  /** Whether the registry ended the last session that the person chose; false when it did not find that session. */
+  protected readonly ended = signal<boolean | null>(null);
+  private readonly document = inject(DOCUMENT);
   private readonly title = viewChild<ElementRef<HTMLElement>>('title');
 
   /** Something else on the page ended sessions. */
   reload(): void {
     this.ended.set(null);
-    this.forget();
+    // The answer to a request on its way may still ask for the password, and that question names the chosen session.
+    if (!this.form.busy()) this.forget();
     this.sessions.reload();
   }
 
@@ -117,15 +121,15 @@ export class Sessions {
     this.chosen.set(item);
     if (!this.form.accept({ password: this.passwordAgain.problem() })) return;
     const request = this.passwordAgain.watch(this.account.endSession(item.id, this.passwordAgain.sent())).pipe(
-      map(() => $localize`That browser was signed out.`),
+      map(() => true),
       catchError((cause: unknown) => {
-        if (ApiError.from(cause).code === 'not_found') return of($localize`That browser was already signed out.`);
+        if (ApiError.from(cause).code === 'not_found') return of(false);
         throw cause;
       }),
     );
-    this.form.send(request, (text) => {
+    this.form.send(request, (ended) => {
       this.chosen.set(null);
-      this.ended.set(text);
+      this.ended.set(ended);
       this.sessions.reload();
       // The button that had the focus goes away with its session.
       this.title()?.nativeElement.focus();
@@ -133,7 +137,7 @@ export class Sessions {
   }
 
   protected cancel(): void {
-    const opener = document.getElementById(`end-${this.chosen()?.id}`);
+    const opener = this.document.getElementById(`end-${this.chosen()?.id}`);
     this.forget();
     opener?.focus();
   }
