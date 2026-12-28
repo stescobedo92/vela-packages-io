@@ -154,7 +154,7 @@ async function readText(file: Blob, entry: Entry | undefined): Promise<string | 
 }
 
 /** The plain strings of `[package]`. Enough for a preview; the registry reads the file properly. */
-function readPackageTable(toml: string): Map<string, string> {
+export function readPackageTable(toml: string): Map<string, string> {
   const values = new Map<string, string>();
   let inside = false;
   for (const line of toml.split(/\r?\n/)) {

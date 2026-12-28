@@ -22,8 +22,20 @@ The checks of the pull request build the feed with your archive, so you need nei
 `registry/v3` and `registry/feed.json` as they are. After a maintainer merges it, the feed is signed, by GitHub or by hand, and
 the package is published.
 
+Do not add a package whose name starts with `vela.core.`: see the next section.
+
 An optional `manifest.json` next to the archive hides a version from searches or gives its date:
 `{"listed": false, "publishedAt": "2026-12-22T00:00:00Z"}`.
+
+## The modules of the compiler
+
+The compiler contains the modules `vela.core.*`, and nobody installs them. Their pages have the reference of the latest release of
+Vela: the workflow *Deploy GitHub Pages* takes it from the folder `packages` of that
+[release](https://github.com/stescobedo92/VelaMiniCompiler/releases/latest), so there is nothing to publish here. It runs every
+day; to see a new release at once, press *Run workflow*. The archives up to 0.14.0 stay, because a published version is never
+removed, and *Validate package upload* refuses new ones.
+
+To see those pages on your computer, set `VELA_COMPILER` to the folder of the compiler before you run `npm run registry:index`.
 
 ## Try the feed on your computer
 
@@ -67,8 +79,8 @@ the server:
 
 ### Let GitHub sign it
 
-The workflow *Deploy GitHub Pages* then signs the feed each time it publishes the site, and on the first day of each month. Nobody
-has to sign by hand, and a computer that trusts the feed needs no change. Only the owner of the key does these steps:
+The workflow *Deploy GitHub Pages* then signs the feed each time it publishes the site, and every day. Nobody has to sign by
+hand, and a computer that trusts the feed needs no change. Only the owner of the key does these steps:
 
 1. In *Settings, Environments*, create the environment `feed-signing`. In *Deployment branches and tags*, choose *Selected branches
    and tags* and add only `master`, so that no pull request and no other branch can use the key.

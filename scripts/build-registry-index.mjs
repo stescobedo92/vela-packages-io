@@ -5,13 +5,18 @@
  * feed that the CLI installs from (written by export-registry.mjs) does not have exactly those archives: the site must not
  * offer a package that cannot be installed.
  *
+ * VELA_COMPILER is the folder of a release of the compiler. Its packages/vela.core.* have the reference of the modules that the
+ * compiler contains, and nobody installs them, so the site shows them without an archive: there is nothing to publish again when
+ * a new version of Vela changes a module.
+ *
  * Another registry folder can be given as the first argument.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openArchive, readmeOf } from '../src/app/core/archive/read-archive.ts';
+import { openArchive, readPackageTable, readmeOf } from '../src/app/core/archive/read-archive.ts';
+import { isBundled } from '../src/app/core/bundled.ts';
 import { isFingerprint, isPackageId, isPackageVersion } from '../src/app/core/util/names.ts';
 import { isPrerelease, sortVersions } from '../src/app/core/util/semver.ts';
 import { summaryOf } from './summary.mjs';
@@ -75,7 +80,6 @@ for (const path of archives) {
     continue;
   }
   const { dependencies } = json(join(exported, 'manifest.json'));
-  const { project } = archive;
   const readme = readmeOf(archive);
   const versions = packages.get(id) ?? [];
   packages.set(id, versions);
@@ -86,22 +90,29 @@ for (const path of archives) {
     sha256: createHash('sha256').update(bytes).digest('hex'),
     downloadUrl: `../packages/${id}/${version}/${basename(file)}`,
     manifest: {
-      title: optional(project.get('title')),
-      summary: optional(project.get('summary')),
-      description: optional(project.get('description')),
-      authors: list(project.get('authors')),
-      license: optional(project.get('license')),
-      packageType: archive.manifest.kind,
-      targets: list(project.get('targets')),
-      tags: list(project.get('tags')),
-      projectUrl: optional(project.get('project_url')),
-      repositoryUrl: optional(project.get('repository_url')),
-      releaseNotes: optional(project.get('release_notes')),
+      ...describe(archive.project, archive.manifest.kind),
       readme: (readme && (await archive.text(readme))) || undefined,
       publishedAt,
       dependencies,
     },
   });
+}
+
+/** What `[package]` of a vela.toml says, with the names that the gallery reads. */
+function describe(project, packageType) {
+  return {
+    title: optional(project.get('title')),
+    summary: optional(project.get('summary')),
+    description: optional(project.get('description')),
+    authors: list(project.get('authors')),
+    license: optional(project.get('license')),
+    packageType,
+    targets: list(project.get('targets')),
+    tags: list(project.get('tags')),
+    projectUrl: optional(project.get('project_url')),
+    repositoryUrl: optional(project.get('repository_url')),
+    releaseNotes: optional(project.get('release_notes')),
+  };
 }
 
 const index = existsSync(join(feed, 'index.json')) ? json(join(feed, 'index.json')) : { resources: [] };
@@ -122,6 +133,26 @@ for (const { name, versions } of search) {
   }
 }
 
+if (process.env.VELA_COMPILER) {
+  const folder = join(process.env.VELA_COMPILER, 'packages');
+  const modules = existsSync(folder) ? readdirSync(folder).filter(isBundled).sort() : [];
+  if (modules.length === 0) problems.push(`${folder} has no vela.core.* package. VELA_COMPILER must be the folder of the compiler.`);
+  for (const id of modules) {
+    const project = readPackageTable(readFileSync(join(folder, id, 'vela.toml'), 'utf8'));
+    const version = project.get('version');
+    if (project.get('name') !== id || !isPackageId(id) || !isPackageVersion(version)) {
+      problems.push(`${join(folder, id)}: its vela.toml must have the name ${id} and a valid version`);
+      continue;
+    }
+    const versions = packages.get(id) ?? [];
+    packages.set(id, versions);
+    // An archive that was published for the same version says the same, and it can be downloaded.
+    if (versions.some((item) => item.version === version)) continue;
+    const readme = readFileSync(join(folder, id, 'README.md'), 'utf8');
+    versions.push({ version, listed: true, manifest: { ...describe(project, project.get('kind')), readme } });
+  }
+}
+
 const ids = new Map();
 for (const id of packages.keys()) {
   const other = ids.get(id.toLowerCase());
@@ -129,7 +160,7 @@ for (const id of packages.keys()) {
   ids.set(id.toLowerCase(), id);
 }
 
-const data = [...packages].map(([id, unsorted]) => {
+const data = [...packages].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, unsorted]) => {
   const versions = sortVersions(unsorted);
   const visible = versions.filter((item) => item.listed);
   const latest = visible.find((item) => !isPrerelease(item.version)) ?? visible[0] ?? versions[0];

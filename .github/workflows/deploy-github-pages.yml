@@ -4,9 +4,10 @@ on:
   push:
     branches: [master, main]
   workflow_dispatch:
-  # The signature of the feed lasts 90 days, so it is renewed every month. This run does nothing unless GitHub signs.
+  # Every day, so that the site has the reference of the newest Vela, and the signature of the feed, which lasts 90 days, is
+  # renewed again after a run that failed. This run does nothing unless GitHub signs.
   schedule:
-    - cron: '23 4 1 * *'
+    - cron: '23 4 * * *'
 
 permissions:
   contents: read
@@ -79,7 +80,27 @@ jobs:
           name: signed-feed
           path: registry
 
+      # The compiler contains the modules vela.core.*, so their pages come from its latest release and not from an archive.
+      - name: Find the latest release of Vela
+        id: vela
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/stescobedo92/VelaMiniCompiler/releases/latest --jq .tag_name)
+          echo "$tag"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: stescobedo92/VelaMiniCompiler
+          ref: refs/tags/${{ steps.vela.outputs.tag }}
+          path: .vela-release
+          sparse-checkout: packages
+          persist-credentials: false
+
       - name: Build package feed index
+        env:
+          VELA_COMPILER: .vela-release
         run: node scripts/build-registry-index.mjs
 
       # A computer that installed from the published feed refuses an unsigned, an expired or an older one.

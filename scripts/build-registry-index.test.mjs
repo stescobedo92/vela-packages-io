@@ -21,7 +21,8 @@ async function index(manifest, feed = {}) {
     const archive = await zip({ 'vpkg.json': JSON.stringify(manifest), 'vela.toml': '[package]\n' });
     writeFileSync(join(registry, 'packages', 'a.vpkg'), Buffer.from(await archive.arrayBuffer()));
   }
-  const { status, stderr } = spawnSync(process.execPath, [script, registry], { encoding: 'utf8' });
+  const env = { ...process.env, VELA_COMPILER: '' };
+  const { status, stderr } = spawnSync(process.execPath, [script, registry], { encoding: 'utf8', env });
   return { status, stderr };
 }
 
@@ -52,7 +53,7 @@ test('goes on to the other rules when the name and the version are valid', async
 });
 
 /** Runs the script on a registry whose installable feed has the same archives, as export-registry.mjs leaves it. */
-async function complete(manifests, registry = join(mkdtempSync(join(work, 'case-')), 'registry')) {
+async function complete(manifests, registry = join(mkdtempSync(join(work, 'case-')), 'registry'), compiler = '') {
   const feed = join(registry, 'v3');
   for (const { name, version, beside = {}, ...project } of manifests) {
     const table = Object.entries(project).map(([key, value]) => `${key} = ${JSON.stringify(value)}\n`);
@@ -70,7 +71,8 @@ async function complete(manifests, registry = join(mkdtempSync(join(work, 'case-
     writeFileSync(join(exported, 'package.vlpkg'), bytes);
     writeFileSync(join(exported, 'manifest.json'), JSON.stringify({ dependencies: [] }));
   }
-  const { status, stderr } = spawnSync(process.execPath, [script, registry], { encoding: 'utf8' });
+  const env = { ...process.env, VELA_COMPILER: compiler };
+  const { status, stderr } = spawnSync(process.execPath, [script, registry], { encoding: 'utf8', env });
   const read = (path) => JSON.parse(readFileSync(join(feed, 'query', path), 'utf8'));
   return { registry, status, stderr, read, files: () => readdirSync(join(feed, 'query', 'packages')).sort() };
 }
@@ -97,6 +99,70 @@ test('writes a short list, and one file for each package with all its versions',
   assert.equal(versions[1].manifest.readme, '# acme.math 1.10.0\n');
   assert.equal(versions[1].manifest.releaseNotes, 'Faster');
 });
+
+/** A folder with the packages of a release of the compiler, as text of vela.toml for each name. */
+function compilerWith(packages) {
+  const folder = mkdtempSync(join(work, 'compiler-'));
+  for (const [name, toml] of Object.entries(packages)) {
+    mkdirSync(join(folder, 'packages', name), { recursive: true });
+    writeFileSync(join(folder, 'packages', name, 'vela.toml'), toml);
+    writeFileSync(join(folder, 'packages', name, 'README.md'), `# ${name} of the compiler\n`);
+  }
+  return folder;
+}
+
+const moduleToml = (name, version, summary = 'Sums') =>
+  `[package]\nname = "${name}"\nversion = "${version}"\nkind = "source-library"\nsummary = "${summary}"\ntags = "core, math"\n`;
+
+test('shows the modules of the newest compiler without an archive', async () => {
+  const compiler = compilerWith({
+    'vela.core.math': moduleToml('vela.core.math', '0.15.0', 'Sums and roots'),
+    'vela.core.new': moduleToml('vela.core.new', '0.15.0'),
+    'vela.std.log': moduleToml('vela.std.log', '9.0.0'),
+  });
+  const { status, stderr, read, files } = await complete(
+    [{ name: 'vela.core.math', version: '0.14.0', summary: 'Sums' }, { name: 'vela.std.log', version: '0.1.0' }], undefined, compiler);
+  assert.equal(status, 0, stderr);
+
+  const { data } = read('packages.json');
+  assert.deepEqual(data.map((item) => [item.id, item.latestVersion, item.listed]), [
+    ['vela.core.math', '0.15.0', true],
+    ['vela.core.new', '0.15.0', true],
+    ['vela.std.log', '0.1.0', true], // it is installed, so only its archive counts
+  ]);
+  assert.equal(data[0].versions[0].manifest.summary, 'Sums and roots');
+  assert.deepEqual(data[0].versions[0].manifest.tags, ['core', 'math']);
+  assert.deepEqual(files(), ['vela.core.math.json', 'vela.core.new.json', 'vela.std.log.json']);
+
+  const [newest, published] = read('packages/vela.core.math.json').versions;
+  assert.equal(newest.manifest.readme, '# vela.core.math of the compiler\n');
+  assert.equal(newest.manifest.packageType, 'source-library');
+  assert.ok(!('downloadUrl' in newest || 'sha256' in newest || 'size' in newest));
+  assert.equal(published.version, '0.14.0');
+  assert.ok(published.downloadUrl);
+});
+
+test('an archive of the same version stays, because it can be downloaded', async () => {
+  const compiler = compilerWith({ 'vela.core.math': moduleToml('vela.core.math', '0.14.0') });
+  const { status, read } = await complete([{ name: 'vela.core.math', version: '0.14.0' }], undefined, compiler);
+  assert.equal(status, 0);
+  const { versions } = read('packages/vela.core.math.json');
+  assert.equal(versions.length, 1);
+  assert.ok(versions[0].downloadUrl);
+  assert.equal(versions[0].manifest.readme, '# vela.core.math 0.14.0\n');
+});
+
+for (const [what, packages, message] of [
+  ['a folder without modules', { 'vela.std.log': moduleToml('vela.std.log', '0.1.0') }, /has no vela\.core\.\* package/],
+  ['a module with another name', { 'vela.core.math': moduleToml('vela.core.text', '0.15.0') }, /must have the name vela\.core\.math and a valid version/],
+  ['a module without a valid version', { 'vela.core.math': moduleToml('vela.core.math', '../0.15') }, /must have the name vela\.core\.math and a valid version/],
+]) {
+  test(`refuses ${what} in the compiler`, async () => {
+    const { status, stderr } = await complete([{ name: 'acme.math', version: '1.0.0' }], undefined, compilerWith(packages));
+    assert.equal(status, 1);
+    assert.match(stderr, message);
+  });
+}
 
 test('says that a package without listed versions is not listed', async () => {
   const { read } = await complete([{ name: 'acme.math', version: '1.0.0', beside: { listed: false } }]);

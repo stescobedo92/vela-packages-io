@@ -324,27 +324,30 @@
           </dl>
         </section>
 
-        <section>
-          <h2 i18n>File</h2>
-          @if (shown.downloadUrl) {
-            <a class="btn" [href]="shown.downloadUrl" [attr.download]="shown.id + '.' + shown.version + '.vpkg'">
-              <app-icon name="download" />
-              <span>
-                <ng-container i18n>Download</ng-container>
-                @if (shown.size !== null) {
-                  ({{ shown.size | fileSize }})
-                }
-              </span>
-            </a>
-          }
-          @if (shown.sha256) {
-            <div class="hash">
-              <p class="soft small">SHA-256</p>
-              <code class="small break">{{ shown.sha256 }}</code>
-              <app-copy [text]="shown.sha256" label="Copy the SHA-256" i18n-label />
-            </div>
-          }
-        </section>
+        <!-- The reference of a module comes from the compiler, without a file. -->
+        @if (shown.downloadUrl || shown.sha256) {
+          <section>
+            <h2 i18n>File</h2>
+            @if (shown.downloadUrl) {
+              <a class="btn" [href]="shown.downloadUrl" [attr.download]="shown.id + '.' + shown.version + '.vpkg'">
+                <app-icon name="download" />
+                <span>
+                  <ng-container i18n>Download</ng-container>
+                  @if (shown.size !== null) {
+                    ({{ shown.size | fileSize }})
+                  }
+                </span>
+              </a>
+            }
+            @if (shown.sha256) {
+              <div class="hash">
+                <p class="soft small">SHA-256</p>
+                <code class="small break">{{ shown.sha256 }}</code>
+                <app-copy [text]="shown.sha256" label="Copy the SHA-256" i18n-label />
+              </div>
+            }
+          </section>
+        }
 
         @if (info.hasServer) {
           <section class="actions">
