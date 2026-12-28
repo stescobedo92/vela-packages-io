@@ -72,8 +72,13 @@ describe('static gallery', () => {
     it('hides the example commands until the feed has answered', async () => {
       const page = await open('', null);
       expect(page.querySelector('.term-card__body')?.classList).toContain('is-pending');
+      // As long as the real ones, so nothing moves when they arrive.
+      expect(text(page, '.term-card pre')).toBe(
+        `vela package trust --source ${source} --fingerprint ${'0'.repeat(64)}\nvela package add "vela.sample.hello@^0.1.0" --source ${source}`,
+      );
       answer(FEED);
       expect(page.querySelector('.term-card__body')?.classList).not.toContain('is-pending');
+      expect(text(page, '.term-card__note')).toContain('accept the signing key of this registry');
     });
 
     it('needs no trust command for a feed without signatures', async () => {

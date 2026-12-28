@@ -10,6 +10,7 @@
     "registry:export": "node scripts/export-registry.mjs && node scripts/build-registry-index.mjs",
     "registry:index": "node scripts/build-registry-index.mjs",
     "test": "ng test",
+    "test:scripts": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test",
     "test:stack": "node deploy/e2e/run.mjs",
     "mock": "node e2e/mock/server.mjs",

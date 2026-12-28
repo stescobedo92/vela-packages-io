@@ -3,17 +3,18 @@
  * Writes registry/v3/query/packages.json, the file that the read-only gallery shows, from the archives under
  * registry/packages. It fails when the feed that the CLI installs from (written by export-registry.mjs) does not have
  * exactly those archives: the site must not offer a package that cannot be installed.
+ *
+ * Another registry folder can be given as the first argument.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openArchive, readmeOf } from '../src/app/core/archive/read-archive.ts';
 import { isFingerprint, isPackageId, isPackageVersion } from '../src/app/core/util/names.ts';
 import { isPrerelease, sortVersions } from '../src/app/core/util/semver.ts';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const registry = join(root, 'registry');
+const registry = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'registry'));
 const feed = join(registry, 'v3');
 const problems = [];
 const packages = new Map();
@@ -29,7 +30,7 @@ const archives = readdirSync(join(registry, 'packages'), { recursive: true })
 for (const path of archives) {
   const file = join(registry, 'packages', path);
   const bytes = readFileSync(file);
-  const at = relative(root, file).replaceAll('\\', '/');
+  const at = relative(dirname(registry), file).replaceAll('\\', '/');
   let archive;
   try {
     archive = await openArchive(new Blob([bytes]));

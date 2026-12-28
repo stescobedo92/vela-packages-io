@@ -17,6 +17,12 @@ describe('names in commands', () => {
     }
   });
 
+  it('refuse what is not text', () => {
+    for (const value of [undefined, null, 1, ['acme.math']]) {
+      expect([isPackageId(value), isPackageVersion(value), isFingerprint(value)]).toEqual([false, false, false]);
+    }
+  });
+
   it('refuse what the compiler refuses', () => {
     for (const id of ['', '1a', '.a', 'a.', 'a..b', 'a'.repeat(129)]) expect(isPackageId(id)).withContext(id).toBeFalse();
     for (const version of ['', 'v1', '1.', '1..0', '1'.repeat(129)]) expect(isPackageVersion(version)).withContext(version).toBeFalse();
