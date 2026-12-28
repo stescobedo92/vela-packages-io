@@ -33,9 +33,9 @@ export class Vela {
     return this.execute(cwd, args, `${input}\n`);
   }
 
-  /** Runs a command line as the site shows it, for example `vela package add acme.math@1.0.0 --source …`. */
+  /** Runs a command line as the site shows it, for example `vela package add "acme.math@^1.0.0" --source …`. */
   line(cwd: string, command: string): Promise<Result> {
-    const [program, ...args] = command.trim().split(/\s+/);
+    const [program, ...args] = (command.match(/"[^"]*"|\S+/g) ?? []).map((part) => part.replace(/^"(.*)"$/, '$1'));
     if (program !== 'vela') throw new Error(`Not a vela command: ${command}`);
     return this.run(cwd, ...args);
   }

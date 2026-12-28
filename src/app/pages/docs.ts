@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ALLOW_UNSIGNED_POSIX, ALLOW_UNSIGNED_POWERSHELL, PACK, commandsFor } from '../core/commands';
+import { ALLOW_UNSIGNED_POSIX, ALLOW_UNSIGNED_POWERSHELL, PACK, commandsFor, compatibleWith } from '../core/commands';
 import { SiteInfo } from '../core/site';
 import { Command } from '../shared/command';
 import { Failure } from '../shared/failure';
@@ -31,8 +31,8 @@ export class Docs {
         trust: fingerprint ? commands.trust(fingerprint) : null,
         makeDefault: commands.makeDefault(),
         search: commands.search('math'),
-        add: commands.add(ID, VERSION),
-        manifest: commands.manifest(ID, VERSION),
+        add: commands.add(ID, compatibleWith(VERSION)),
+        manifest: commands.manifest(ID, compatibleWith(VERSION)),
         login: commands.login(),
         push: commands.push(ID, VERSION),
       }

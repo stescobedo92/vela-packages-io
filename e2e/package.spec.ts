@@ -10,7 +10,7 @@ test('the package page shows how to install it, its versions and its statistics'
 
   await page.getByRole('button', { name: 'Copy the install command' }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(/^vela package add acme\.math@\S+ --source http:\/\/localhost:4315\/v3\/index\.json$/);
+  expect(copied).toMatch(/^vela package add "acme\.math@\^\d+\.\d+\.\d+" --source http:\/\/localhost:4315\/v3\/index\.json$/);
 
   await page.getByRole('tab', { name: /Versions/ }).click();
   await expect(page).toHaveURL(/tab=versions/);
@@ -19,6 +19,8 @@ test('the package page shows how to install it, its versions and its statistics'
   await versions.last().getByRole('link').click();
   await expect(page).toHaveURL(/\/packages\/acme\.math\/\d/);
   await expect(page.getByText('There is a newer version')).toBeVisible();
+  // The address names one version, so the command installs that one.
+  await expect(page.locator('#install-panel code')).toHaveText(/^vela package add acme\.math@\d\S* --source /);
 });
 
 test('tabs follow the keyboard pattern', async ({ page }) => {

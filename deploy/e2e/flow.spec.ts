@@ -167,7 +167,7 @@ test('another computer trusts the registry, installs the package and runs a proj
   // The commands are the ones that the package page shows.
   await page.goto(`/packages/${id}`);
   const add = (await page.locator('#install-panel code').innerText()).trim();
-  expect(add).toBe(`vela package add ${id}@1.1.0 --source ${source}`);
+  expect(add).toBe(`vela package add "${id}@^1.1.0" --source ${source}`);
   await page.getByText('First time with this registry?').click();
   const trust = (await page.locator('app-command').filter({ hasText: 'vela package trust' }).innerText()).split('\n')[0].trim();
 
