@@ -1,19 +1,20 @@
 name: Validate package upload
 
-# Runs when packages are added under registry/packages/. It fails when an archive is not real, is in the wrong folder or is
-# missing from the installable feed. The Deploy GitHub Pages workflow publishes the site.
+# Runs when packages are added under registry/packages/. It fails when an archive is not real, is in the wrong folder or cannot
+# be installed. The Deploy GitHub Pages workflow publishes the site.
 on:
   pull_request:
     paths:
       - 'registry/**'
-      - 'scripts/build-registry-index.mjs'
+      - 'scripts/*.mjs'
+      - '.github/actions/vela-registry/**'
   push:
     branches: [master, main]
     paths:
       - 'registry/**'
-  # A feed that a maintainer signed by hand expires after 90 days. This run fails while there is still time to sign it again.
+  # Two days after the monthly signature of the deploy workflow. See "When the signature is not renewed" in registry/README.md.
   schedule:
-    - cron: '41 5 1 * *'
+    - cron: '41 5 3 * *'
   workflow_dispatch:
 
 permissions:
@@ -22,25 +23,94 @@ permissions:
 jobs:
   validate:
     name: Validate registry packages
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '22'
+          persist-credentials: false
+          fetch-depth: 2 # the first parent of the merge commit is the target branch
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # A maintainer can still merge it, for example to take down a package that must not be installed.
+      - name: Check that nothing published changes
+        if: github.event_name == 'pull_request'
+        env:
+          FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository && '--fork' || '' }}
+        run: node scripts/check-unchanged.mjs HEAD^1 HEAD $FORK
+
+      # A root that does not follow the others would stop every signature after the merge.
+      - name: Check the public roots
+        run: node scripts/check-feed.mjs --only-roots
+
+      # While a maintainer signs by hand, the feed in the repository is the one that is published. The author of a pull request
+      # from a fork cannot sign it, and the step above does not let them change it.
+      - name: Check the feed that a maintainer signed
+        if: >-
+          vars.PAGES_SIGNING != 'true'
+          && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          FEED: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/registry/v3/
+        run: |
+          node scripts/build-registry-index.mjs
+          node scripts/check-feed.mjs --published "$FEED"
+
+      - uses: ./.github/actions/vela-registry
+        with:
+          test-feed: true
 
       - name: Check that every archive is valid and installable
         run: node scripts/build-registry-index.mjs
 
-      - name: Check that the signature does not expire soon
-        if: vars.PAGES_SIGNING != 'true' && hashFiles('registry/v3/tuf/targets.json') != ''
-        env:
-          MINIMUM_DAYS: ${{ github.event_name == 'schedule' && 35 || 1 }}
-        run: node scripts/check-feed-expiry.mjs "$MINIMUM_DAYS"
-
       - name: Show the packages
         run: |
           node -e "const f=require('./registry/v3/query/packages.json'); console.log('packages:', f.count); console.log(f.data.map(p=>p.id+'@'+p.latestVersion).join('\n'))"
+
+  signature:
+    name: Check the published signature
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # to keep the monthly runs on
+      issues: write # to say that something failed
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # GitHub stops the scheduled runs of a public repository that has no activity for 60 days. Enabling them again should start
+      # the count again; GitHub does not document it. What a maintainer disabled stays disabled.
+      - name: Keep the monthly runs on
+        run: |
+          for file in deploy-github-pages.yml publish-package.yml; do
+            workflow="repos/$GITHUB_REPOSITORY/actions/workflows/$file"
+            state=$(gh api "$workflow" --jq .state)
+            echo "$file: $state"
+            [ "$state" = disabled_manually ] || gh api --method PUT "$workflow/enable"
+          done
+
+      # A signature that GitHub renewed on the first day of the month has almost 90 days. The root lasts a year and only a
+      # maintainer can renew it.
+      - name: Check the feed on the site
+        if: ${{ !cancelled() }}
+        env:
+          TARGETS_DAYS: ${{ vars.PAGES_SIGNING == 'true' && 75 || 35 }}
+          FEED: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/registry/v3/
+        run: node scripts/check-feed.mjs --feed "$FEED" --root-days 90 --targets-days "$TARGETS_DAYS"
+
+      - name: Open an issue
+        if: failure()
+        env:
+          TITLE: The signature of the package feed needs attention
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq length)
+          [ "$open" != 0 ] || gh issue create --title "$TITLE" --body "The monthly check failed: $RUN
+
+          When a signature expires, nobody can install a package. See \"Sign the feed\" in registry/README.md."

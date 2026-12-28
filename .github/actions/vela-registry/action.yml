@@ -1,0 +1,35 @@
+name: Build vela-registry
+description: Builds the tool of the Vela compiler that checks archives and writes the signed feed, and sets VELA_REGISTRY to its path.
+
+inputs:
+  test-feed:
+    description: 'true writes registry/v3 again from the archives, signed with a key that is made here and thrown away.'
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    # A commit and not a branch, so that a change in the compiler does not change what signs the feed. Update it when a release of
+    # Vela changes the format of the packages or of the feed, or when a dependency gets an advisory, which stops this build.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: stescobedo92/VelaMiniCompiler
+        ref: 803da9d1e300724415aa0d513497b69494af199d # v0.14.0
+        path: .vela-compiler
+        persist-credentials: false
+
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: .vela-compiler/global.json
+
+    - shell: bash
+      working-directory: .vela-compiler
+      run: |
+        dotnet publish src/Vela.Registry.Server --configuration Release --output "$RUNNER_TEMP/vela-registry"
+        echo "VELA_REGISTRY=$RUNNER_TEMP/vela-registry/vela-registry" >> "$GITHUB_ENV"
+
+    - if: inputs.test-feed == 'true'
+      shell: bash
+      run: |
+        "$VELA_REGISTRY" init-trust --out "$RUNNER_TEMP/test-trust"
+        node scripts/export-registry.mjs --keys "$RUNNER_TEMP/test-trust/keys"

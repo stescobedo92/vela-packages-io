@@ -6,7 +6,7 @@
  * With GALLERY_MOVED_TO=https://packages.example.com all these pages send visitors to the same address on that site instead. The
  * feed stays, because projects that installed from it have its URL in their vela.toml and vela.lock.
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pagesOf, sitemapOf } from './pages-html.mjs';
@@ -14,6 +14,7 @@ import { addPreloads } from './preload.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = process.argv[2] ?? join(root, 'dist', 'vela-gallery', 'browser');
+const registry = process.argv[3] ?? join(root, 'registry');
 
 if (!existsSync(join(site, 'index.html'))) {
   console.error(`There is no build in ${site}. Run "npm run build:pages".`);
@@ -34,11 +35,13 @@ writeFileSync(join(site, 'index.html'), index);
 writeFileSync(join(site, '404.html'), index);
 writeFileSync(join(site, '.nojekyll'), '');
 
+// Only the feed that was checked: a file of the build with the same address would be published next to it.
+rmSync(join(site, 'registry'), { recursive: true, force: true });
 for (const name of ['packages', 'v3']) {
-  cpSync(join(root, 'registry', name), join(site, 'registry', name), { recursive: true });
+  cpSync(join(registry, name), join(site, 'registry', name), { recursive: true });
 }
 
-const feed = join(root, 'registry', 'v3');
+const feed = join(registry, 'v3');
 const packages = readdirSync(join(feed, 'query', 'packages')).map((name) => json(join(feed, 'query', 'packages', name)));
 // The feed has the public address of the CLI's index, and the gallery lies two folders above it.
 const { '@id': source } = json(join(feed, 'index.json')).resources.find((resource) => resource['@type'].startsWith('PackageBaseAddress'));
