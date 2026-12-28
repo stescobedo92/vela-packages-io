@@ -32,8 +32,8 @@ An optional `manifest.json` next to the archive hides a version from searches or
 The compiler contains the modules `vela.core.*`, and nobody installs them. Their pages have the reference of the latest release of
 Vela: the workflow *Deploy GitHub Pages* takes it from the folder `packages` of that
 [release](https://github.com/stescobedo92/VelaMiniCompiler/releases/latest), so there is nothing to publish here. It runs every
-day; to see a new release at once, press *Run workflow*. The archives up to 0.14.0 stay, because a published version is never
-removed, and *Validate package upload* refuses new ones. A module that leaves the compiler keeps its page, as unlisted.
+day while GitHub signs the feed; to see a new release at once, press *Run workflow*. The archives up to 0.14.0 stay, because a published version is never
+removed, and *Validate package upload* refuses new ones. When a module leaves the compiler, its archives stay as unlisted.
 
 When the latest release cannot be read, or has no `packages` folder, nothing is published and the site stays as it was. Mark a
 good release of the compiler as the latest one, and run the workflow again.
