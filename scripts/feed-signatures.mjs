@@ -15,23 +15,27 @@ export async function openFeed(read) {
   const list = await read('targets.json');
   if (newest === null && list === null) return null;
 
+  const roots = await openRoots(read);
+  const root = parse('root.json', newest);
+  if (root.canonical !== roots.at(-1)?.canonical) throw new FeedError(`root.json is not the newest root, ${roots.length}.root.json.`);
+  const targets = parse('targets.json', list);
+  requireSignature('targets.json', targets, root, 'targets');
+  return { roots, targets, fingerprint: createHash('sha256').update(root.canonical).digest('hex') };
+}
+
+/** Reads and checks 1.root.json, 2.root.json and so on. */
+export async function openRoots(read) {
   const roots = [];
   for (;;) {
     const name = `${roots.length + 1}.root.json`;
     const text = await read(name);
-    if (text === null) break;
+    if (text === null) return roots;
     const next = parse(name, text);
     if (next.signed.version !== roots.length + 1) throw new FeedError(`${name} has version ${next.signed.version}.`);
     requireSignature(name, next, roots.at(-1) ?? next, 'root');
     requireSignature(name, next, next, 'root');
     roots.push(next);
   }
-
-  const root = parse('root.json', newest);
-  if (root.canonical !== roots.at(-1)?.canonical) throw new FeedError(`root.json is not the newest root, ${roots.length}.root.json.`);
-  const targets = parse('targets.json', list);
-  requireSignature('targets.json', targets, root, 'targets');
-  return { roots, root, targets, fingerprint: createHash('sha256').update(root.canonical).digest('hex') };
 }
 
 /** What is signed: sorted names, no spaces, whole numbers, and only the quote and the backslash escaped. */
@@ -49,7 +53,7 @@ function parse(name, text) {
   if (text === null) throw new FeedError(`${name} is missing.`);
   try {
     const { signed, signatures } = JSON.parse(text);
-    return { signed, signatures, canonical: canonicalJson(signed) };
+    return { text, signed, signatures, canonical: canonicalJson(signed) };
   } catch (error) {
     throw new FeedError(`${name} cannot be read: ${error.message}`);
   }

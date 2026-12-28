@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -110,6 +110,26 @@ test('does not keep the file of a package that is no longer there', async () => 
   const { status, files } = await complete([{ name: 'acme.text', version: '1.0.0' }], registry);
   assert.equal(status, 0);
   assert.deepEqual(files(), ['acme.text.json']);
+});
+
+test('the site has the feed that was checked and nothing else', async () => {
+  const { registry } = await complete([{ name: 'acme.math', version: '1.0.0' }]);
+  const resources = [{ '@id': 'https://packages.example.test/gallery/registry/v3/', '@type': 'PackageBaseAddress/3.0.0' }];
+  writeFileSync(join(registry, 'v3', 'index.json'), JSON.stringify({ resources }));
+  const site = mkdtempSync(join(work, 'site-'));
+  writeFileSync(join(site, 'main-A.js'), '');
+  writeFileSync(join(site, 'index.html'), `<html><head><title>Vela Packages</title><meta name="description" content="Text."/></head>
+    <body><app-root></app-root><noscript>Needs JavaScript.</noscript></body></html>`);
+  const stray = join(site, 'registry', 'v3', 'tuf');
+  mkdirSync(stray, { recursive: true });
+  writeFileSync(join(stray, '2.root.json'), 'a file of the build');
+
+  const prepare = fileURLToPath(new URL('prepare-pages.mjs', import.meta.url));
+  const { status, stderr } = spawnSync(process.execPath, [prepare, site, registry], { encoding: 'utf8' });
+  assert.equal(status, 0, stderr);
+  assert.ok(readdirSync(join(site, 'packages')).includes('acme.math.html'));
+  assert.ok(readdirSync(join(site, 'registry', 'v3')).includes('index.json'));
+  assert.ok(!existsSync(stray));
 });
 
 test('refuses two packages that share an address', async (context) => {

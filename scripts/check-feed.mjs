@@ -3,15 +3,19 @@
  * Fails when clients would refuse the feed, now or soon. See "Sign the feed" in registry/README.md.
  *
  *   node scripts/check-feed.mjs [--feed ADDRESS] [--root-days N] [--targets-days N] [--published ADDRESS]
+ *   node scripts/check-feed.mjs --only-roots
  *
  * --feed is the folder with the feed, registry/v3 when it is missing. A signature must last at least N days more (1). With
  * --published, the feed must also be able to take the place of the one at that address: a client that saw a signed feed refuses
  * an unsigned one, an older one and other roots. GitHub Pages can answer with a copy that is ten minutes old.
+ *
+ * --only-roots checks that each public root follows the one before it. While GitHub signs, the rest of the feed in the
+ * repository is not the one that is published.
  */
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { FeedError, openFeed } from './feed-signatures.mjs';
+import { FeedError, openFeed, openRoots } from './feed-signatures.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -19,15 +23,19 @@ const { values } = parseArgs({
     'root-days': { type: 'string', default: '1' },
     'targets-days': { type: 'string', default: '1' },
     published: { type: 'string' },
+    'only-roots': { type: 'boolean' },
   },
 });
 
 const problems = [];
 try {
   const address = new URL(values.feed);
-  const feed = await openFeed((name) => read(new URL(`tuf/${name}`, address)));
+  const file = (name) => read(new URL(`tuf/${name}`, address));
+  const feed = values['only-roots'] ? undefined : await openFeed(file);
   const published = values.published ? await openPublished(values.published) : undefined;
-  if (feed) {
+  if (values['only-roots']) {
+    console.log(`${(await openRoots(file)).length} public root(s), each one signed by the one before it.`);
+  } else if (feed) {
     checkDates(feed);
     if (published) checkReplaces(feed, published);
     if (address.protocol === 'file:') await checkFiles(feed, address);
@@ -42,21 +50,21 @@ try {
 for (const problem of problems) console.log(`::error::${problem} See "Sign the feed" in registry/README.md.`);
 process.exitCode = problems.length ? 1 : 0;
 
-/** The published feed, or null when there is none that a client could have accepted. */
+/** The published feed, or null when it was never signed. When no client accepts it, only its roots, if they are right. */
 async function openPublished(address) {
-  try {
-    return await openFeed((name) => read(new URL(`tuf/${name}`, address)));
-  } catch (error) {
+  const file = (name) => read(new URL(`tuf/${name}`, address));
+  const unlessWrong = (error) => {
     if (!(error instanceof FeedError)) throw error;
-    console.log(`::warning::No client accepts the published feed, so any signed feed can replace it. ${error.message}`);
-    return null;
-  }
+    console.log(`::warning::No client accepts the published feed. ${error.message}`);
+  };
+  const feed = await openFeed(file).catch(unlessWrong);
+  return feed === undefined ? { roots: (await openRoots(file).catch(unlessWrong)) ?? [] } : feed;
 }
 
 // The root goes first: the list of packages never lasts longer than the root, so an old root shortens both.
-function checkDates({ root, targets }) {
+function checkDates({ roots, targets }) {
   for (const [name, { version, expires }, minimum] of [
-    ['root.json', root.signed, Number(values['root-days'])],
+    ['root.json', roots.at(-1).signed, Number(values['root-days'])],
     ['targets.json', targets.signed, Number(values['targets-days'])],
   ]) {
     const days = Math.floor((Date.parse(expires) - Date.now()) / 86_400_000);
@@ -70,9 +78,10 @@ function checkReplaces(feed, published) {
     if (feed.roots[index]?.canonical !== canonical) problems.push(`${index + 1}.root.json is not the published one.`);
   });
   const [mine, theirs] = [feed.targets, published.targets];
+  if (!theirs) return;
   if (mine.signed.version < theirs.signed.version) {
     problems.push(`targets.json has version ${mine.signed.version}, but version ${theirs.signed.version} is published and clients refuse to go back.`);
-  } else if (mine.signed.version === theirs.signed.version && mine.canonical !== theirs.canonical) {
+  } else if (mine.signed.version === theirs.signed.version && mine.text !== theirs.text) {
     problems.push(`targets.json is not the published one, but both have version ${mine.signed.version}.`);
   }
 }

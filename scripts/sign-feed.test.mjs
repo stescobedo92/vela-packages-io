@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { openFeed } from './feed-signatures.mjs';
+import { canonicalJson, openFeed } from './feed-signatures.mjs';
 import { feedFiles, newKey, rootOf, signed, writeFiles } from './signed-feed.testing.mjs';
 
 const path = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -142,6 +142,7 @@ test('refuses a feed that does not agree with its signatures', async () => {
   for (const [files, message] of [
     [{}, /The feed is not signed\./],
     [{ ...feed, 'v3/tuf/targets.json': undefined }, /targets\.json is missing/],
+    [{ ...feed, 'v3/tuf/root.json': undefined }, /root\.json is missing/],
     [{ ...feed, 'v3/tuf/targets.json': '{' }, /targets\.json cannot be read/],
     [{ ...feed, 'v3/tuf/targets.json': '{"signed":{},"signatures":7}' }, /The signature of targets\.json cannot be read/],
     [{ ...feed, 'v3/tuf/1.root.json': undefined }, /root\.json is not the newest root/],
@@ -171,6 +172,7 @@ test('refuses a feed that cannot take the place of the published one', async () 
     [again({ version: 8, roots: [first, second, signed(rootOf(3, rootKey, targetsKey), rootKey)] }), null],
     [again({ version: 6 }), /targets\.json has version 6, but version 7 is published/],
     [again({ archive: 'other' }), /targets\.json is not the published one, but both have version 7/],
+    [{ ...published, 'v3/tuf/targets.json': `${published['v3/tuf/targets.json']}\n` }, /both have version 7/],
     [again({ version: 8, roots: [first] }), /2\.root\.json is not the published one/],
     [again({ version: 8, roots: [signed(rootOf(1, rootKey, targetsKey, 299), rootKey), second] }), /1\.root\.json is not the published one/],
     [{}, /The feed is not signed\./],
@@ -189,9 +191,45 @@ test('knows when there is no published feed to compare with', async () => {
   const repaired = await check(feedOf(), { published: broken });
   assert.ok(repaired.ok, 'no client could accept the published one');
   assert.match(repaired.output, /::warning::No client accepts the published feed/);
+  assert.match((await check({}, { published: broken })).errors, /The feed is not signed\./);
+  const otherRoot = feedOf({ roots: [signed(rootOf(1, rootKey, targetsKey, 299), rootKey)] });
+  assert.match((await check(otherRoot, { published: broken })).errors, /1\.root\.json is not the published one/);
+  assert.ok((await check(otherRoot, { published: { ...broken, 'v3/tuf/1.root.json': '{' } })).ok, 'not even its root can be read');
   const { ok, errors } = await check(feedOf(), { published: (response) => response.writeHead(503).end() });
   assert.ok(!ok, 'the site does not answer');
   assert.match(errors, /answered HTTP 503/);
+});
+
+test('counts keys, not signatures', async () => {
+  const other = newKey();
+  const role = (keyids, threshold) => ({ ...rootOf(1, rootKey, targetsKey), roles: { root: { keyids, threshold }, targets: { keyids: [targetsKey.id], threshold: 1 } } });
+  const two = role([rootKey.id, other.id], 2);
+  two.keys[other.id] = other.public;
+  const alias = role([rootKey.id, 'alias'], 2);
+  alias.keys.alias = rootKey.public;
+  const unknown = role([rootKey.id], 1);
+  unknown.keys[rootKey.id] = { ...rootKey.public, keytype: 'other' };
+  assert.ok((await check(feedOf({ roots: [signed(two, rootKey, other)] }))).ok);
+  for (const root of [
+    signed(two, rootKey),
+    signed(two, rootKey, rootKey),
+    signed(alias, rootKey, { ...rootKey, id: 'alias' }),
+    signed(unknown, rootKey),
+    signed(role([rootKey.id], 0), other),
+  ]) {
+    assert.match((await check(feedOf({ roots: [root] }))).errors, /1\.root\.json is not signed by the root key of root 1/);
+  }
+  assert.throws(() => canonicalJson({ version: 1.5 }), /1\.5 is not a whole number/);
+  assert.equal(canonicalJson({ b: [1, true, null], a: 'say "\\"\n' }), '{"a":"say \\"\\\\\\"\n","b":[1,true,null]}');
+});
+
+test('checks only the public roots while GitHub signs the rest', async () => {
+  const roots = { 'v3/tuf/1.root.json': first, 'v3/tuf/2.root.json': second };
+  assert.ok((await check({ ...roots, 'v3/tuf/root.json': first }, { options: ['--only-roots'] })).ok);
+  assert.ok((await check({}, { options: ['--only-roots'] })).ok, 'a feed that was never signed');
+  const other = newKey();
+  const foreign = { ...roots, 'v3/tuf/2.root.json': signed(rootOf(2, other, targetsKey), other) };
+  assert.match((await check(foreign, { options: ['--only-roots'] })).errors, /2\.root\.json is not signed by the root key of root 1/);
 });
 
 test('refuses a change of what is already published', () => {

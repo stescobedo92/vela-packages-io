@@ -6,9 +6,7 @@ on:
   pull_request:
     paths:
       - 'registry/**'
-      - 'scripts/build-registry-index.mjs'
-      - 'scripts/export-registry.mjs'
-      - 'scripts/check-*.mjs'
+      - 'scripts/*.mjs'
       - '.github/actions/vela-registry/**'
   push:
     branches: [master, main]
@@ -43,6 +41,10 @@ jobs:
         env:
           FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository && '--fork' || '' }}
         run: node scripts/check-unchanged.mjs HEAD^1 HEAD $FORK
+
+      # A root that does not follow the others would stop every signature after the merge.
+      - name: Check the public roots
+        run: node scripts/check-feed.mjs --only-roots
 
       # While a maintainer signs by hand, the feed in the repository is the one that is published. The author of a pull request
       # from a fork cannot sign it, and the step above does not let them change it.

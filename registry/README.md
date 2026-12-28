@@ -112,9 +112,11 @@ the command prints, in "Install from it". If you sign by hand, export again too.
 ### What is checked before the site is published
 
 `scripts/check-feed.mjs` checks the signatures as the CLI does, their dates, the hash of each archive, and that the feed can take the
-place of the published one. When it fails, the site stays as it was. A copy of this repository that publishes its own site has no
-key for this feed: remove `registry/v3/tuf` there, export without a signature, or make other keys, before the first time that it
-is published.
+place of the published one. When it fails, the site stays as it was.
+
+A copy of this repository that publishes its own site has no key for this feed. Before the first time that it is published, set
+`PAGES_FEED_URL` to the address of its own `registry/v3/`, delete `registry/v3/tuf`, and export the feed without a signature or
+with its own keys.
 
 ### When the signature is not renewed
 
