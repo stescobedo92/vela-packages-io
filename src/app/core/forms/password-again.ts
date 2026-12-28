@@ -7,6 +7,9 @@ import { ApiError } from '../api/api-error';
  * before that, so the field appears only after the registry answered `password_required`.
  */
 export class PasswordAgain {
+  /** What the registry answers only after it accepted the password, or when a password is of no more use. */
+  private static readonly settled: ReadonlySet<string> = new Set(['invalid_code', 'not_found', 'conflict', 'unauthenticated']);
+
   readonly asked = signal(false);
   readonly value = signal('');
 
@@ -25,7 +28,9 @@ export class PasswordAgain {
     return request.pipe(
       tap({
         error: (cause: unknown) => {
-          if (ApiError.from(cause).code === 'password_required') this.asked.set(true);
+          const { code } = ApiError.from(cause);
+          if (code === 'password_required') this.asked.set(true);
+          else if (PasswordAgain.settled.has(code)) this.reset();
         },
         complete: () => this.reset(),
       }),

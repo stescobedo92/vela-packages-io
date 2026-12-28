@@ -189,9 +189,11 @@ async function api(request, url) {
     state.sessions.set(id, session);
     headers['Set-Cookie'] = `vela_session=${id}; Path=/; HttpOnly; SameSite=Strict`;
   };
+  const wrongPassword = (field) => new Problem(400, 'invalid_credentials', 'The password is not correct.', { errors: { [field]: ['The password is not correct.'] } });
   const confirmPassword = () => {
+    const { password } = needUser();
     if (state.stale && !input.password) throw new Problem(403, 'password_required', 'Enter your password again.', { errors: { password: ['Enter your password again.'] } });
-    if (state.stale && input.password !== needUser().password) throw new Problem(400, 'invalid_credentials', 'Wrong password.', { errors: { password: ['Wrong password.'] } });
+    if (state.stale && input.password !== password) throw wrongPassword('password');
     state.stale = false;
   };
 
@@ -235,7 +237,7 @@ async function api(request, url) {
       Object.assign(needUser(), { displayName: input.displayName, bio: input.bio, website: input.website });
       return reply(200, toMe(me));
     case 'PUT account/password':
-      if (input.currentPassword !== needUser().password) throw new Problem(401, 'invalid_credentials', 'Wrong password.');
+      if (input.currentPassword !== needUser().password) throw wrongPassword('currentPassword');
       if (input.newPassword.length < 10) throw new Problem(400, 'weak_password', 'Use at least 10 characters.');
       me.password = input.newPassword;
       if (input.revokeApiKeys !== false) state.keys.delete(me.handle);
@@ -250,7 +252,7 @@ async function api(request, url) {
       replaceSessions();
       return reply(200, { recoveryCodes: Array.from({ length: 8 }, (_, i) => `test-code-${i + 1}${i + 1}${i + 1}${i + 1}`) });
     case 'POST account/two-factor/disable':
-      if (input.password !== needUser().password) throw new Problem(401, 'invalid_credentials', 'Wrong password.');
+      if (input.password !== needUser().password) throw wrongPassword('password');
       if (input.code !== CODE) throw new Problem(400, 'invalid_code', 'Wrong code.');
       me.twoFactorEnabled = false;
       replaceSessions();
@@ -268,9 +270,10 @@ async function api(request, url) {
       return reply(201, { ...key, secret: `test_${randomUUID().replaceAll('-', '')}` });
     }
     case 'GET account/sessions': {
+      // The registry ends a session 14 days after its last use.
       const { handle } = needUser();
       const mine = [...state.sessions].filter(([, session]) => session.handle === handle).reverse();
-      return reply(200, mine.map(([key, { id, createdAt }]) => ({ id, createdAt, expiresAt: new Date(Date.parse(createdAt) + 30 * 86_400_000).toISOString(), current: key === cookie })));
+      return reply(200, mine.map(([key, { id, createdAt }]) => ({ id, createdAt, expiresAt: new Date(Date.parse(createdAt) + 14 * 86_400_000).toISOString(), current: key === cookie })));
     }
     case 'GET account/invitations':
       return reply(200, state.invitations.filter((i) => i.handle === needUser().handle).map(({ handle, ...i }) => i));
@@ -302,7 +305,6 @@ async function api(request, url) {
     return reply(204);
   }
   if (area === 'account' && id === 'sessions' && fourth === 'end' && method === 'POST') {
-    needUser();
     confirmPassword();
     const [key] = [...state.sessions].find(([, session]) => session.id === third && session.handle === me.handle) ?? [];
     if (!key) throw new Problem(404, 'not_found', 'There is no such session.');

@@ -1,4 +1,14 @@
-import { PASSWORD, expect, failRequests, signIn, signInElsewhere, test } from './fixtures';
+import { APIRequestContext, Page } from '@playwright/test';
+import { PASSWORD, expect, failRequests, isSignedIn, signIn, signInElsewhere, signOutElsewhere, test as base } from './fixtures';
+
+/** `other` is one more browser, besides the page and `request`. */
+const test = base.extend<{ other: APIRequestContext }>({
+  other: async ({ playwright, baseURL }, use) => {
+    const context = await playwright.request.newContext({ baseURL });
+    await use(context);
+    await context.dispose();
+  },
+});
 
 test.describe('register', () => {
   test.use({ allowed: /status of 409/ });
@@ -122,76 +132,168 @@ test('changing the password deletes the API keys unless the person refuses', asy
 test.describe('the sessions of an account', () => {
   test.use({ allowed: /status of (400|403|404)/ });
 
-  test('can be closed one by one, with the password some time after signing in', async ({ page, request }) => {
+  const heading = (page: Page) => page.getByRole('heading', { name: 'Where you are signed in' });
+  const sessionsOf = (page: Page) => page.getByRole('list', { name: 'Where you are signed in' }).getByRole('listitem');
+  const passwordOf = (page: Page) => page.getByRole('textbox', { name: 'Password', exact: true });
+  const signOut = { name: /^Sign out the browser of / };
+
+  test('are closed one by one, and only the chosen one', async ({ page, request, other }) => {
+    await signInElsewhere(request);
+    await signInElsewhere(other);
+    await signIn(page);
+    await page.goto('/account');
+    const sessions = sessionsOf(page);
+    await expect(sessions).toHaveCount(3);
+    // Signing out of this browser is in the menu of the header.
+    await expect(sessions.filter({ hasText: 'This browser' }).getByRole('button')).toHaveCount(0);
+    const end = new Date(Date.now() + 14 * 86_400_000).toLocaleDateString('en-US', { dateStyle: 'medium' });
+    await expect(sessions.first()).toContainText(`Ends on ${end} if it is not used again`);
+
+    // The latest sign-in comes first.
+    await sessions.nth(2).getByRole('button', signOut).click();
+    await expect(page.getByRole('status').getByText('That browser was signed out.')).toBeVisible();
+    await expect(heading(page)).toBeFocused();
+    await expect(sessions).toHaveCount(2);
+    expect(await isSignedIn(request)).toBe(false);
+    expect(await isSignedIn(other)).toBe(true);
+  });
+
+  test('need the password some time after signing in', async ({ page, request, other }) => {
+    await signInElsewhere(request);
+    await signInElsewhere(other);
+    await signIn(page);
+    await page.goto('/account');
+    const sessions = sessionsOf(page);
+    const password = passwordOf(page);
+    const confirm = page.getByRole('form', { name: 'Where you are signed in' }).locator('button[type=submit]');
+
+    await request.post('/test/stale');
+    await sessions.nth(1).getByRole('button', signOut).click();
+    await expect(password).toBeFocused();
+    await expect(password).toHaveAccessibleDescription(/Enter your password/);
+    await expect(confirm).toHaveAccessibleName(signOut.name);
+    await expect(sessions.nth(1)).toHaveAttribute('aria-current', 'true');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(password).toHaveCount(0);
+    await expect(sessions.nth(1).getByRole('button', signOut)).toBeFocused();
+    await expect(sessions.nth(1)).not.toHaveAttribute('aria-current');
+
+    await sessions.nth(1).getByRole('button', signOut).click();
+    await password.fill('not my password');
+    await confirm.click();
+    await expect(password).toHaveAccessibleDescription(/The password is not correct/);
+    expect(await isSignedIn(other)).toBe(true);
+
+    await password.fill(PASSWORD);
+    await confirm.click();
+    await expect(page.getByText('That browser was signed out.')).toBeVisible();
+    await expect(sessions).toHaveCount(2);
+    await expect(password).toHaveCount(0);
+    expect(await isSignedIn(other)).toBe(false);
+    expect(await isSignedIn(request)).toBe(true);
+  });
+
+  test('may end before the person ends them', async ({ page, request }) => {
     await signInElsewhere(request);
     await signIn(page);
     await page.goto('/account');
-    const sessions = page.getByRole('list', { name: 'Where you are signed in' }).getByRole('listitem');
+    const sessions = sessionsOf(page);
     await expect(sessions).toHaveCount(2);
-    // Signing out of this browser is in the menu of the header.
-    await expect(sessions.filter({ hasText: 'This browser' }).getByRole('button')).toHaveCount(0);
-    const signOut = sessions.getByRole('button', { name: /^Sign out the browser of / });
-    const password = page.getByRole('textbox', { name: 'Password', exact: true });
-
+    await signOutElsewhere(request);
     await request.post('/test/stale');
-    await signOut.click();
-    await expect(password).toBeFocused();
-    await expect(password).toHaveAccessibleDescription(/Enter your password/);
-    await password.fill('not my password');
-    await page.getByRole('button', { name: 'Sign out that browser' }).click();
-    await expect(password).toHaveAccessibleDescription(/not correct/);
-    expect((await request.get('/api/v1/auth/me')).status()).toBe(200);
-
-    await password.fill(PASSWORD);
-    await page.getByRole('button', { name: 'Sign out that browser' }).click();
+    await sessions.getByRole('button', signOut).click();
+    await passwordOf(page).fill(PASSWORD);
+    await passwordOf(page).press('Enter');
+    await expect(page.getByText('That browser was already signed out.')).toBeVisible();
     await expect(sessions).toHaveCount(1);
-    await expect(password).toHaveCount(0);
-    expect((await request.get('/api/v1/auth/me')).status()).toBe(401);
+    await expect(passwordOf(page)).toHaveCount(0);
+  });
+
+  test('do not end by the second click of a double click', async ({ page, request, other }) => {
+    await signInElsewhere(request);
+    await signInElsewhere(other);
+    await signIn(page);
+    await page.goto('/account');
+    const sessions = sessionsOf(page);
+    await sessions.nth(1).getByRole('button', signOut).click();
+    await expect(sessions).toHaveCount(2);
+    const asked: string[] = [];
+    page.on('request', (sent) => sent.method() === 'POST' && asked.push(sent.url()));
+    await sessions.nth(1).getByRole('button', signOut).hover();
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.up({ clickCount: 2 });
+    await sessions.nth(1).getByRole('button', signOut).click({ trial: true });
+    expect(asked).toEqual([]);
+    expect(await isSignedIn(request)).toBe(true);
   });
 
   test('end elsewhere with a new password', async ({ page, request }) => {
     await signInElsewhere(request);
     await signIn(page);
     await page.goto('/account');
-    const sessions = page.getByRole('list', { name: 'Where you are signed in' }).getByRole('listitem');
+    const sessions = sessionsOf(page);
     await expect(sessions).toHaveCount(2);
+    // A question about a session that is about to end goes away with it.
+    await request.post('/test/stale');
+    await sessions.getByRole('button', signOut).click();
+    await expect(passwordOf(page)).toBeFocused();
     await page.getByRole('textbox', { name: 'Current password' }).fill(PASSWORD);
     await page.getByRole('textbox', { name: 'New password' }).fill('sail-Harbor-42');
     await page.getByRole('button', { name: 'Change password' }).click();
     await expect(page.getByText('Every other browser was signed out.')).toBeVisible();
     await expect(sessions).toHaveCount(1);
     await expect(sessions).toContainText('This browser');
+    await expect(passwordOf(page)).toHaveCount(0);
   });
 
-  test('are not mentioned by a registry that cannot list them', async ({ page, request }) => {
+  test('are never mentioned by a registry that cannot list them', async ({ page, request }) => {
     await signIn(page);
     await failRequests(request, { path: '/api/v1/account/sessions', status: 404, code: 'not_found', detail: 'Not found.' });
+    let answer = () => {};
+    const waiting = new Promise<void>((resolve) => (answer = resolve));
+    await page.route('**/api/v1/account/sessions', async (route) => {
+      await waiting;
+      await route.continue();
+    });
+    const asked = page.waitForRequest('**/api/v1/account/sessions');
+    const answered = page.waitForResponse('**/api/v1/account/sessions');
     await page.goto('/account');
+    await asked;
     await expect(page.getByRole('heading', { name: 'Two-factor sign-in' })).toBeVisible();
-    await expect(page.getByText('Loading your sessions')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Where you are signed in' })).toHaveCount(0);
+    await expect(heading(page)).toHaveCount(0);
+    answer();
+    await answered;
+    await expect(heading(page)).toHaveCount(0);
   });
 });
 
 test.describe('two-factor sign-in some time after signing in', () => {
-  test.use({ allowed: /status of 403/ });
+  test.use({ allowed: /status of (400|403)/ });
 
-  test('needs the password, and ends the other sessions', async ({ page, request }) => {
+  test('needs the password once, and ends the other sessions', async ({ page, request }) => {
     await signInElsewhere(request);
     await signIn(page);
     await page.goto('/account');
     await request.post('/test/stale');
     await page.getByRole('button', { name: 'Set up two-factor sign-in' }).click();
-    await page.getByLabel('Code that the app shows').fill('123 456');
+    const code = page.getByLabel('Code that the app shows');
+    await code.fill('654 321');
     const password = page.getByRole('textbox', { name: 'Password', exact: true });
+    const turnOn = page.getByRole('button', { name: 'Turn on' });
     await expect(password).toHaveCount(0);
-    await page.getByRole('button', { name: 'Turn on' }).click();
+    await turnOn.click();
     await expect(password).toBeFocused();
     await expect(password).toHaveAccessibleDescription(/Enter your password/);
-    await page.getByRole('button', { name: 'Turn on' }).click();
-    await expect(page.getByText('Two-factor sign-in is on')).toHaveCount(0);
     await password.fill(PASSWORD);
-    await page.getByRole('button', { name: 'Turn on' }).click();
+
+    // The registry accepted the password and refused the code.
+    await turnOn.click();
+    await expect(code).toHaveAccessibleDescription(/That code is not valid/);
+    await expect(password).toHaveCount(0);
+    await code.fill('123 456');
+    const sent = page.waitForRequest('**/account/two-factor/enable');
+    await turnOn.click();
+    expect((await sent).postDataJSON()).toEqual({ code: '123456' });
     await expect(page.getByText('Two-factor sign-in is on')).toBeVisible();
     await expect(page.getByRole('list', { name: 'Where you are signed in' }).getByRole('listitem')).toHaveCount(1);
   });

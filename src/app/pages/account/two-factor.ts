@@ -59,7 +59,7 @@ import { TextField } from '../../shared/text-field';
         }
         <div class="form__actions">
           <button type="submit" class="btn btn--main" [disabled]="form.busy()" i18n>Turn on</button>
-          <button type="button" class="btn" (click)="cancel()" i18n>Cancel</button>
+          <button type="button" class="btn" [disabled]="form.busy()" (click)="cancel()" i18n>Cancel</button>
         </div>
       </form>
     } @else {
