@@ -16,7 +16,7 @@ import { isFingerprint, isPackageId, isPackageVersion } from '../src/app/core/ut
 import { isPrerelease, sortVersions } from '../src/app/core/util/semver.ts';
 import { summaryOf } from './summary.mjs';
 
-/** Every visitor downloads the list, so one package cannot fill it. The usual entry has 500 characters. */
+/** Every visitor downloads the list, so one package cannot fill it. The usual entry has 700 characters. */
 const MAX_CATALOG_ENTRY = 8192;
 
 const registry = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'registry'));
@@ -27,6 +27,7 @@ const packages = new Map();
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const list = (text) => (text ?? '').split(',').map((item) => item.trim()).filter(Boolean);
 const optional = (value) => value || undefined;
+const isDate = (value) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(value) && !Number.isNaN(Date.parse(value));
 
 const archives = readdirSync(join(registry, 'packages'), { recursive: true })
   .filter((name) => name.endsWith('.vpkg'))
@@ -68,9 +69,9 @@ for (const path of archives) {
 
   // An optional manifest.json next to the archive says what an archive cannot: {"listed": false, "publishedAt": "…"}.
   const beside = join(dirname(file), 'manifest.json');
-  const { listed = true, publishedAt } = existsSync(beside) ? json(beside) : {};
-  if (typeof listed !== 'boolean' || (publishedAt !== undefined && !(typeof publishedAt === 'string' && Date.parse(publishedAt)))) {
-    problems.push(`${at}: in the manifest.json next to it, "listed" must be true or false, and "publishedAt" a date in quotes`);
+  const { listed = true, publishedAt } = (existsSync(beside) && json(beside)) || {};
+  if (typeof listed !== 'boolean' || (publishedAt !== undefined && !isDate(publishedAt))) {
+    problems.push(`${at}: in the manifest.json next to it, "listed" must be true or false, and "publishedAt" a date such as "2026-12-22T00:00:00Z"`);
     continue;
   }
   const { dependencies } = json(join(exported, 'manifest.json'));
@@ -140,7 +141,7 @@ const catalog = data.map(({ versions, ...item }) => {
   const { version, listed, manifest } = versions.find((candidate) => candidate.version === item.latestVersion);
   const { readme, releaseNotes, description, ...rest } = manifest;
   const entry = { ...item, versions: [{ version, listed, manifest: { ...rest, summary: summaryOf(manifest) } }] };
-  if (JSON.stringify(entry).length > MAX_CATALOG_ENTRY) {
+  if (JSON.stringify(entry, null, 2).length > MAX_CATALOG_ENTRY) {
     problems.push(`${item.id} ${version}: the title, authors, tags, addresses and dependencies are too long for the list of packages`);
   }
   return entry;

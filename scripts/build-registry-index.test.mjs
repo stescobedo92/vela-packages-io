@@ -132,13 +132,19 @@ for (const manifest of [
   });
 }
 
-for (const beside of [{ listed: 'no' }, { publishedAt: 1766361600 }, { publishedAt: 'yesterday' }]) {
+for (const beside of [{ listed: 'no' }, { publishedAt: 1766361600 }, { publishedAt: 'foo 5' }, { publishedAt: '2026-13-01T00:00:00Z' }]) {
   test(`refuses ${JSON.stringify(beside)} next to an archive`, async () => {
     const { status, stderr } = await complete([{ name: 'acme.math', version: '1.0.0', beside }]);
     assert.equal(status, 1);
-    assert.match(stderr, /"listed" must be true or false, and "publishedAt" a date in quotes/);
+    assert.match(stderr, /"listed" must be true or false, and "publishedAt" a date such as/);
   });
 }
+
+test('keeps the date next to an archive', async () => {
+  const publishedAt = '1970-01-01T00:00:00Z';
+  const { read } = await complete([{ name: 'acme.math', version: '1.0.0', beside: { publishedAt } }, { name: 'acme.text', version: '1.0.0', beside: null }]);
+  assert.deepEqual(read('packages.json').data.map(({ versions: [{ manifest }] }) => manifest.publishedAt), [publishedAt, undefined]);
+});
 
 test('one package cannot fill the list that every visitor downloads', async () => {
   const long = await complete([{ name: 'acme.math', version: '1.0.0', summary: '  ', description: `Sums ${'and more '.repeat(9000)}` }]);

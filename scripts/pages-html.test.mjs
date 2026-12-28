@@ -41,7 +41,7 @@ test('sends the versions of a package to one address in search engines', () => {
 });
 
 test('an old version installs that version, and a module of the compiler installs nothing', () => {
-  const pages = write(math, { id: 'vela.core.http', listed: true, latestVersion: '1.0.0', versions: [version('1.0.0')] });
+  const pages = write(math, { id: 'Vela.Core.http', listed: true, latestVersion: '1.0.0', versions: [version('1.0.0')] });
   assert.match(pages.get('packages/acme.math/1.0.0.html'), /<pre>vela package add acme\.math@1\.0\.0 /);
   assert.match(pages.get('packages/vela.core.http.html'), /<pre>include vela\.core\.http as http;<\/pre>/);
 });
