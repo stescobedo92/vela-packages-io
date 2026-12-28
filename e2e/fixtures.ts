@@ -40,3 +40,10 @@ export async function signIn(page: Page, login = 'ana'): Promise<void> {
   }
   await expect(page.getByRole('main').getByRole('button', { name: 'Sign in' })).toHaveCount(0);
 }
+
+/** The same account in another browser, which is the one of `request`. */
+export async function signInElsewhere(request: APIRequestContext, login = 'ana'): Promise<void> {
+  const headers = { Origin: 'http://localhost:4315', 'X-Vela-Request': '1' };
+  const answer = await request.post('/api/v1/auth/login', { headers, data: { login, password: PASSWORD } });
+  expect(answer.status()).toBe(200);
+}

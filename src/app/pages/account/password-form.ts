@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { AccountClient } from '../../core/api/account-client';
 import { Session } from '../../core/auth/session';
 import { passwordProblem } from '../../core/forms/rules';
@@ -29,7 +29,7 @@ import { TextField } from '../../shared/text-field';
         <button type="submit" class="btn" [disabled]="form.busy()" i18n>Change password</button>
         <span role="status">
           @if (saved()) {
-            <span class="success" i18n>Password changed</span>
+            <span class="success" i18n>Password changed. Every other browser was signed out.</span>
           }
         </span>
       </div>
@@ -39,6 +39,8 @@ import { TextField } from '../../shared/text-field';
 export class PasswordForm {
   private readonly account = inject(AccountClient);
   protected readonly session = inject(Session);
+  /** A new password ends the other sessions of the account. */
+  readonly changed = output<void>();
 
   protected readonly current = signal('');
   protected readonly next = signal('');
@@ -65,6 +67,7 @@ export class PasswordForm {
       this.next.set('');
       this.revokeKeys.set(true);
       this.saved.set(true);
+      this.changed.emit();
     });
   }
 }

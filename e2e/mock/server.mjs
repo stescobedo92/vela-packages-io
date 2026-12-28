@@ -30,7 +30,7 @@ function reset() {
     packages: gallery === 'full' ? fullGallery() : gallery === 'one' ? oneGallery() : [],
     users: initialUsers(),
     sessions: new Map(),
-    /** Whether people signed in so long ago that creating an API key needs the password again. */
+    /** Whether people signed in so long ago that some changes need the password again. */
     stale: false,
     keys: new Map(),
     invitations: [
@@ -142,7 +142,7 @@ async function api(request, url) {
   const route = `${method} ${path.join('/')}`;
   const raw = await readBody(request);
   const cookie = /vela_session=([\w-]+)/.exec(request.headers.cookie ?? '')?.[1];
-  const me = state.users.find((u) => u.handle === state.sessions.get(cookie));
+  const me = state.users.find((u) => u.handle === state.sessions.get(cookie)?.handle);
   const headers = {};
   const reply = (status, body) => ({ status, body, headers });
   const needUser = () => {
@@ -178,8 +178,21 @@ async function api(request, url) {
   const input = raw.length ? JSON.parse(raw.toString()) : null;
   const signIn = (user) => {
     const id = randomUUID();
-    state.sessions.set(id, user.handle);
+    state.sessions.set(id, { id: randomUUID(), handle: user.handle, createdAt: new Date().toISOString() });
     headers['Set-Cookie'] = `vela_session=${id}; Path=/; HttpOnly; SameSite=Strict`;
+  };
+  /** Like the registry: the other sessions end, and this one goes on with another cookie. */
+  const replaceSessions = () => {
+    const session = state.sessions.get(cookie);
+    for (const [key, { handle }] of state.sessions) if (handle === me.handle) state.sessions.delete(key);
+    const id = randomUUID();
+    state.sessions.set(id, session);
+    headers['Set-Cookie'] = `vela_session=${id}; Path=/; HttpOnly; SameSite=Strict`;
+  };
+  const confirmPassword = () => {
+    if (state.stale && !input.password) throw new Problem(403, 'password_required', 'Enter your password again.', { errors: { password: ['Enter your password again.'] } });
+    if (state.stale && input.password !== needUser().password) throw new Problem(400, 'invalid_credentials', 'Wrong password.', { errors: { password: ['Wrong password.'] } });
+    state.stale = false;
   };
 
   switch (route) {
@@ -226,17 +239,21 @@ async function api(request, url) {
       if (input.newPassword.length < 10) throw new Problem(400, 'weak_password', 'Use at least 10 characters.');
       me.password = input.newPassword;
       if (input.revokeApiKeys !== false) state.keys.delete(me.handle);
+      replaceSessions();
       return reply(204);
     case 'POST account/two-factor/setup':
       return reply(200, { secret: 'JBSWY3DPEHPK3PXP', otpauthUri: `otpauth://totp/Vela%20Packages:${needUser().handle}?secret=JBSWY3DPEHPK3PXP&issuer=Vela%20Packages` });
     case 'POST account/two-factor/enable':
+      confirmPassword();
       if (input.code !== CODE) throw new Problem(400, 'invalid_code', 'Wrong code.');
       needUser().twoFactorEnabled = true;
+      replaceSessions();
       return reply(200, { recoveryCodes: Array.from({ length: 8 }, (_, i) => `test-code-${i + 1}${i + 1}${i + 1}${i + 1}`) });
     case 'POST account/two-factor/disable':
       if (input.password !== needUser().password) throw new Problem(401, 'invalid_credentials', 'Wrong password.');
       if (input.code !== CODE) throw new Problem(400, 'invalid_code', 'Wrong code.');
       me.twoFactorEnabled = false;
+      replaceSessions();
       return reply(204);
     case 'GET account/packages': {
       const items = state.packages.filter((p) => p.owners.includes(needUser().handle)).map((p) => toSummary(p));
@@ -245,12 +262,15 @@ async function api(request, url) {
     case 'GET account/api-keys':
       return reply(200, state.keys.get(needUser().handle) ?? []);
     case 'POST account/api-keys': {
-      if (state.stale && !input.password) throw new Problem(403, 'password_required', 'Enter your password again.', { errors: { password: ['Enter your password again.'] } });
-      if (state.stale && input.password !== needUser().password) throw new Problem(400, 'invalid_credentials', 'Wrong password.', { errors: { password: ['Wrong password.'] } });
-      state.stale = false;
+      confirmPassword();
       const key = { id: randomUUID(), name: input.name, scopes: input.scopes, pattern: input.pattern, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + input.expiresInDays * 86_400_000).toISOString(), lastUsedAt: null };
       state.keys.set(needUser().handle, [key, ...(state.keys.get(me.handle) ?? [])]);
       return reply(201, { ...key, secret: `test_${randomUUID().replaceAll('-', '')}` });
+    }
+    case 'GET account/sessions': {
+      const { handle } = needUser();
+      const mine = [...state.sessions].filter(([, session]) => session.handle === handle).reverse();
+      return reply(200, mine.map(([key, { id, createdAt }]) => ({ id, createdAt, expiresAt: new Date(Date.parse(createdAt) + 30 * 86_400_000).toISOString(), current: key === cookie })));
     }
     case 'GET account/invitations':
       return reply(200, state.invitations.filter((i) => i.handle === needUser().handle).map(({ handle, ...i }) => i));
@@ -279,6 +299,14 @@ async function api(request, url) {
   }
   if (area === 'account' && id === 'api-keys' && method === 'DELETE') {
     state.keys.set(needUser().handle, (state.keys.get(me.handle) ?? []).filter((key) => key.id !== third));
+    return reply(204);
+  }
+  if (area === 'account' && id === 'sessions' && fourth === 'end' && method === 'POST') {
+    needUser();
+    confirmPassword();
+    const [key] = [...state.sessions].find(([, session]) => session.id === third && session.handle === me.handle) ?? [];
+    if (!key) throw new Problem(404, 'not_found', 'There is no such session.');
+    state.sessions.delete(key);
     return reply(204);
   }
   if (area === 'account' && id === 'invitations' && method === 'POST') {

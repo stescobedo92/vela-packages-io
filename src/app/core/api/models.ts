@@ -170,6 +170,15 @@ export interface NewApiKey {
   readonly password?: string;
 }
 
+/** One browser where somebody signed in to the account. */
+export interface AccountSession {
+  readonly id: string;
+  readonly createdAt: string;
+  readonly expiresAt: string;
+  /** Whether it is the one that asks. */
+  readonly current: boolean;
+}
+
 export interface TwoFactorSetup {
   readonly secret: string;
   readonly otpauthUri: string;

@@ -52,11 +52,11 @@
       </select>
     </div>
 
-    @if (askPassword()) {
+    @if (passwordAgain.asked()) {
       <app-text-field
         inputId="key-password" label="Password" i18n-label type="password" autocomplete="current-password"
         hint="Creating a key needs it when some minutes have passed since you signed in." i18n-hint
-        [(value)]="password" [error]="form.fields()['password']" />
+        [(value)]="passwordAgain.value" [error]="form.fields()['password']" />
     }
 
     <div class="form__actions">

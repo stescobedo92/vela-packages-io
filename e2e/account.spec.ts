@@ -1,4 +1,4 @@
-import { PASSWORD, expect, failRequests, signIn, test } from './fixtures';
+import { PASSWORD, expect, failRequests, signIn, signInElsewhere, test } from './fixtures';
 
 test.describe('register', () => {
   test.use({ allowed: /status of 409/ });
@@ -117,6 +117,84 @@ test('changing the password deletes the API keys unless the person refuses', asy
   await expect(page.getByRole('heading', { name: 'Laptop' })).toBeVisible();
   await change('sail-Harbor-42', 'sail-Harbor-43', false);
   await expect(page.getByText('You have no keys.')).toBeVisible();
+});
+
+test.describe('the sessions of an account', () => {
+  test.use({ allowed: /status of (400|403|404)/ });
+
+  test('can be closed one by one, with the password some time after signing in', async ({ page, request }) => {
+    await signInElsewhere(request);
+    await signIn(page);
+    await page.goto('/account');
+    const sessions = page.getByRole('list', { name: 'Where you are signed in' }).getByRole('listitem');
+    await expect(sessions).toHaveCount(2);
+    // Signing out of this browser is in the menu of the header.
+    await expect(sessions.filter({ hasText: 'This browser' }).getByRole('button')).toHaveCount(0);
+    const signOut = sessions.getByRole('button', { name: /^Sign out the browser of / });
+    const password = page.getByRole('textbox', { name: 'Password', exact: true });
+
+    await request.post('/test/stale');
+    await signOut.click();
+    await expect(password).toBeFocused();
+    await expect(password).toHaveAccessibleDescription(/Enter your password/);
+    await password.fill('not my password');
+    await page.getByRole('button', { name: 'Sign out that browser' }).click();
+    await expect(password).toHaveAccessibleDescription(/not correct/);
+    expect((await request.get('/api/v1/auth/me')).status()).toBe(200);
+
+    await password.fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign out that browser' }).click();
+    await expect(sessions).toHaveCount(1);
+    await expect(password).toHaveCount(0);
+    expect((await request.get('/api/v1/auth/me')).status()).toBe(401);
+  });
+
+  test('end elsewhere with a new password', async ({ page, request }) => {
+    await signInElsewhere(request);
+    await signIn(page);
+    await page.goto('/account');
+    const sessions = page.getByRole('list', { name: 'Where you are signed in' }).getByRole('listitem');
+    await expect(sessions).toHaveCount(2);
+    await page.getByRole('textbox', { name: 'Current password' }).fill(PASSWORD);
+    await page.getByRole('textbox', { name: 'New password' }).fill('sail-Harbor-42');
+    await page.getByRole('button', { name: 'Change password' }).click();
+    await expect(page.getByText('Every other browser was signed out.')).toBeVisible();
+    await expect(sessions).toHaveCount(1);
+    await expect(sessions).toContainText('This browser');
+  });
+
+  test('are not mentioned by a registry that cannot list them', async ({ page, request }) => {
+    await signIn(page);
+    await failRequests(request, { path: '/api/v1/account/sessions', status: 404, code: 'not_found', detail: 'Not found.' });
+    await page.goto('/account');
+    await expect(page.getByRole('heading', { name: 'Two-factor sign-in' })).toBeVisible();
+    await expect(page.getByText('Loading your sessions')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Where you are signed in' })).toHaveCount(0);
+  });
+});
+
+test.describe('two-factor sign-in some time after signing in', () => {
+  test.use({ allowed: /status of 403/ });
+
+  test('needs the password, and ends the other sessions', async ({ page, request }) => {
+    await signInElsewhere(request);
+    await signIn(page);
+    await page.goto('/account');
+    await request.post('/test/stale');
+    await page.getByRole('button', { name: 'Set up two-factor sign-in' }).click();
+    await page.getByLabel('Code that the app shows').fill('123 456');
+    const password = page.getByRole('textbox', { name: 'Password', exact: true });
+    await expect(password).toHaveCount(0);
+    await page.getByRole('button', { name: 'Turn on' }).click();
+    await expect(password).toBeFocused();
+    await expect(password).toHaveAccessibleDescription(/Enter your password/);
+    await page.getByRole('button', { name: 'Turn on' }).click();
+    await expect(page.getByText('Two-factor sign-in is on')).toHaveCount(0);
+    await password.fill(PASSWORD);
+    await page.getByRole('button', { name: 'Turn on' }).click();
+    await expect(page.getByText('Two-factor sign-in is on')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Where you are signed in' }).getByRole('listitem')).toHaveCount(1);
+  });
 });
 
 test('owners see the invitations of a package and can withdraw them', async ({ page }) => {
