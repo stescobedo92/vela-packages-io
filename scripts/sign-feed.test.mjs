@@ -110,15 +110,18 @@ async function check(files, { published, options = [], remote = false } = {}) {
   }
 }
 
-test('understands the signatures of the real registry tool', async (context) => {
-  const tuf = new URL('../registry/v3/tuf/', import.meta.url);
+/**
+ * The folder holds what the real tool wrote with keys that were deleted: init-trust, renew-trust and export-static of
+ * vela.core.app. The fingerprint is the one that the tool printed.
+ */
+test('understands the signatures of the real registry tool', async () => {
   const read = (change) => async (name) => {
-    const file = new URL(name, tuf);
+    const file = new URL(`signed-by-vela-registry/${name}`, import.meta.url);
     return existsSync(file) ? change(readFileSync(file, 'utf8'), name) : null;
   };
   const feed = await openFeed(read((text) => text));
-  if (!feed) return context.skip('the feed of this repository is not signed');
-  assert.match(feed.fingerprint, /^[0-9a-f]{64}$/);
+  assert.equal(feed.roots.length, 2);
+  assert.equal(feed.fingerprint, 'ab3a8481821f6c07f02f7bba5a9efe9d1a5bbed732937b76c7d8448314374d4a');
   const changed = read((text, name) => (name === 'targets.json' ? text.replace('"length":1', '"length":2') : text));
   await assert.rejects(openFeed(changed), /targets\.json is not signed by the targets key/);
 });
@@ -230,7 +233,9 @@ test('counts keys, not signatures', async () => {
 
 test('checks only the public roots while GitHub signs the rest', async () => {
   const roots = { 'v3/tuf/1.root.json': first, 'v3/tuf/2.root.json': second };
-  assert.ok((await check({ ...roots, 'v3/tuf/root.json': first }, { options: ['--only-roots'] })).ok);
+  for (const remote of [false, true]) {
+    assert.ok((await check({ ...roots, 'v3/tuf/root.json': first }, { remote, options: ['--only-roots'] })).ok);
+  }
   assert.ok((await check({}, { options: ['--only-roots'] })).ok, 'a feed that was never signed');
   const other = newKey();
   const third = signed(rootOf(3, rootKey, targetsKey), rootKey);
