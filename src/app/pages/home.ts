@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RegistryClient } from '../core/api/registry-client';
-import { isBundled } from '../core/bundled';
+import { BUNDLED_PREFIX, isBundled } from '../core/bundled';
 import { PACK, compatibleWith } from '../core/commands';
 import { SiteInfo } from '../core/site';
 import { load } from '../core/util/load';
@@ -47,6 +47,18 @@ export class Home {
     // The static feed has no dates to sort by, but it puts first what a project can install.
     () => this.client.search({ sort: this.info.hasServer ? 'updated' : 'relevance', prerelease: true, take: SMALL_GALLERY }),
   );
+  /** On the read-only site the modules of the compiler have their own list. */
+  protected readonly featured = computed(() => {
+    const items = this.recent.value()?.items;
+    return this.info.hasServer ? items : items?.filter(({ id }) => !isBundled(id));
+  });
+  /** Nothing to install, but their pages teach how to use them. */
+  private readonly bundled = load(
+    () => (this.info.hasServer ? undefined : true),
+    () => this.client.search({ q: `id:${BUNDLED_PREFIX}`, prerelease: true, take: Number.MAX_SAFE_INTEGER }),
+  );
+  // The search also finds other packages with this text inside their name, and the compiler does not vouch for those.
+  protected readonly modules = computed(() => this.bundled.value()?.items.filter(({ id }) => isBundled(id)) ?? []);
   protected readonly popular = load(
     () => (this.info.hasServer ? true : undefined),
     () => this.client.search({ sort: 'downloads', prerelease: true, take: 6 }),

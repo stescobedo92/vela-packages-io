@@ -49,7 +49,7 @@ test('the site shows the feed and hides what needs a server', async ({ page }) =
 
 test('a shared address opens the package and says that the feed is not signed', async ({ page }) => {
   const response = await page.goto(`${SITE}packages/${ID}/0.1.0`);
-  expect(response?.status(), 'Pages answers 404.html for addresses that only the app knows').toBe(404);
+  expect(response?.status(), 'every page has its own file').toBe(200);
   await expect(page.getByText(`vela package add ${ID}@0.1.0 --source ${FEED}`)).toBeVisible();
   await expect(page.getByText('This registry does not sign its packages')).toBeVisible();
   await expect(page.getByText('$env:VELA_ALLOW_UNSIGNED = "1"')).toBeVisible();

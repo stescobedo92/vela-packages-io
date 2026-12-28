@@ -25,3 +25,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build:vps
       - run: npm run test:e2e
+      - run: npm run build:pages
+      - run: npm run test:pages

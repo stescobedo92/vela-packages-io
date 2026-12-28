@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { TestFeed, answerFeed } from '../core/api/feed.testing';
 import { RegistryClient } from '../core/api/registry-client';
 import { StaticRegistryClient } from '../core/api/static-registry-client';
 import { APP_CONFIG } from '../core/config/app-config';
@@ -27,21 +28,23 @@ describe('static gallery', () => {
   const source = new URL('registry/v3/index.json', document.baseURI).href;
   let harness: RouterTestingHarness;
 
-  async function open(path: string, feed: object | null = FEED): Promise<HTMLElement> {
+  async function open(path: string, feed: TestFeed | null = FEED): Promise<HTMLElement> {
     harness = await RouterTestingHarness.create(path);
     harness.detectChanges();
     if (feed) answer(feed);
     return harness.routeNativeElement!;
   }
 
-  function answer(feed: object): void {
-    TestBed.inject(HttpTestingController).match(() => true).forEach((call) => call.flush(feed));
+  function answer(feed: TestFeed): void {
+    answerFeed(TestBed.inject(HttpTestingController), feed);
     harness.detectChanges();
   }
 
   const text = (page: HTMLElement, selector: string) => page.querySelector(selector)?.textContent?.trim();
 
-  beforeEach(() => {
+  beforeEach(configure);
+
+  function configure(): void {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -60,7 +63,7 @@ describe('static gallery', () => {
         { provide: RegistryClient, useClass: StaticRegistryClient },
       ],
     });
-  });
+  }
 
   describe('the front page', () => {
     it('shows commands that work, with a stable package that a project can install', async () => {
@@ -98,11 +101,22 @@ describe('static gallery', () => {
       expect(page.querySelector('.term-card__note')).toBeNull();
     });
 
-    it('lists first what a project can install, and does not offer to push', async () => {
+    it('lists what a project can install, and does not offer to push', async () => {
       const page = await open('');
-      expect([...page.querySelectorAll('.pkg-link')].map((link) => link.textContent)).toEqual(['acme.beta', 'vela.std.cli', 'vela.core.http']);
+      expect([...page.querySelectorAll('.pkg-link')].map((link) => link.textContent)).toEqual(['acme.beta', 'vela.std.cli']);
       expect(text(page, '.publish-banner')).toContain('pull request');
       expect(text(page, '.publish-banner')).not.toContain('vela package push');
+    });
+
+    it('links the documentation of the modules that the compiler contains', async () => {
+      const fake = { ...CORE, id: 'evil.vela.core.http' };
+      const page = await open('', { data: [...FEED.data, fake] });
+      const links = [...page.querySelectorAll('.modules a')].map((link) => link.getAttribute('href'));
+      expect(links).withContext('only its own modules, not a package with a similar name').toEqual(['/packages/vela.core.http']);
+      const without = { data: FEED.data.filter((item) => item !== CORE) };
+      TestBed.resetTestingModule();
+      configure();
+      expect((await open('', without)).querySelector('.modules')).toBeNull();
     });
   });
 

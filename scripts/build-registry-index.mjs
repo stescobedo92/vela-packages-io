@@ -1,18 +1,23 @@
 #!/usr/bin/env node
 /**
- * Writes registry/v3/query/packages.json, the file that the read-only gallery shows, from the archives under
- * registry/packages. It fails when the feed that the CLI installs from (written by export-registry.mjs) does not have
- * exactly those archives: the site must not offer a package that cannot be installed.
+ * Writes what the read-only gallery shows, from the archives under registry/packages: registry/v3/query/packages.json, with the
+ * newest version of each package, and registry/v3/query/packages/ID.json, with all its versions and READMEs. It fails when the
+ * feed that the CLI installs from (written by export-registry.mjs) does not have exactly those archives: the site must not
+ * offer a package that cannot be installed.
  *
  * Another registry folder can be given as the first argument.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openArchive, readmeOf } from '../src/app/core/archive/read-archive.ts';
 import { isFingerprint, isPackageId, isPackageVersion } from '../src/app/core/util/names.ts';
 import { isPrerelease, sortVersions } from '../src/app/core/util/semver.ts';
+import { summaryOf } from './summary.mjs';
+
+/** Every visitor downloads the list, so one package cannot fill it. The usual entry has 700 characters. */
+const MAX_CATALOG_ENTRY = 8192;
 
 const registry = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'registry'));
 const feed = join(registry, 'v3');
@@ -22,6 +27,7 @@ const packages = new Map();
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const list = (text) => (text ?? '').split(',').map((item) => item.trim()).filter(Boolean);
 const optional = (value) => value || undefined;
+const isDate = (value) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(value) && !Number.isNaN(Date.parse(value));
 
 const archives = readdirSync(join(registry, 'packages'), { recursive: true })
   .filter((name) => name.endsWith('.vpkg'))
@@ -44,6 +50,11 @@ for (const path of archives) {
     problems.push(`${at}: ${JSON.stringify(id)} ${JSON.stringify(version)} is not a valid package name and version`);
     continue;
   }
+  // The site has the pages packages/ID.html and packages/ID/VERSION.html, and Pages serves them without the ".html".
+  if (id.toLowerCase() === 'index' || /\.html$/i.test(id) || /\.html$/i.test(version)) {
+    problems.push(`${at}: ${id} ${version} would take the address of another page. Do not use the name "index" or the ending ".html".`);
+    continue;
+  }
   const expected = `registry/packages/${id}/${version}/${id}.${version}.vpkg`;
   if (at !== expected) {
     problems.push(`${at}: the archive says ${id} ${version}, so it must be ${expected}`);
@@ -58,7 +69,11 @@ for (const path of archives) {
 
   // An optional manifest.json next to the archive says what an archive cannot: {"listed": false, "publishedAt": "…"}.
   const beside = join(dirname(file), 'manifest.json');
-  const { listed = true, publishedAt } = existsSync(beside) ? json(beside) : {};
+  const { listed = true, publishedAt } = (existsSync(beside) && json(beside)) || {};
+  if (typeof listed !== 'boolean' || (publishedAt !== undefined && !isDate(publishedAt))) {
+    problems.push(`${at}: in the manifest.json next to it, "listed" must be true or false, and "publishedAt" a date such as "2026-12-22T00:00:00Z"`);
+    continue;
+  }
   const { dependencies } = json(join(exported, 'manifest.json'));
   const { project } = archive;
   const readme = readmeOf(archive);
@@ -107,9 +122,11 @@ for (const { name, versions } of search) {
   }
 }
 
-if (problems.length) {
-  for (const problem of problems) console.error(`${process.env.GITHUB_ACTIONS ? '::error::' : ''}${problem}`);
-  process.exit(1);
+const ids = new Map();
+for (const id of packages.keys()) {
+  const other = ids.get(id.toLowerCase());
+  if (other) problems.push(`registry/packages has ${other} and ${id}, which are the same package to the CLI and to the gallery`);
+  ids.set(id.toLowerCase(), id);
 }
 
 const data = [...packages].map(([id, unsorted]) => {
@@ -118,9 +135,29 @@ const data = [...packages].map(([id, unsorted]) => {
   const latest = visible.find((item) => !isPrerelease(item.version)) ?? visible[0] ?? versions[0];
   return { id, listed: visible.length > 0, latestVersion: latest.version, versions };
 });
-mkdirSync(join(feed, 'query'), { recursive: true });
+
+// Lists show one version of each package and no README, so they do not grow with every version that somebody publishes.
+const catalog = data.map(({ versions, ...item }) => {
+  const { version, listed, manifest } = versions.find((candidate) => candidate.version === item.latestVersion);
+  const { readme, releaseNotes, description, ...rest } = manifest;
+  const entry = { ...item, versions: [{ version, listed, manifest: { ...rest, summary: summaryOf(manifest) } }] };
+  if (JSON.stringify(entry, null, 2).length > MAX_CATALOG_ENTRY) {
+    problems.push(`${item.id} ${version}: the title, authors, tags, addresses and dependencies are too long for the list of packages`);
+  }
+  return entry;
+});
+
+if (problems.length) {
+  for (const problem of problems) console.error(`${process.env.GITHUB_ACTIONS ? '::error::' : ''}${problem}`);
+  process.exit(1);
+}
+
+const details = join(feed, 'query', 'packages');
+rmSync(details, { recursive: true, force: true });
+mkdirSync(details, { recursive: true });
+for (const item of data) writeFileSync(join(details, `${item.id.toLowerCase()}.json`), JSON.stringify(item));
 writeFileSync(
   join(feed, 'query', 'packages.json'),
-  `${JSON.stringify({ count: data.length, rootFingerprint, data }, null, 2)}\n`,
+  `${JSON.stringify({ count: catalog.length, rootFingerprint, data: catalog }, null, 2)}\n`,
 );
 console.log(`${data.length} package(s) in registry/v3/query/packages.json; the feed is ${signed ? 'signed' : 'NOT signed'}.`);

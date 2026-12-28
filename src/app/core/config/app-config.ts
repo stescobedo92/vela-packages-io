@@ -9,7 +9,10 @@ export type FeedKind = 'server' | 'static';
 
 export interface AppConfig {
   readonly feed: FeedKind;
-  /** URL of `packages.json`, relative to the site's base URL. Only used by the static feed. */
+  /**
+   * URL of `packages.json`, relative to the site's base URL. The folder `packages` next to it has a file for each package.
+   * Only used by the static feed.
+   */
   readonly staticFeedUrl: string;
 }
 

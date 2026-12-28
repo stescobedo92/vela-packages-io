@@ -34,6 +34,11 @@ npm run registry:index
 
 When the repository variable `REGISTRY_IMAGE` has the name of that image, the Pages workflow does this on its own.
 
+`registry:index` writes what the website shows: `registry/v3/query/packages.json`, with the newest version of each package, and
+one file for each package in `registry/v3/query/packages/`, with all its versions and READMEs. Git ignores that folder, because
+every build of the site writes it again. `npm run build:pages` also writes one HTML page for each package and version, so that
+search engines and chats see its name and summary, and `sitemap.xml`.
+
 ## Install from it
 
 The feed is signed. Trust its key once on each computer, and then add packages:

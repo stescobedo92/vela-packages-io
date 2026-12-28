@@ -14,7 +14,8 @@ const TYPES: Record<string, string> = {
 const PUBLISHED = 'https://stescobedo92.github.io';
 
 /**
- * Serves the built site as GitHub Pages does: below a folder, files only, and 404.html with status 404 for the rest.
+ * Serves the built site as GitHub Pages does: below a folder, `x.html` for the address `x` even when there is a folder `x`,
+ * and 404.html with status 404 for the rest.
  * The feed has the absolute addresses of the public site, so they are changed to this host while it answers.
  */
 export function servePages(site: string, folder: string, port: number): Promise<Server> {
@@ -22,7 +23,8 @@ export function servePages(site: string, folder: string, port: number): Promise<
   const server = createServer((request, response) => {
     const { pathname } = new URL(request.url ?? '/', origin);
     let file = pathname.startsWith(folder) ? normalize(join(site, decodeURIComponent(pathname.slice(folder.length)))) : '';
-    if (file && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (existsSync(`${file}.html`)) file += '.html';
+    else if (file && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
     const found = file.startsWith(site + sep) && existsSync(file);
     if (!found) file = join(site, '404.html');
     response.writeHead(found ? 200 : 404, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
