@@ -6,7 +6,9 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openFeed } from './feed-signatures.mjs';
+import { feedFiles, newKey, rootOf, signed, writeFiles } from './signed-feed.testing.mjs';
 
 const path = (name) => fileURLToPath(new URL(name, import.meta.url));
 const work = mkdtempSync(join(tmpdir(), 'vela-sign-'));
@@ -79,61 +81,118 @@ test('refuses a feed whose fingerprint is missing', { skip: process.platform ===
   assert.equal(targets(registry), 'old targets.json');
 });
 
-/** Starts a server with feeds, each one as {root: [version, days], targets: [version, days]}, and checks them. */
-async function withFeeds(feeds, run) {
+const rootKey = newKey();
+const targetsKey = newKey();
+const first = signed(rootOf(1, rootKey, targetsKey), rootKey);
+const second = signed(rootOf(2, rootKey, targetsKey), rootKey);
+const feedOf = (options) => feedFiles({ rootKey, targetsKey, roots: [first], ...options });
+
+/** Runs check-feed.mjs on files, against a server with `published`. A function answers instead of a server with files. */
+async function check(files, { published, options = [], remote = false } = {}) {
+  const folder = mkdtempSync(join(work, 'feed-'));
+  writeFiles(folder, { 'v3/packages/.keep': '', ...files });
   const server = createServer(({ url }, response) => {
-    const [, feed, name] = /^\/(\w+)\/tuf\/(\w+)\.json$/.exec(url);
-    if (feed === 'broken') return response.writeHead(503).end();
-    const document = feeds[feed]?.[name];
-    if (!document) return response.writeHead(404).end();
-    const [version, days] = document;
-    response.end(JSON.stringify({ signed: { version, expires: new Date(Date.now() + days * 86_400_000 + 60_000).toISOString() } }));
+    if (typeof published === 'function') return published(response);
+    const content = { ...(remote ? files : published) }[url.slice(1)];
+    response.writeHead(content === undefined ? 404 : 200).end(content);
   }).listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const address = (feed) => `http://127.0.0.1:${server.address().port}/${feed}/`;
-  const check = async (feed, published, ...options) => {
-    const args = [path('check-feed.mjs'), '--feed', address(feed), ...(published ? ['--published', address(published)] : []), ...options];
-    const child = spawn(process.execPath, args);
+  try {
+    const site = `http://127.0.0.1:${server.address().port}/v3/`;
+    const args = ['--feed', remote ? site : `${pathToFileURL(folder)}/v3/`, ...(published ? ['--published', site] : []), ...options];
+    const child = spawn(process.execPath, [path('check-feed.mjs'), ...args]);
     let output = '';
     for (const stream of [child.stdout, child.stderr]) stream.on('data', (chunk) => (output += chunk));
     const [status] = await once(child, 'close');
-    return { status, output };
-  };
-  try {
-    await run(check);
+    return { ok: status === 0, errors: output.split('\n').filter((line) => line.startsWith('::error::')).join('\n'), output };
   } finally {
     server.close();
   }
 }
 
-test('looks at the dates of a feed', () =>
-  withFeeds({ feed: { root: [1, 40], targets: [7, 40] } }, async (check) => {
-    assert.equal((await check('feed', null, '--root-days', '40', '--targets-days', '40')).status, 0);
-    const { status, output } = await check('feed', null, '--root-days', '90', '--targets-days', '75');
-    assert.equal(status, 1);
-    assert.match(output, /::error::root\.json expires in 40 days and must have at least 90[^]*::error::targets\.json expires in 40 days/);
-    const missing = await check('nothing');
-    assert.equal(missing.status, 1);
-    assert.match(missing.output, /::error::The feed has no root\.json/);
-    assert.match((await check('broken')).output, /::error::.*answered HTTP 503/);
-  }));
+test('understands the signatures of the real registry tool', async () => {
+  const tuf = new URL('../registry/v3/tuf/', import.meta.url);
+  const read = (change) => async (name) => {
+    const file = new URL(name, tuf);
+    return existsSync(file) ? change(readFileSync(file, 'utf8'), name) : null;
+  };
+  assert.match((await openFeed(read((text) => text))).fingerprint, /^[0-9a-f]{64}$/);
+  const changed = read((text, name) => (name === 'targets.json' ? text.replace('"length":1', '"length":2') : text));
+  await assert.rejects(openFeed(changed), /targets\.json is not signed by the targets key/);
+});
 
-test('refuses a feed that clients of the published one would refuse', () =>
-  withFeeds({
-    published: { root: [2, 300], targets: [7, 80] },
-    newer: { root: [2, 300], targets: [8, 90] },
-    older: { root: [2, 300], targets: [6, 60] },
-    forgotten: { root: [1, 300], targets: [8, 90] },
-    expired: { root: [2, 300], targets: [8, -1] },
-  }, async (check) => {
-    for (const feed of ['published', 'newer']) assert.equal((await check(feed, 'published')).status, 0, feed);
-    assert.match((await check('older', 'published')).output, /::error::targets\.json has version 6, but version 7 is published/);
-    assert.match((await check('forgotten', 'published')).output, /::error::root\.json has version 1, but version 2 is published/);
-    for (const feed of ['older', 'forgotten', 'expired', 'unsigned']) assert.equal((await check(feed, 'published')).status, 1, feed);
-    assert.equal((await check('unsigned', 'unsigned')).status, 0, 'a feed that was never signed');
-    assert.equal((await check('newer', 'unsigned')).status, 0, 'the first signature');
-    assert.equal((await check('newer', 'broken')).status, 1, 'the published feed cannot be read');
-  }));
+test('looks at the dates of a feed, in files and on a site', async () => {
+  const feed = feedOf({ roots: [signed(rootOf(1, rootKey, targetsKey, 40), rootKey)], days: 40 });
+  for (const remote of [false, true]) {
+    assert.ok((await check(feed, { remote, options: ['--root-days', '40', '--targets-days', '40'] })).ok);
+    const { ok, errors } = await check(feed, { remote, options: ['--root-days', '90', '--targets-days', '75'] });
+    assert.ok(!ok);
+    assert.match(errors, /root\.json expires in 40 days and must have at least 90[^]*targets\.json expires in 40 days/);
+  }
+  assert.ok((await check(feedOf({ days: 1 }))).ok);
+  assert.match((await check(feedOf({ days: 0 }))).errors, /targets\.json expires in 0 days and must have at least 1/);
+  const ending = feedOf({ roots: [signed(rootOf(1, rootKey, targetsKey, 0), rootKey)] });
+  assert.match((await check(ending)).errors, /root\.json expires in 0 days and must have at least 1/);
+});
+
+test('refuses a feed that does not agree with its signatures', async () => {
+  const other = newKey();
+  const feed = feedOf({ roots: [first, second] });
+  assert.equal((await check(feed)).errors, '');
+  for (const [files, message] of [
+    [{}, /The feed is not signed\./],
+    [{ ...feed, 'v3/tuf/targets.json': undefined }, /targets\.json is missing/],
+    [{ ...feed, 'v3/tuf/targets.json': '{' }, /targets\.json cannot be read/],
+    [{ ...feed, 'v3/tuf/targets.json': '{"signed":{},"signatures":7}' }, /The signature of targets\.json cannot be read/],
+    [{ ...feed, 'v3/tuf/1.root.json': undefined }, /root\.json is not the newest root/],
+    [{ ...feed, 'v3/tuf/root.json': first }, /root\.json is not the newest root, 2\.root\.json/],
+    [{ ...feed, 'v3/tuf/2.root.json': first }, /2\.root\.json has version 1/],
+    [feedOf({ roots: [first, signed(rootOf(2, other, targetsKey), other)] }), /2\.root\.json is not signed by the root key of root 1/],
+    [feedOf({ roots: [first, signed(rootOf(2, other, targetsKey), rootKey)] }), /2\.root\.json is not signed by the root key of root 2/],
+    [feedOf({ targetsKey: other }), /targets\.json is not signed by the targets key of root 1/],
+    [{ ...feed, 'feed.json': '{"rootFingerprint":null}' }, /feed\.json does not have the fingerprint/],
+    [{ ...feed, 'v3/packages/a/1.0.0/package.vlpkg': 'other' }, /a\/1\.0\.0\/package\.vlpkg is not the archive that was signed/],
+    [{ ...feed, 'v3/packages/a/1.0.0/package.vlpkg': undefined }, /a\/1\.0\.0\/package\.vlpkg is signed, but it is not in the feed/],
+    [{ ...feed, 'v3/packages/b/1.0.0/package.vlpkg': 'new' }, /b\/1\.0\.0\/package\.vlpkg is not the archive that was signed/],
+  ]) {
+    const present = Object.fromEntries(Object.entries(files).filter(([, content]) => content !== undefined));
+    const { ok, errors } = await check(present);
+    assert.match(errors, message);
+    assert.ok(!ok);
+  }
+});
+
+test('refuses a feed that cannot take the place of the published one', async () => {
+  const published = feedOf({ roots: [first, second], version: 7 });
+  const again = (options) => feedOf({ roots: [first, second], version: 7, ...options });
+  for (const [files, message] of [
+    [published, null],
+    [again({ version: 8 }), null],
+    [again({ version: 8, roots: [first, second, signed(rootOf(3, rootKey, targetsKey), rootKey)] }), null],
+    [again({ version: 6 }), /targets\.json has version 6, but version 7 is published/],
+    [again({ archive: 'other' }), /targets\.json is not the published one, but both have version 7/],
+    [again({ version: 8, roots: [first] }), /2\.root\.json is not the published one/],
+    [again({ version: 8, roots: [signed(rootOf(1, rootKey, targetsKey, 299), rootKey), second] }), /1\.root\.json is not the published one/],
+    [{}, /The feed is not signed\./],
+  ]) {
+    const { ok, errors } = await check(files, { published });
+    if (message) assert.match(errors, message);
+    else assert.equal(errors, '');
+    assert.equal(ok, !message);
+  }
+});
+
+test('knows when there is no published feed to compare with', async () => {
+  const broken = { ...feedOf({ version: 9 }), 'v3/tuf/root.json': 'nonsense' };
+  assert.ok((await check({}, { published: {} })).ok, 'it was never signed');
+  assert.ok((await check(feedOf(), { published: {} })).ok, 'the first signature');
+  const repaired = await check(feedOf(), { published: broken });
+  assert.ok(repaired.ok, 'no client could accept the published one');
+  assert.match(repaired.output, /::warning::No client accepts the published feed/);
+  const { ok, errors } = await check(feedOf(), { published: (response) => response.writeHead(503).end() });
+  assert.ok(!ok, 'the site does not answer');
+  assert.match(errors, /answered HTTP 503/);
+});
 
 test('refuses a change of what is already published', () => {
   const folder = mkdtempSync(join(work, 'git-'));
@@ -147,7 +206,7 @@ test('refuses a change of what is already published', () => {
     git('add', '--all');
     return git('write-tree');
   };
-  const check = (before, after) => spawnSync(process.execPath, [path('check-unchanged.mjs'), before, after], { cwd: folder, encoding: 'utf8' });
+  const check = (...args) => spawnSync(process.execPath, [path('check-unchanged.mjs'), ...args], { cwd: folder, encoding: 'utf8' });
   git('init', '--quiet');
   put('registry/packages/a/1.0.0/a.1.0.0.vpkg', 'one');
   put('registry/v3/tuf/1.root.json', 'root');
@@ -159,6 +218,9 @@ test('refuses a change of what is already published', () => {
   put('registry/v3/tuf/targets.json', 'new list');
   const added = tree();
   assert.equal(check(published, added).status, 0);
+  const outside = check(published, added, '--fork');
+  assert.equal(outside.status, 1);
+  assert.deepEqual(outside.stdout.match(/registry\/\S+(?= is generated)/g), ['registry/v3/tuf/2.root.json', 'registry/v3/tuf/targets.json']);
 
   put('registry/packages/a/1.1.0/a.1.1.0.vpkg', 'two');
   put('registry/v3/tuf/1.root.json', 'forged root');

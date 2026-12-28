@@ -40,10 +40,12 @@ jobs:
       # A maintainer can still merge it, for example to take down a package that must not be installed.
       - name: Check that nothing published changes
         if: github.event_name == 'pull_request'
-        run: node scripts/check-unchanged.mjs HEAD^1 HEAD
+        env:
+          FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository && '--fork' || '' }}
+        run: node scripts/check-unchanged.mjs HEAD^1 HEAD $FORK
 
       # While a maintainer signs by hand, the feed in the repository is the one that is published. The author of a pull request
-      # from a fork cannot sign it, so there it is not checked.
+      # from a fork cannot sign it, and the step above does not let them change it.
       - name: Check the feed that a maintainer signed
         if: >-
           vars.PAGES_SIGNING != 'true'

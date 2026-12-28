@@ -18,8 +18,9 @@ registry/
 2. Copy the file to `registry/packages/{id}/{version}/`. The name, version, summary, license and README come from the archive.
 3. Open a pull request. A published version never changes: raise the version for every change.
 
-The checks of the pull request build the feed with your archive, so you need neither the registry tool nor a key. After a
-maintainer merges it, the feed is signed, by GitHub or by hand, and the package is published.
+The checks of the pull request build the feed with your archive, so you need neither the registry tool nor a key. Leave
+`registry/v3` and `registry/feed.json` as they are. After a maintainer merges it, the feed is signed, by GitHub or by hand, and
+the package is published.
 
 An optional `manifest.json` next to the archive hides a version from searches or gives its date:
 `{"listed": false, "publishedAt": "2026-12-22T00:00:00Z"}`.
@@ -78,8 +79,8 @@ has to sign by hand, and a computer that trusts the feed needs no change. Only t
 From then on, **what is merged into `master` is signed and published**, so protect that branch and review each archive. A pull
 request that changes a published archive or a public root fails *Validate package upload*: do not merge it unless you know why.
 
-To stop, sign by hand and commit the result before you delete the variable. The feed of the repository is older than the
-published one, and a computer refuses to go back, so the site is not published until you do it.
+To stop, delete the variable first, and then sign by hand and commit the result. Until that commit the site is not published again
+and keeps its last feed, because the feed of the repository is older and a computer refuses to go back.
 
 If the key leaks, run `vela-registry renew-trust --dir ../pages-trust --new-targets-key`, change the secret and commit
 the new root as described below: clients then refuse the old key.
@@ -107,6 +108,13 @@ cp ../pages-trust/keys/*.root.json registry/v3/tuf/
 
 Keep the old roots, because a computer that trusts one of them follows the next ones to the newest. Put the new fingerprint, which
 the command prints, in "Install from it". If you sign by hand, export again too. Then commit everything together.
+
+### What is checked before the site is published
+
+`scripts/check-feed.mjs` checks the signatures as the CLI does, their dates, the hash of each archive, and that the feed can take the
+place of the published one. When it fails, the site stays as it was. A copy of this repository that publishes its own site has no
+key for this feed: remove `registry/v3/tuf` there, export without a signature, or make other keys, before the first time that it
+is published.
 
 ### When the signature is not renewed
 
