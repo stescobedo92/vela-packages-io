@@ -135,6 +135,17 @@ describe('static gallery', () => {
       expect(await command('packages/acme.beta')).toBe(`vela package add acme.beta@0.1.0-beta --source ${source}`);
     });
 
+    it('shows the reference of a module without a file to download', async () => {
+      const published = version('0.13.0', { downloadUrl: '../packages/a.vpkg', sha256: 'ab12', size: 10 });
+      const core = { ...CORE, versions: [version('0.14.0'), published] };
+      const headings = (page: HTMLElement) => [...page.querySelectorAll('aside h2')].map((heading) => heading.textContent);
+
+      expect(headings(await open('packages/vela.core.http', { ...FEED, data: [core] }))).toEqual(['About']);
+      TestBed.resetTestingModule();
+      configure();
+      expect(headings(await open('packages/vela.core.http/0.13.0', { ...FEED, data: [core] }))).toEqual(['About', 'File']);
+    });
+
     for (const path of ['packages/vela.core.http', 'packages/vela.core.http/0.13.0']) {
       it(`says that a module of the compiler needs no installation: ${path}`, async () => {
         const page = await open(path);

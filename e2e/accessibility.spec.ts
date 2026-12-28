@@ -70,6 +70,8 @@ test('the header has room for the search box at every width', async ({ page }) =
 
 test('the first Tab offers to skip to the content, and a new page is announced', async ({ page }) => {
   await page.goto('/docs');
+  // The link exists when the app runs, and before that the key does nothing.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: /Skip to/ });
   await expect(skip).toBeFocused();

@@ -1,18 +1,14 @@
 name: Validate package upload
 
-# Runs when packages are added under registry/packages/. It fails when an archive is not real, is in the wrong folder or cannot
-# be installed. The Deploy GitHub Pages workflow publishes the site.
+# It fails when an archive is not real, is in the wrong folder or cannot be installed. The Deploy GitHub Pages workflow publishes
+# the site. It runs for every pull request, because a check that the branch requires must always answer.
 on:
   pull_request:
-    paths:
-      - 'registry/**'
-      - 'scripts/*.mjs'
-      - '.github/actions/vela-registry/**'
   push:
     branches: [master, main]
     paths:
       - 'registry/**'
-  # Two days after the monthly signature of the deploy workflow. See "When the signature is not renewed" in registry/README.md.
+  # Once a month. See "When the signature is not renewed" in registry/README.md.
   schedule:
     - cron: '41 5 3 * *'
   workflow_dispatch:
@@ -35,7 +31,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      # A maintainer can still merge it, for example to take down a package that must not be installed.
+      # To take down a package that must not be installed, a maintainer who can go past the rules of the branch merges it.
       - name: Check that nothing published changes
         if: github.event_name == 'pull_request'
         env:
@@ -75,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: write # to keep the monthly runs on
+      actions: write # to keep the scheduled runs on
       issues: write # to say that something failed
     env:
       GH_TOKEN: ${{ github.token }}
@@ -86,7 +82,7 @@ jobs:
 
       # GitHub stops the scheduled runs of a public repository that has no activity for 60 days. Enabling them again should start
       # the count again; GitHub does not document it. What a maintainer disabled stays disabled.
-      - name: Keep the monthly runs on
+      - name: Keep the scheduled runs on
         run: |
           for file in deploy-github-pages.yml publish-package.yml; do
             workflow="repos/$GITHUB_REPOSITORY/actions/workflows/$file"
@@ -95,8 +91,7 @@ jobs:
             [ "$state" = disabled_manually ] || gh api --method PUT "$workflow/enable"
           done
 
-      # A signature that GitHub renewed on the first day of the month has almost 90 days. The root lasts a year and only a
-      # maintainer can renew it.
+      # GitHub renews the signature every day, so it has almost 90 days. The root lasts a year and only a maintainer can renew it.
       - name: Check the feed on the site
         if: ${{ !cancelled() }}
         env:
