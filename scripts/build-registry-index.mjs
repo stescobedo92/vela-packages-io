@@ -14,6 +14,10 @@ import { fileURLToPath } from 'node:url';
 import { openArchive, readmeOf } from '../src/app/core/archive/read-archive.ts';
 import { isFingerprint, isPackageId, isPackageVersion } from '../src/app/core/util/names.ts';
 import { isPrerelease, sortVersions } from '../src/app/core/util/semver.ts';
+import { summaryOf } from './summary.mjs';
+
+/** Every visitor downloads the list, so one package cannot fill it. The usual entry has 500 characters. */
+const MAX_CATALOG_ENTRY = 8192;
 
 const registry = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'registry'));
 const feed = join(registry, 'v3');
@@ -45,6 +49,11 @@ for (const path of archives) {
     problems.push(`${at}: ${JSON.stringify(id)} ${JSON.stringify(version)} is not a valid package name and version`);
     continue;
   }
+  // The site has the pages packages/ID.html and packages/ID/VERSION.html, and Pages serves them without the ".html".
+  if (id.toLowerCase() === 'index' || /\.html$/i.test(id) || /\.html$/i.test(version)) {
+    problems.push(`${at}: ${id} ${version} would take the address of another page. Do not use the name "index" or the ending ".html".`);
+    continue;
+  }
   const expected = `registry/packages/${id}/${version}/${id}.${version}.vpkg`;
   if (at !== expected) {
     problems.push(`${at}: the archive says ${id} ${version}, so it must be ${expected}`);
@@ -60,6 +69,10 @@ for (const path of archives) {
   // An optional manifest.json next to the archive says what an archive cannot: {"listed": false, "publishedAt": "…"}.
   const beside = join(dirname(file), 'manifest.json');
   const { listed = true, publishedAt } = existsSync(beside) ? json(beside) : {};
+  if (typeof listed !== 'boolean' || (publishedAt !== undefined && !(typeof publishedAt === 'string' && Date.parse(publishedAt)))) {
+    problems.push(`${at}: in the manifest.json next to it, "listed" must be true or false, and "publishedAt" a date in quotes`);
+    continue;
+  }
   const { dependencies } = json(join(exported, 'manifest.json'));
   const { project } = archive;
   const readme = readmeOf(archive);
@@ -115,11 +128,6 @@ for (const id of packages.keys()) {
   ids.set(id.toLowerCase(), id);
 }
 
-if (problems.length) {
-  for (const problem of problems) console.error(`${process.env.GITHUB_ACTIONS ? '::error::' : ''}${problem}`);
-  process.exit(1);
-}
-
 const data = [...packages].map(([id, unsorted]) => {
   const versions = sortVersions(unsorted);
   const visible = versions.filter((item) => item.listed);
@@ -130,9 +138,18 @@ const data = [...packages].map(([id, unsorted]) => {
 // Lists show one version of each package and no README, so they do not grow with every version that somebody publishes.
 const catalog = data.map(({ versions, ...item }) => {
   const { version, listed, manifest } = versions.find((candidate) => candidate.version === item.latestVersion);
-  const { readme, releaseNotes, description, ...summary } = manifest;
-  return { ...item, versions: [{ version, listed, manifest: { ...summary, summary: manifest.summary ?? description } }] };
+  const { readme, releaseNotes, description, ...rest } = manifest;
+  const entry = { ...item, versions: [{ version, listed, manifest: { ...rest, summary: summaryOf(manifest) } }] };
+  if (JSON.stringify(entry).length > MAX_CATALOG_ENTRY) {
+    problems.push(`${item.id} ${version}: the title, authors, tags, addresses and dependencies are too long for the list of packages`);
+  }
+  return entry;
 });
+
+if (problems.length) {
+  for (const problem of problems) console.error(`${process.env.GITHUB_ACTIONS ? '::error::' : ''}${problem}`);
+  process.exit(1);
+}
 
 const details = join(feed, 'query', 'packages');
 rmSync(details, { recursive: true, force: true });

@@ -5,6 +5,7 @@
 import { isBundled, includeLine } from '../src/app/core/bundled.ts';
 import { commandsFor, compatibleWith } from '../src/app/core/commands.ts';
 import { isPrerelease } from '../src/app/core/util/semver.ts';
+import { summaryOf } from './summary.mjs';
 
 const SITE = 'Vela Packages';
 const CATALOG = 'registry/v3/query/packages.json';
@@ -29,10 +30,12 @@ export function* pagesOf(app, site, packages) {
   yield page('upload', 'Publish a package', { description: 'How to publish a package for the Vela programming language.' });
 
   const commands = commandsFor(new URL('registry/v3/index.json', site).href);
-  for (const { id, latestVersion, versions } of packages) {
-    const canonical = `packages/${id.toLowerCase()}`;
+  for (const { id: written, latestVersion, versions } of packages) {
+    // The app shows ids in lowercase, and its addresses have them so.
+    const id = written.toLowerCase();
+    const canonical = `packages/${id}`;
     for (const { version, listed, manifest } of versions) {
-      const summary = manifest.summary ?? manifest.description;
+      const summary = summaryOf(manifest);
       const range = version === latestVersion && listed && !isPrerelease(version) ? compatibleWith(version) : version;
       const options = {
         canonical,
@@ -64,7 +67,7 @@ export function sitemapOf(site, packages) {
 function render(app, { address, title, description, listed = true, data, body = '' }) {
   const fullTitle = title ? `${title} | ${SITE}` : SITE;
   const [, usual] = /<meta name="description" content="([^"]*)"/.exec(app) ?? [];
-  const summary = description ? escape(description.replace(/\s+/g, ' ').trim()) : usual;
+  const summary = description ? escape(description) : usual;
   const head = [
     `<link rel="canonical" href="${escape(address)}">`,
     ...(listed ? [] : ['<meta name="robots" content="noindex">']),

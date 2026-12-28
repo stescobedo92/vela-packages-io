@@ -54,7 +54,7 @@ test('goes on to the other rules when the name and the version are valid', async
 /** Runs the script on a registry whose installable feed has the same archives, as export-registry.mjs leaves it. */
 async function complete(manifests, registry = join(mkdtempSync(join(work, 'case-')), 'registry')) {
   const feed = join(registry, 'v3');
-  for (const { name, version, listed = true, ...project } of manifests) {
+  for (const { name, version, beside = {}, ...project } of manifests) {
     const table = Object.entries(project).map(([key, value]) => `${key} = ${JSON.stringify(value)}\n`);
     const archive = await zip({
       'vpkg.json': JSON.stringify({ name, version }),
@@ -66,7 +66,7 @@ async function complete(manifests, registry = join(mkdtempSync(join(work, 'case-
     const exported = join(feed, 'packages', name, version);
     for (const folder of [source, exported]) mkdirSync(folder, { recursive: true });
     writeFileSync(join(source, `${name}.${version}.vpkg`), bytes);
-    writeFileSync(join(source, 'manifest.json'), JSON.stringify({ listed }));
+    writeFileSync(join(source, 'manifest.json'), JSON.stringify(beside));
     writeFileSync(join(exported, 'package.vlpkg'), bytes);
     writeFileSync(join(exported, 'manifest.json'), JSON.stringify({ dependencies: [] }));
   }
@@ -99,7 +99,7 @@ test('writes a short list, and one file for each package with all its versions',
 });
 
 test('says that a package without listed versions is not listed', async () => {
-  const { read } = await complete([{ name: 'acme.math', version: '1.0.0', listed: false }]);
+  const { read } = await complete([{ name: 'acme.math', version: '1.0.0', beside: { listed: false } }]);
   assert.equal(read('packages.json').data[0].listed, false);
   assert.equal(read('packages/acme.math.json').versions[0].listed, false);
 });
@@ -118,4 +118,35 @@ test('refuses two packages that share an address', async (context) => {
   if (readdirSync(join(registry, 'packages')).length === 1) return context.skip('the disk does not tell apart the two folders');
   assert.equal(status, 1);
   assert.match(stderr, /registry\/packages has Acme\.Math and acme\.math, which are the same package/);
+});
+
+for (const manifest of [
+  { name: 'index', version: '1.0.0' },
+  { name: 'acme.math.html', version: '1.0.0' },
+  { name: 'acme.math', version: '1.0.0.HTML' },
+]) {
+  test(`refuses ${manifest.name} ${manifest.version}, whose page has the address of another one`, async () => {
+    const { status, stderr } = await complete([manifest]);
+    assert.equal(status, 1);
+    assert.match(stderr, /would take the address of another page/);
+  });
+}
+
+for (const beside of [{ listed: 'no' }, { publishedAt: 1766361600 }, { publishedAt: 'yesterday' }]) {
+  test(`refuses ${JSON.stringify(beside)} next to an archive`, async () => {
+    const { status, stderr } = await complete([{ name: 'acme.math', version: '1.0.0', beside }]);
+    assert.equal(status, 1);
+    assert.match(stderr, /"listed" must be true or false, and "publishedAt" a date in quotes/);
+  });
+}
+
+test('one package cannot fill the list that every visitor downloads', async () => {
+  const long = await complete([{ name: 'acme.math', version: '1.0.0', summary: '  ', description: `Sums ${'and more '.repeat(9000)}` }]);
+  const { summary } = long.read('packages.json').data[0].versions[0].manifest;
+  assert.equal(summary.length, 300);
+  assert.match(summary, /^Sums and more .*…$/);
+
+  const { status, stderr } = await complete([{ name: 'acme.math', version: '1.0.0', title: 'Sums '.repeat(9000) }]);
+  assert.equal(status, 1);
+  assert.match(stderr, /acme\.math 1\.0\.0: the title, .* are too long for the list/);
 });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { detailOf, pagesOf, sitemapOf } from './pages-html.mjs';
+import { summaryOf } from './summary.mjs';
 
 const SITE = 'https://packages.example.test/gallery/';
 const APP = `<!doctype html><html lang="en"><head><title>Vela Packages</title>
@@ -22,10 +23,10 @@ test('writes one file for each address', () => {
 test('says what each page is without running the app', () => {
   const pages = write(math);
   const latest = pages.get('packages/acme.math.html');
-  assert.equal(read(latest, /<title>([^<]*)/), 'Acme.Math 1.2.0 | Vela Packages');
+  assert.equal(read(latest, /<title>([^<]*)/), 'acme.math 1.2.0 | Vela Packages');
   assert.equal(read(latest, /<meta name="description" content="([^"]*)"/), 'Sums');
-  assert.equal(read(latest, /<meta property="og:title" content="([^"]*)"/), 'Acme.Math 1.2.0');
-  assert.match(latest, /<noscript><h1>Acme\.Math 1\.2\.0<\/h1><p>Sums<\/p><pre>vela package add &quot;Acme\.Math@\^1\.2\.0&quot; --source https:\/\/packages\.example\.test\/gallery\/registry\/v3\/index\.json<\/pre>/);
+  assert.equal(read(latest, /<meta property="og:title" content="([^"]*)"/), 'acme.math 1.2.0');
+  assert.match(latest, /<noscript><h1>acme\.math 1\.2\.0<\/h1><p>Sums<\/p><pre>vela package add &quot;acme\.math@\^1\.2\.0&quot; --source https:\/\/packages\.example\.test\/gallery\/registry\/v3\/index\.json<\/pre>/);
 
   const home = pages.get('index.html');
   assert.equal(read(home, /<title>([^<]*)/), 'Vela Packages');
@@ -41,7 +42,7 @@ test('sends the versions of a package to one address in search engines', () => {
 
 test('an old version installs that version, and a module of the compiler installs nothing', () => {
   const pages = write(math, { id: 'vela.core.http', listed: true, latestVersion: '1.0.0', versions: [version('1.0.0')] });
-  assert.match(pages.get('packages/acme.math/1.0.0.html'), /<pre>vela package add Acme\.Math@1\.0\.0 /);
+  assert.match(pages.get('packages/acme.math/1.0.0.html'), /<pre>vela package add acme\.math@1\.0\.0 /);
   assert.match(pages.get('packages/vela.core.http.html'), /<pre>include vela\.core\.http as http;<\/pre>/);
 });
 
@@ -51,6 +52,13 @@ test('a package cannot write HTML in the site', () => {
   assert.ok(!html.includes('<script'));
   assert.equal(html.match(/<noscript>/g).length, 1);
   assert.equal(read(html, /<meta name="description" content="([^"]*)"/), '&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;noscript&gt;&#39; $&amp; $1 $`');
+});
+
+test('a long or empty text gives a short summary', () => {
+  assert.equal(summaryOf({ summary: ' ', description: 'Sums\n  and more' }), 'Sums and more');
+  assert.equal(summaryOf({ summary: ' ' }), undefined);
+  assert.equal(summaryOf({ summary: 'a'.repeat(300) }), 'a'.repeat(300));
+  assert.equal(summaryOf({ summary: `${'a'.repeat(298)}😀😀` }), `${'a'.repeat(298)}…`);
 });
 
 test('search engines do not keep a version that its author withdrew', () => {
