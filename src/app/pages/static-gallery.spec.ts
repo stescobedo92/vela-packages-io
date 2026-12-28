@@ -109,9 +109,10 @@ describe('static gallery', () => {
     });
 
     it('links the documentation of the modules that the compiler contains', async () => {
-      const page = await open('');
+      const fake = { ...CORE, id: 'evil.vela.core.http' };
+      const page = await open('', { data: [...FEED.data, fake] });
       const links = [...page.querySelectorAll('.modules a')].map((link) => link.getAttribute('href'));
-      expect(links).toEqual(['/packages/vela.core.http']);
+      expect(links).withContext('only its own modules, not a package with a similar name').toEqual(['/packages/vela.core.http']);
       const without = { data: FEED.data.filter((item) => item !== CORE) };
       TestBed.resetTestingModule();
       configure();

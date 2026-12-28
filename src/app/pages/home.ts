@@ -53,10 +53,12 @@ export class Home {
     return this.info.hasServer ? items : items?.filter(({ id }) => !isBundled(id));
   });
   /** Nothing to install, but their pages teach how to use them. */
-  protected readonly modules = load(
+  private readonly bundled = load(
     () => (this.info.hasServer ? undefined : true),
     () => this.client.search({ q: `id:${BUNDLED_PREFIX}`, prerelease: true, take: Number.MAX_SAFE_INTEGER }),
   );
+  // The search also finds other packages with this text inside their name, and the compiler does not vouch for those.
+  protected readonly modules = computed(() => this.bundled.value()?.items.filter(({ id }) => isBundled(id)) ?? []);
   protected readonly popular = load(
     () => (this.info.hasServer ? true : undefined),
     () => this.client.search({ sort: 'downloads', prerelease: true, take: 6 }),

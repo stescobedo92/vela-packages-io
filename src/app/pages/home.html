@@ -151,26 +151,24 @@
       }
     </div>
 
-    @if (modules.value()?.items; as items) {
-      @if (items.length) {
-        <section class="section modules" aria-labelledby="modules-title">
-          <div class="section__head">
-            <div class="head-title">
-              <span class="head-badge"><app-icon name="verified" /></span>
-              <h2 id="modules-title" i18n>Included in Vela</h2>
-            </div>
+    @if (modules().length) {
+      <section class="section modules" aria-labelledby="modules-title">
+        <div class="section__head">
+          <div class="head-title">
+            <span class="head-badge"><app-icon name="verified" /></span>
+            <h2 id="modules-title" i18n>Included in Vela</h2>
           </div>
-          <p class="soft" i18n>The compiler contains these modules. There is nothing to install: read here how to use them.</p>
-          <ul>
-            @for (item of items; track item.id) {
-              <li>
-                <a class="mono" [routerLink]="['/packages', item.id]">{{ item.id }}</a>
-                <span>{{ item.summary }}</span>
-              </li>
-            }
-          </ul>
-        </section>
-      }
+        </div>
+        <p class="soft" i18n>The compiler contains these modules. There is nothing to install: read here how to use them.</p>
+        <ul>
+          @for (item of modules(); track item.id) {
+            <li>
+              <a class="mono" [routerLink]="['/packages', item.id]">{{ item.id }}</a>
+              <span>{{ item.summary }}</span>
+            </li>
+          }
+        </ul>
+      </section>
     }
 
     <section class="publish-banner" aria-labelledby="publish-title">
