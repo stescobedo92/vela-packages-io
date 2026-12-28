@@ -27,6 +27,6 @@ export class SiteTitle extends TitleStrategy {
    * no longer true, and phones share the canonical address instead of the one in the address bar.
    */
   private forgetOpenedPage(): void {
-    this.document.head.querySelectorAll('link[rel="canonical"], meta[property^="og:"]').forEach((tag) => tag.remove());
+    this.document.head.querySelectorAll('link[rel="canonical"], meta[name="robots"], meta[property^="og:"]').forEach((tag) => tag.remove());
   }
 }

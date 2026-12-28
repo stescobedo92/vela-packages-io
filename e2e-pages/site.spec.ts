@@ -77,6 +77,8 @@ test('after the move, every address opens on the new site', async ({ page }) => 
   const moved = await servePages(work, '/vela-packages-io/', PORT + 1);
   try {
     await page.route('https://packages.example.test/**', (route) => route.fulfill({ contentType: 'text/html', body: 'The new site' }));
+    const html = await (await page.request.get(`http://localhost:${PORT + 1}/vela-packages-io/packages/vela.std.cli`)).text();
+    expect(html).toContain('<link rel="canonical" href="https://packages.example.test/packages/vela.std.cli" />');
     for (const address of ['', 'packages?q=http', 'packages/vela.std.cli/0.1.0?tab=versions#usage', 'packages/acme.nothing']) {
       await page.goto(`http://localhost:${PORT + 1}/vela-packages-io/${address}`);
       await page.waitForURL(`https://packages.example.test/${address}`);
