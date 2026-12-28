@@ -9,8 +9,8 @@ inputs:
 runs:
   using: composite
   steps:
-    # A commit and not a branch: what signs the feed changes only with a reviewed change of this line. Update it when a release
-    # of Vela changes the format of the packages or of the feed.
+    # A commit and not a branch, so that a change in the compiler does not change what signs the feed. Update it when a release of
+    # Vela changes the format of the packages or of the feed, or when a dependency gets an advisory, which stops this build.
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: stescobedo92/VelaMiniCompiler
@@ -22,13 +22,10 @@ runs:
       with:
         global-json-file: .vela-compiler/global.json
 
-    # The compiler's own CI stops when a dependency gets an advisory. Here the advisory is a warning, because this commit does
-    # not change and a feed that nobody can sign would stop the installs of everybody.
     - shell: bash
       working-directory: .vela-compiler
       run: |
-        dotnet publish src/Vela.Registry.Server --configuration Release --output "$RUNNER_TEMP/vela-registry" \
-          -p:WarningsAsErrors= '-p:WarningsNotAsErrors="NU1900;NU1901;NU1902;NU1903;NU1904"'
+        dotnet publish src/Vela.Registry.Server --configuration Release --output "$RUNNER_TEMP/vela-registry"
         echo "VELA_REGISTRY=$RUNNER_TEMP/vela-registry/vela-registry" >> "$GITHUB_ENV"
 
     - if: inputs.test-feed == 'true'

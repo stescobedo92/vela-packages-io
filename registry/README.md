@@ -18,8 +18,8 @@ registry/
 2. Copy the file to `registry/packages/{id}/{version}/`. The name, version, summary, license and README come from the archive.
 3. Open a pull request. A published version never changes: raise the version for every change.
 
-The checks of the pull request build the feed with your archive, so you need neither the registry tool nor a key. When a
-maintainer merges it, the feed is signed and published.
+The checks of the pull request build the feed with your archive, so you need neither the registry tool nor a key. After a
+maintainer merges it, the feed is signed, by GitHub or by hand, and the package is published.
 
 An optional `manifest.json` next to the archive hides a version from searches or gives its date:
 `{"listed": false, "publishedAt": "2026-12-22T00:00:00Z"}`.
@@ -75,8 +75,13 @@ has to sign by hand, and a computer that trusts the feed needs no change. Only t
 3. In *Settings, Secrets and variables, Actions, Variables*, add the variable `PAGES_SIGNING` with the value `true`.
 4. In *Actions, Deploy GitHub Pages*, press *Run workflow* and check that the job *Sign the feed* is green.
 
-From then on, **what is merged into `master` is signed and published**, so protect that branch and review each archive. To stop, delete
-the variable. If the key leaks, run `vela-registry renew-trust --dir ../pages-trust --new-targets-key`, change the secret and commit
+From then on, **what is merged into `master` is signed and published**, so protect that branch and review each archive. A pull
+request that changes a published archive or a public root fails *Validate package upload*: do not merge it unless you know why.
+
+To stop, sign by hand and commit the result before you delete the variable. The feed of the repository is older than the
+published one, and a computer refuses to go back, so the site is not published until you do it.
+
+If the key leaks, run `vela-registry renew-trust --dir ../pages-trust --new-targets-key`, change the secret and commit
 the new root as described below: clients then refuse the old key.
 
 ### Sign it by hand
@@ -88,7 +93,8 @@ node scripts/export-registry.mjs --keys ../pages-trust/keys     # needs VELA_REG
 npm run registry:index
 ```
 
-Commit the result together with the archive.
+Commit the result together with the archive. On the third day of each month, *Validate package upload* opens an issue when less
+than 35 days are left.
 
 ### Renew the root every year
 
@@ -99,14 +105,17 @@ vela-registry renew-trust --dir ../pages-trust
 cp ../pages-trust/keys/*.root.json registry/v3/tuf/
 ```
 
-Commit the new `{n}.root.json` and keep the old ones, because a computer that trusts an old root follows them to the new one. Then put the new
-fingerprint, which the command prints, in "Install from it".
+Keep the old roots, because a computer that trusts one of them follows the next ones to the newest. Put the new fingerprint, which
+the command prints, in "Install from it". If you sign by hand, export again too. Then commit everything together.
 
 ### When the signature is not renewed
 
 On the third day of each month, *Validate package upload* reads the dates of the published feed. When GitHub did not renew the
-signature, or when the root has less than 60 days left, it fails and opens an issue in this repository. It also keeps the monthly runs on,
-because GitHub stops them after 60 days without activity. If they stop anyway, *Run workflow* or any push to `master` signs the feed.
+signature, or when the root has less than 90 days left, it fails and opens an issue in this repository.
+
+GitHub stops the scheduled runs of a repository without activity for 60 days. The same run enables them again each month, which
+should avoid it, but GitHub does not promise it. If they stopped, open *Actions, Deploy GitHub Pages*, press *Enable workflow* and
+then *Run workflow*, and do the same with *Validate package upload*.
 
 ## When the server is ready
 

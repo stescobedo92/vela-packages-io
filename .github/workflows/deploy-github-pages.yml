@@ -82,6 +82,12 @@ jobs:
       - name: Build package feed index
         run: node scripts/build-registry-index.mjs
 
+      # A computer that installed from the published feed refuses an unsigned, an expired or an older one.
+      - name: Check that clients accept the feed
+        env:
+          FEED: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/registry/v3/
+        run: node scripts/check-feed.mjs --published "$FEED"
+
       - name: Build Angular app for GitHub Pages
         env:
           BASE_HREF: /${{ github.event.repository.name }}/

@@ -8,6 +8,7 @@ on:
       - 'registry/**'
       - 'scripts/build-registry-index.mjs'
       - 'scripts/export-registry.mjs'
+      - 'scripts/check-*.mjs'
       - '.github/actions/vela-registry/**'
   push:
     branches: [master, main]
@@ -37,15 +38,9 @@ jobs:
           package-manager-cache: false
 
       # A maintainer can still merge it, for example to take down a package that must not be installed.
-      - name: Check that no published version changes
+      - name: Check that nothing published changes
         if: github.event_name == 'pull_request'
-        run: |
-          changed=$(git diff --name-only --no-renames --diff-filter=a HEAD^1 HEAD -- 'registry/packages/*.vpkg')
-          if [ -n "$changed" ]; then
-            echo "$changed"
-            echo "::error::A published version never changes. Raise the version instead."
-            exit 1
-          fi
+        run: node scripts/check-unchanged.mjs HEAD^1 HEAD
 
       # While a maintainer signs by hand, the feed in the repository is the one that is published. The author of a pull request
       # from a fork cannot sign it, so there it is not checked.
@@ -53,9 +48,11 @@ jobs:
         if: >-
           vars.PAGES_SIGNING != 'true'
           && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          FEED: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/registry/v3/
         run: |
           node scripts/build-registry-index.mjs
-          node scripts/check-feed-expiry.mjs 1 1
+          node scripts/check-feed.mjs --published "$FEED"
 
       - uses: ./.github/actions/vela-registry
         with:
@@ -83,8 +80,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # GitHub stops the scheduled runs of a public repository that has no activity for 60 days. Enabling them again starts the
-      # count again. What a maintainer disabled stays disabled.
+      # GitHub stops the scheduled runs of a public repository that has no activity for 60 days. Enabling them again should start
+      # the count again; GitHub does not document it. What a maintainer disabled stays disabled.
       - name: Keep the monthly runs on
         run: |
           for file in deploy-github-pages.yml publish-package.yml; do
@@ -101,7 +98,7 @@ jobs:
         env:
           TARGETS_DAYS: ${{ vars.PAGES_SIGNING == 'true' && 75 || 35 }}
           FEED: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/registry/v3/
-        run: node scripts/check-feed-expiry.mjs "$TARGETS_DAYS" 60 "$FEED"
+        run: node scripts/check-feed.mjs --feed "$FEED" --root-days 90 --targets-days "$TARGETS_DAYS"
 
       - name: Open an issue
         if: failure()
