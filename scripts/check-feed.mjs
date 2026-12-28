@@ -42,10 +42,8 @@ try {
     checkDate('root.json', feed.roots.at(-1), values['root-days']);
     checkDate('targets.json', feed.targets, values['targets-days']);
     if (published) checkReplaces(feed, published);
-    if (address.protocol === 'file:') {
-      await checkNoGap(feed.roots, address);
-      await checkFiles(feed, address);
-    }
+    await checkNoGap(feed.roots, address);
+    if (address.protocol === 'file:') await checkFiles(feed, address);
   } else if (published === null) {
     console.log('The feed is not signed, and it never was.');
   } else {
@@ -76,8 +74,12 @@ function checkDate(name, { signed: { version, expires } }, minimum) {
   if (!(days >= Number(minimum))) problems.push(`${name} expires in ${days} days and must have at least ${minimum}.`);
 }
 
-/** Reading the roots stops at the first number that is missing, but the tool that signs refuses the ones that come later. */
+/**
+ * Reading the roots stops at the first number that is missing, but the tool that signs refuses the ones that come later. Only a
+ * folder can say which files it has.
+ */
 async function checkNoGap(roots, address) {
+  if (address.protocol !== 'file:') return;
   const names = await readdir(new URL('tuf/', address)).catch((error) => {
     if (error.code === 'ENOENT') return [];
     throw error;
