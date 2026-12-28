@@ -39,7 +39,8 @@ follows the same API and exists only for tests.
 npm test -- --watch=false --browsers=ChromeHeadless    # unit tests
 npx playwright install chromium                        # once
 npm run build:vps && npm run test:e2e                  # browser tests against the mock, with the real security policy
-npm run build:pages                                    # the GitHub Pages site
+npm run test:scripts                                   # the scripts that write the feed and the GitHub Pages site
+npm run build:pages && npm run test:pages              # the GitHub Pages site, and browser tests of it
 VELA_CLI=/path/to/vela npm run test:stack              # the complete flow: containers, browser and the real CLI
 node deploy/e2e/operations.mjs                         # rehearses the server guide: HTTPS, backup, restore, update
 ```
@@ -51,6 +52,7 @@ src/app/core/      API clients (server and static feed), session, search state, 
 src/app/shared/    components used by several pages
 src/app/pages/     one component for each page
 e2e/               browser tests and the mock registry
+e2e-pages/         browser tests of the GitHub Pages site
 registry/          the read-only feed of GitHub Pages
 deploy/            containers, Caddy, server scripts, guides and the complete test
 ```

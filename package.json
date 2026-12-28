@@ -12,6 +12,7 @@
     "test": "ng test",
     "test:scripts": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test",
+    "test:pages": "playwright test --config playwright.pages.config.ts",
     "test:stack": "node deploy/e2e/run.mjs",
     "mock": "node e2e/mock/server.mjs",
     "stack": "node deploy/stack.mjs up",

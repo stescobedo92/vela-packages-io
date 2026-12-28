@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
  * Turns the production build into the read-only site for GitHub Pages: it selects the static feed, copies that feed
- * next to the site, and adds the page that Pages serves for addresses that only the app knows.
+ * next to the site, and writes one HTML file for each page and the one that Pages serves for addresses that nobody knows.
  *
  * With GALLERY_MOVED_TO=https://packages.example.com the pages send visitors to the same address on that site instead. The
  * feed stays, because projects that installed from it have its URL in their vela.toml and vela.lock.
  */
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pagesOf, sitemapOf } from './pages-html.mjs';
 import { addPreloads } from './preload.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,7 +34,26 @@ for (const name of ['packages', 'v3']) {
   cpSync(join(root, 'registry', name), join(site, 'registry', name), { recursive: true });
 }
 
-console.log(`GitHub Pages site ready in ${site}${movedTo ? `; it sends visitors to ${movedTo}` : ''}`);
+let pages = 0;
+if (!movedTo) {
+  const feed = join(root, 'registry', 'v3');
+  const packages = readdirSync(join(feed, 'query', 'packages')).map((name) => json(join(feed, 'query', 'packages', name)));
+  // The feed has the public address of the CLI's index, and the gallery lies two folders above it.
+  const { '@id': source } = json(join(feed, 'index.json')).resources.find((resource) => resource['@type'].startsWith('PackageBaseAddress'));
+  const address = new URL('../../', source).href;
+  for (const { file, html } of pagesOf(index, address, packages)) {
+    mkdirSync(dirname(join(site, file)), { recursive: true });
+    writeFileSync(join(site, file), html);
+    pages += 1;
+  }
+  writeFileSync(join(site, 'sitemap.xml'), sitemapOf(address, packages));
+}
+
+console.log(`GitHub Pages site ready in ${site}${movedTo ? `; it sends visitors to ${movedTo}` : ` with ${pages} pages`}`);
+
+function json(path) {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
 
 function redirect(origin, base) {
   if (!origin.startsWith('https://')) throw new Error('GALLERY_MOVED_TO must start with https://.');
