@@ -60,5 +60,6 @@ Thumbs.db
 # Written by scripts/build-registry-index.mjs for each build of the site
 /registry/v3/query/packages/
 
-# The compiler that .github/actions/vela-registry builds
+# The compiler that .github/actions/vela-registry builds, and the release that the deployment reads
 /.vela-compiler
+/.vela-release
