@@ -42,7 +42,7 @@ The feed is signed. Trust its key once on each computer, and then add packages:
 vela package trust --source https://stescobedo92.github.io/vela-packages-io/registry/v3/index.json \
   --fingerprint fc783e36239cc84abfdf8faacfa6bd086a0c2d2ac8fe51e99afe4553651da71c
 vela package source https://stescobedo92.github.io/vela-packages-io/registry/v3/index.json    # optional: your default registry
-vela package add vela.std.cli@^0.1.0
+vela package add "vela.std.cli@^0.1.0"
 ```
 
 These commands need Vela 0.8.0 or later.

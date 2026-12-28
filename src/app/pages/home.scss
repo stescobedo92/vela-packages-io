@@ -207,6 +207,21 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+
+  /* Not transparent: hidden commands cannot be read, selected or copied. */
+  &.is-pending > * {
+    visibility: hidden;
+  }
+}
+
+.term-card__note {
+  padding: 0 var(--s4) var(--s3);
+  color: #b8c6e0;
+  font-size: var(--t-xs);
+
+  a {
+    color: #ffd766;
+  }
 }
 
 .telemetry {
@@ -347,7 +362,7 @@
     font-size: var(--t-xs);
   }
 
-  span {
+  span:first-child {
     display: inline-flex;
     align-items: center;
     justify-content: center;

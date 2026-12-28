@@ -2,6 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PackageSummary } from '../core/api/models';
+import { isBundled } from '../core/bundled';
 import { AgoPipe } from './format';
 import { Icon } from './icon';
 import { KIND_LABELS, targetLabel } from './labels';
@@ -21,6 +22,7 @@ export class PackageRow {
   /** Leaves only what fits in a half-width column. */
   readonly compact = input(false);
 
+  protected readonly bundled = computed(() => isBundled(this.package().id));
   protected readonly kind = computed(() => KIND_LABELS[this.package().kind] ?? this.package().kind);
   protected readonly targets = computed(() => this.package().targets.map(targetLabel).join(', '));
   protected readonly tags = computed(() => this.package().tags.slice(0, 5));

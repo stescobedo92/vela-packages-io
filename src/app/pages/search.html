@@ -4,9 +4,11 @@
       <h1 i18n>Explore packages</h1>
       <p class="syntax-hints">
         <span class="soft" i18n>Syntax:</span>
-        <button type="button" class="syntax-chip" (click)="change({ q: 'id:acme' })"><code>id:acme</code></button>
+        <button type="button" class="syntax-chip" (click)="change({ q: 'id:http' })"><code>id:http</code></button>
         <button type="button" class="syntax-chip" (click)="change({ q: 'tag:http' })"><code>tag:http</code></button>
-        <button type="button" class="syntax-chip" (click)="change({ q: 'owner:tideline' })"><code>owner:tideline</code></button>
+        @if (info.hasServer) {
+          <button type="button" class="syntax-chip" (click)="change({ q: 'owner:tideline' })"><code>owner:tideline</code></button>
+        }
       </p>
     </div>
     <app-search-box
@@ -114,14 +116,16 @@
             <ng-container i18n>Searching…</ng-container>
           }
         </p>
-        <label class="sort">
-          <span i18n>Sort by</span>
-          <select #sort class="input" (change)="change({ sort: $any(sort.value) })">
-            @for (option of sorts; track option.value) {
-              <option [value]="option.value" [selected]="option.value === state().sort">{{ option.label }}</option>
-            }
-          </select>
-        </label>
+        @if (info.hasServer) {
+          <label class="sort">
+            <span i18n>Sort by</span>
+            <select #sort class="input" (change)="change({ sort: $any(sort.value) })">
+              @for (option of sorts; track option.value) {
+                <option [value]="option.value" [selected]="option.value === state().sort">{{ option.label }}</option>
+              }
+            </select>
+          </label>
+        }
       </div>
 
       @if (state().q || filterCount()) {
@@ -167,7 +171,10 @@
                 <li i18n>Packages that only have prereleases appear when you include prereleases.</li>
               }
               <li i18n>
-                Try fewer words, or search one field: <code>id:json</code>, <code>tag:http</code>, <code>owner:ana</code>,
+                Try fewer words, or search one field: <code>id:json</code>, <code>tag:http</code>,
+                @if (info.hasServer) {
+                  <code>owner:ana</code>,
+                }
                 <code>author:ana</code>.
               </li>
             </ul>

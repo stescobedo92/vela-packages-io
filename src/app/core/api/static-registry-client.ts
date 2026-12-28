@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map, shareReplay, throwError } from 'rxjs';
+import { isBundled } from '../bundled';
 import { APP_CONFIG } from '../config/app-config';
 import { isPrerelease, sortVersions } from '../util/semver';
 import { ApiError } from './api-error';
@@ -121,8 +122,8 @@ export class StaticRegistryClient extends RegistryClient {
           )
           .sort((a, b) =>
             query.sort === 'updated' || query.sort === 'created'
-              ? (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '') || a.id.localeCompare(b.id)
-              : a.id.localeCompare(b.id),
+              ? (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '') || byUse(a, b)
+              : byUse(a, b),
           );
         const skip = query.skip ?? 0;
         return { total: matches.length, items: matches.slice(skip, skip + (query.take ?? 20)) };
@@ -248,6 +249,11 @@ function find<T extends { readonly detail: PackageDetail }>(packages: readonly T
   const match = packages.find(({ detail }) => detail.id === id.toLowerCase());
   if (!match) throw notFound();
   return match;
+}
+
+/** What a project can install comes before the reference of what the compiler already contains. */
+function byUse(a: PackageDetail, b: PackageDetail): number {
+  return Number(isBundled(a.id)) - Number(isBundled(b.id)) || a.id.localeCompare(b.id);
 }
 
 function matchesText(item: PackageDetail, q: string): boolean {

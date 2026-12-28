@@ -3,11 +3,13 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, li
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RegistryClient } from '../core/api/registry-client';
 import { Session } from '../core/auth/session';
+import { includeLine, isBundled } from '../core/bundled';
 import { SiteInfo } from '../core/site';
 import { SiteTitle } from '../core/site-title';
 import { load } from '../core/util/load';
 import { compareVersions, sortVersions } from '../core/util/semver';
 import { hostOf, webUrl } from '../core/util/urls';
+import { Command } from '../shared/command';
 import { CopyButton } from '../shared/copy-button';
 import { DownloadsChart } from '../shared/downloads-chart';
 import { Failure } from '../shared/failure';
@@ -31,6 +33,7 @@ const DEPENDENTS = 20;
     RouterLink,
     AgoPipe,
     FileSizePipe,
+    Command,
     CopyButton,
     DownloadsChart,
     Failure,
@@ -98,6 +101,11 @@ export class PackagePage {
   });
   protected readonly selected = linkedSignal(() => this.tab() || 'readme');
 
+  /** The include line when the compiler already contains the module: then there is nothing to install. */
+  protected readonly bundled = computed(() => {
+    const { id } = this.shown()!;
+    return isBundled(id) ? includeLine(id) : null;
+  });
   protected readonly kind = computed(() => KIND_LABELS[this.shown()!.kind] ?? this.shown()!.kind);
   protected readonly targets = computed(() => this.shown()!.targets.map(targetLabel).join(', '));
   protected readonly projectUrl = computed(() => webUrl(this.shown()?.projectUrl));

@@ -2,9 +2,11 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RegistryClient } from '../core/api/registry-client';
-import { PACK } from '../core/commands';
+import { isBundled } from '../core/bundled';
+import { PACK, compatibleWith } from '../core/commands';
 import { SiteInfo } from '../core/site';
 import { load } from '../core/util/load';
+import { isPrerelease } from '../core/util/semver';
 import { Command } from '../shared/command';
 import { CopyButton } from '../shared/copy-button';
 import { Failure } from '../shared/failure';
@@ -15,6 +17,9 @@ import { SearchBox } from '../shared/search-box';
 
 /** With this few packages, two lists would show the same ones twice. */
 const SMALL_GALLERY = 6;
+
+/** Keeps the room of the example while the registry has not answered. */
+const USUAL_PACKAGE = { id: 'vela.sample.hello', version: '0.1.0' };
 
 @Component({
   selector: 'app-home',
@@ -30,13 +35,8 @@ export class Home {
   protected readonly typed = signal('');
   protected readonly hoisted = computed(() => this.typed().trim() || 'vela');
 
-  protected readonly quickTab = signal<'install' | 'create'>('install');
+  private readonly pickedTab = signal<'install' | 'create'>('install');
   protected readonly quickTags = ['math', 'json', 'http', 'sqlite', 'cli', 'logging'] as const;
-  protected readonly quickText = computed(() =>
-    this.quickTab() === 'install'
-      ? 'vela package add acme.math'
-      : 'vela new package acme.math\ncd acme.math\nvela package pack',
-  );
 
   protected readonly stats = load(
     () => (this.info.hasServer ? true : undefined),
@@ -44,7 +44,8 @@ export class Home {
   );
   protected readonly recent = load(
     () => true,
-    () => this.client.search({ sort: 'updated', prerelease: true, take: 6 }),
+    // The static feed has no dates to sort by, but it puts first what a project can install.
+    () => this.client.search({ sort: this.info.hasServer ? 'updated' : 'relevance', prerelease: true, take: SMALL_GALLERY }),
   );
   protected readonly popular = load(
     () => (this.info.hasServer ? true : undefined),
@@ -57,6 +58,45 @@ export class Home {
     () => !this.info.hasServer || (this.total() ?? Infinity) <= SMALL_GALLERY,
   );
 
+  /** Until both answers arrive, commands of the usual length keep the room; the style sheet hides them from everybody. */
+  protected readonly pending = computed(
+    () => !this.recent.error() && !this.info.error() && (!this.recent.value() || this.info.pending()),
+  );
+  /**
+   * Commands that work as they are, on a computer that never used this registry. Null when there is nothing to say.
+   * Anybody can publish on a server, so there the example has an id that is reserved for its owner.
+   */
+  protected readonly install = computed(() => {
+    const pending = this.pending();
+    const { commands, fingerprint } = pending
+      ? this.info.placeholder
+      : { commands: this.info.commands(), fingerprint: this.info.fingerprint() };
+    const example = pending
+      ? USUAL_PACKAGE
+      : this.recent
+          .value()
+          ?.items.find(
+            ({ id, version, verified }) =>
+              !isBundled(id) && !isPrerelease(version) && (verified || !this.info.hasServer),
+          );
+    const lines = [
+      fingerprint && commands?.trust(fingerprint),
+      example && commands?.add(example.id, compatibleWith(example.version)),
+    ].filter(Boolean);
+    return lines.length ? lines.join('\n') : null;
+  });
+  protected readonly trusts = computed(
+    () => this.quickTab() === 'install' && (this.pending() || !!this.info.fingerprint()),
+  );
+  protected readonly quickTab = computed(() => (this.install() === null ? 'create' : this.pickedTab()));
+  protected readonly quickText = computed(() =>
+    this.quickTab() === 'install' ? this.install()! : `${this.newPackage}\ncd acme.math\n${PACK}`,
+  );
+
   protected readonly pack = PACK;
   protected readonly newPackage = 'vela new package acme.math';
+
+  protected pickTab(tab: 'install' | 'create'): void {
+    this.pickedTab.set(tab);
+  }
 }

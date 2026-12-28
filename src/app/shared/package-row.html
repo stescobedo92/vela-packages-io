@@ -11,6 +11,9 @@
         <app-icon name="verified" /><span i18n>Verified</span>
       </span>
     }
+    @if (bundled()) {
+      <span class="state" i18n>Included in Vela</span>
+    }
     @if (item.listed === false) {
       <span class="state" i18n>Unlisted</span>
     }

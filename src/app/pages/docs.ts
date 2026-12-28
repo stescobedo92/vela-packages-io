@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ALLOW_UNSIGNED_POSIX, ALLOW_UNSIGNED_POWERSHELL, PACK, commandsFor } from '../core/commands';
+import { ALLOW_UNSIGNED_POSIX, ALLOW_UNSIGNED_POWERSHELL, PACK, compatibleWith } from '../core/commands';
 import { SiteInfo } from '../core/site';
 import { Command } from '../shared/command';
 import { Failure } from '../shared/failure';
@@ -19,20 +19,19 @@ export class Docs {
   protected readonly info = inject(SiteInfo);
 
   /** Until the registry answers, commands of the usual length keep the room; the style sheet hides them from everybody. */
-  protected readonly pending = computed(() => !this.info.site() && !this.info.error());
-  private readonly usualSource = new URL('v3/index.json', inject(DOCUMENT).baseURI).href;
+  protected readonly pending = this.info.pending;
 
   protected readonly commands = computed(() => {
     const pending = this.pending();
-    const commands = pending ? commandsFor(this.usualSource) : this.info.commands();
-    const fingerprint = pending ? '0'.repeat(64) : this.info.fingerprint();
+    const commands = pending ? this.info.placeholder.commands : this.info.commands();
+    const fingerprint = pending ? this.info.placeholder.fingerprint : this.info.fingerprint();
     return (
       commands && {
         trust: fingerprint ? commands.trust(fingerprint) : null,
         makeDefault: commands.makeDefault(),
         search: commands.search('math'),
-        add: commands.add(ID, VERSION),
-        manifest: commands.manifest(ID, VERSION),
+        add: commands.add(ID, compatibleWith(VERSION)),
+        manifest: commands.manifest(ID, compatibleWith(VERSION)),
         login: commands.login(),
         push: commands.push(ID, VERSION),
       }
