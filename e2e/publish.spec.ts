@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { expect, signIn, test } from './fixtures';
+import { expect, failRequests, signIn, test } from './fixtures';
 
 const sample = join(__dirname, '../registry/packages/vela.sample.hello/0.1.0/vela.sample.hello.0.1.0.vpkg');
 
@@ -30,6 +30,19 @@ test('a file dropped on the page is checked, published and found', async ({ page
   await page.getByLabel(/Drop a .vpkg file here/).setInputFiles(sample);
   await expect(page.getByRole('alert')).toContainText('already published');
   await expect(page.getByRole('button', { name: 'Publish 0.1.0' })).toBeDisabled();
+});
+
+test.describe('a name that only differs in its separators', () => {
+  test.use({ allowed: /status of (404|409)/ });
+
+  test('is explained when the registry refuses it', async ({ page, request }) => {
+    await signIn(page);
+    await page.goto('/upload');
+    await page.getByLabel(/Drop a .vpkg file here/).setInputFiles(sample);
+    await failRequests(request, { path: '/api/v2/package', status: 409, code: 'name_too_similar', detail: 'Technical text of the registry.' });
+    await page.getByRole('button', { name: 'Publish 0.1.0' }).click();
+    await expect(page.getByRole('alert')).toContainText('except for its dots, hyphens or underscores');
+  });
 });
 
 test('files that are not packages are refused before they leave the computer', async ({ page }) => {

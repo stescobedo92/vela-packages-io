@@ -32,6 +32,8 @@ export function describeError(error: ApiError): string {
       return $localize`This package id belongs to somebody else. Ask an owner to invite you, or rename your package.`;
     case 'prefix_reserved':
       return $localize`This id starts with a prefix reserved for another owner. Choose a different id.`;
+    case 'name_too_similar':
+      return $localize`This id is the same as the one of another package except for its dots, hyphens or underscores. Choose a different id.`;
     case 'scope':
       return $localize`This API key is not allowed to do that. Check its scopes and its package pattern.`;
     case 'version_exists':
