@@ -9,8 +9,8 @@
  * --published, the feed must also be able to take the place of the one at that address: a client that saw a signed feed refuses
  * an unsigned one, an older one and other roots. GitHub Pages can answer with a copy that is ten minutes old.
  *
- * --only-roots checks that each public root follows the one before it. While GitHub signs, the rest of the feed in the
- * repository is not the one that is published.
+ * --only-roots checks that each public root follows the one before it and that the newest one can be used. While GitHub signs,
+ * the rest of the feed in the repository is not the one that is published.
  */
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
@@ -33,12 +33,19 @@ try {
   const file = (name) => read(new URL(`tuf/${name}`, address));
   const feed = values['only-roots'] ? undefined : await openFeed(file);
   const published = values.published ? await openPublished(values.published) : undefined;
+  // The root goes first: the list of packages never lasts longer than the root, so an old root shortens both.
   if (values['only-roots']) {
-    console.log(`${(await openRoots(file)).length} public root(s), each one signed by the one before it.`);
+    const roots = await openRoots(file);
+    await checkNoGap(roots, address);
+    if (roots.length) checkDate(`${roots.length}.root.json`, roots.at(-1), values['root-days']);
   } else if (feed) {
-    checkDates(feed);
+    checkDate('root.json', feed.roots.at(-1), values['root-days']);
+    checkDate('targets.json', feed.targets, values['targets-days']);
     if (published) checkReplaces(feed, published);
-    if (address.protocol === 'file:') await checkFiles(feed, address);
+    if (address.protocol === 'file:') {
+      await checkNoGap(feed.roots, address);
+      await checkFiles(feed, address);
+    }
   } else if (published === null) {
     console.log('The feed is not signed, and it never was.');
   } else {
@@ -58,18 +65,25 @@ async function openPublished(address) {
     console.log(`::warning::No client accepts the published feed. ${error.message}`);
   };
   const feed = await openFeed(file).catch(unlessWrong);
-  return feed === undefined ? { roots: (await openRoots(file).catch(unlessWrong)) ?? [] } : feed;
+  if (feed) return feed;
+  const roots = (await openRoots(file).catch(unlessWrong)) ?? [];
+  return feed === null && !roots.length ? null : { roots };
 }
 
-// The root goes first: the list of packages never lasts longer than the root, so an old root shortens both.
-function checkDates({ roots, targets }) {
-  for (const [name, { version, expires }, minimum] of [
-    ['root.json', roots.at(-1).signed, Number(values['root-days'])],
-    ['targets.json', targets.signed, Number(values['targets-days'])],
-  ]) {
-    const days = Math.floor((Date.parse(expires) - Date.now()) / 86_400_000);
-    console.log(`${name} has version ${version} and expires on ${expires}, in ${days} days.`);
-    if (!(days >= minimum)) problems.push(`${name} expires in ${days} days and must have at least ${minimum}.`);
+function checkDate(name, { signed: { version, expires } }, minimum) {
+  const days = Math.floor((Date.parse(expires) - Date.now()) / 86_400_000);
+  console.log(`${name} has version ${version} and expires on ${expires}, in ${days} days.`);
+  if (!(days >= Number(minimum))) problems.push(`${name} expires in ${days} days and must have at least ${minimum}.`);
+}
+
+/** Reading the roots stops at the first number that is missing, but the tool that signs refuses the ones that come later. */
+async function checkNoGap(roots, address) {
+  const names = await readdir(new URL('tuf/', address)).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  for (const name of names) {
+    if (Number(/^(\d+)\.root\.json$/.exec(name)?.[1]) > roots.length) problems.push(`${name} is there, but ${roots.length + 1}.root.json is missing.`);
   }
 }
 
