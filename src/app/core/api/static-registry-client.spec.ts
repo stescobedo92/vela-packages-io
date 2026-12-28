@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { APP_CONFIG } from '../config/app-config';
 import { ApiError } from './api-error';
+import { TestFeed, answerFeed } from './feed.testing';
 import { RegistryClient } from './registry-client';
 import { StaticRegistryClient } from './static-registry-client';
 
@@ -28,9 +29,9 @@ describe('static registry client', () => {
   let client: RegistryClient;
 
   /** The feed is requested when somebody asks for something; the answer is given then. */
-  async function ask<T>(request: (client: RegistryClient) => import('rxjs').Observable<T>, feed: object = FEED): Promise<T> {
+  async function ask<T>(request: (client: RegistryClient) => import('rxjs').Observable<T>, feed: TestFeed = FEED): Promise<T> {
     const answer = firstValueFrom(request(client));
-    TestBed.inject(HttpTestingController).match(() => true).forEach((call) => call.flush(feed));
+    answerFeed(TestBed.inject(HttpTestingController), feed);
     return answer;
   }
 
@@ -94,6 +95,32 @@ describe('static registry client', () => {
 
   it('reports an unsigned feed as such', async () => {
     expect((await ask((c) => c.site(), { data: [] })).tufRootFingerprint).toBeNull();
+  });
+
+  it('reads one small file for a package, once for all its answers', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const answers = Promise.all([firstValueFrom(client.package('Acme.Math')), firstValueFrom(client.version('acme.math', '1.2.0'))]);
+    const [call, ...others] = http.match(() => true);
+    expect(others).toEqual([]);
+    expect(call.request.url).toBe(new URL('registry/v3/query/packages/acme.math.json', document.baseURI).href);
+    call.flush(FEED.data[0]);
+    expect((await answers).map((item) => item.version)).toEqual(['1.10.0', '1.2.0']);
+  });
+
+  it('asks again for a package after a failure', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const failed = firstValueFrom(client.package('acme.math')).catch(() => 'failed');
+    http.match(() => true).forEach((call) => call.flush('', { status: 503, statusText: 'Busy' }));
+    expect(await failed).toBe('failed');
+    expect((await ask((c) => c.package('acme.math'))).id).toBe('acme.math');
+  });
+
+  it('never builds an address from an id that is not one', async () => {
+    for (const id of ['../../index', 'a/b', '..', 'a?b']) {
+      const error = await firstValueFrom(client.package(id)).catch((cause: unknown) => cause);
+      expect((error as ApiError).status).withContext(id).toBe(404);
+    }
+    TestBed.inject(HttpTestingController).expectNone(() => true);
   });
 
   it('answers not found like the registry', async () => {

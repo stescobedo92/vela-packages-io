@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map, shareReplay, throwError } from 'rxjs';
 import { isBundled } from '../bundled';
 import { APP_CONFIG } from '../config/app-config';
+import { isPackageId } from '../util/names';
 import { isPrerelease, sortVersions } from '../util/semver';
 import { ApiError } from './api-error';
 import {
@@ -51,6 +52,7 @@ interface FeedPackage {
   readonly versions: readonly FeedVersion[];
 }
 
+/** The newest version of each package, without its texts. Another file for each package has the rest. */
 interface Feed {
   /** The signing key that `vela package trust` accepts; null when the feed is not signed. */
   readonly rootFingerprint?: string | null;
@@ -72,14 +74,13 @@ export class StaticRegistryClient extends RegistryClient {
     .get<Feed>(this.feedUrl)
     .pipe(shareReplay({ bufferSize: 1, refCount: true }));
 
-  private readonly details = this.feed.pipe(
-    map((feed) =>
-      feed.data
-        .filter((item) => item.versions.length > 0)
-        .map((item) => ({ detail: this.toDetail(item), source: item })),
-    ),
+  private readonly summaries = this.feed.pipe(
+    map((feed) => feed.data.map((item) => this.toDetail(item))),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
+
+  /** A page asks for a package and for one of its versions at the same time: both answers are in one file. */
+  private readonly packages = new Map<string, Observable<FeedPackage>>();
 
   override site(): Observable<Site> {
     return this.feed.pipe(
@@ -108,10 +109,9 @@ export class StaticRegistryClient extends RegistryClient {
   }
 
   override search(query: PackageQuery): Observable<Page<PackageSummary>> {
-    return this.details.pipe(
+    return this.summaries.pipe(
       map((packages) => {
         const matches = packages
-          .map(({ detail }) => detail)
           .filter(
             (item) =>
               item.listed &&
@@ -144,30 +144,26 @@ export class StaticRegistryClient extends RegistryClient {
   }
 
   override package(id: string): Observable<PackageDetail> {
-    return this.details.pipe(map((packages) => find(packages, id).detail));
+    return this.details(id).pipe(map((item) => this.toDetail(item)));
   }
 
   override version(id: string, version: string): Observable<PackageVersion> {
-    return this.details.pipe(
-      map((packages) => {
-        const { source } = find(packages, id);
-        const match = source.versions.find((item) => item.version === version);
+    return this.details(id).pipe(
+      map((item) => {
+        const match = item.versions.find((candidate) => candidate.version === version);
         if (!match) throw notFound();
-        return this.toVersion(source, match);
+        return this.toVersion(item, match);
       }),
     );
   }
 
   override dependents(id: string, skip: number, take: number): Observable<Page<PackageSummary>> {
     const key = id.toLowerCase();
-    return this.details.pipe(
+    return this.summaries.pipe(
       map((packages) => {
-        const items = packages
-          .map(({ detail }) => detail)
-          .filter(
-            (item) =>
-              item.listed && item.latest.dependencies.some((d) => d.id.toLowerCase() === key),
-          );
+        const items = packages.filter(
+          (item) => item.listed && item.latest.dependencies.some((d) => d.id.toLowerCase() === key),
+        );
         return { total: items.length, items: items.slice(skip, skip + take) };
       }),
     );
@@ -175,6 +171,19 @@ export class StaticRegistryClient extends RegistryClient {
 
   override iconUrl(): null {
     return null;
+  }
+
+  private details(id: string): Observable<FeedPackage> {
+    const key = id.toLowerCase();
+    if (!isPackageId(key)) return throwError(notFound);
+    let details = this.packages.get(key);
+    if (!details) {
+      details = this.http
+        .get<FeedPackage>(new URL(`packages/${key}.json`, this.feedUrl).href)
+        .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+      this.packages.set(key, details);
+    }
+    return details;
   }
 
   private toDetail(item: FeedPackage): PackageDetail {
@@ -243,12 +252,6 @@ export class StaticRegistryClient extends RegistryClient {
         : null,
     };
   }
-}
-
-function find<T extends { readonly detail: PackageDetail }>(packages: readonly T[], id: string): T {
-  const match = packages.find(({ detail }) => detail.id === id.toLowerCase());
-  if (!match) throw notFound();
-  return match;
 }
 
 /** What a project can install comes before the reference of what the compiler already contains. */

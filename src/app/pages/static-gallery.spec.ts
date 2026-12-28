@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { TestFeed, answerFeed } from '../core/api/feed.testing';
 import { RegistryClient } from '../core/api/registry-client';
 import { StaticRegistryClient } from '../core/api/static-registry-client';
 import { APP_CONFIG } from '../core/config/app-config';
@@ -27,21 +28,23 @@ describe('static gallery', () => {
   const source = new URL('registry/v3/index.json', document.baseURI).href;
   let harness: RouterTestingHarness;
 
-  async function open(path: string, feed: object | null = FEED): Promise<HTMLElement> {
+  async function open(path: string, feed: TestFeed | null = FEED): Promise<HTMLElement> {
     harness = await RouterTestingHarness.create(path);
     harness.detectChanges();
     if (feed) answer(feed);
     return harness.routeNativeElement!;
   }
 
-  function answer(feed: object): void {
-    TestBed.inject(HttpTestingController).match(() => true).forEach((call) => call.flush(feed));
+  function answer(feed: TestFeed): void {
+    answerFeed(TestBed.inject(HttpTestingController), feed);
     harness.detectChanges();
   }
 
   const text = (page: HTMLElement, selector: string) => page.querySelector(selector)?.textContent?.trim();
 
-  beforeEach(() => {
+  beforeEach(configure);
+
+  function configure(): void {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -60,7 +63,7 @@ describe('static gallery', () => {
         { provide: RegistryClient, useClass: StaticRegistryClient },
       ],
     });
-  });
+  }
 
   describe('the front page', () => {
     it('shows commands that work, with a stable package that a project can install', async () => {

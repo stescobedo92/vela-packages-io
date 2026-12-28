@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * Writes registry/v3/query/packages.json, the file that the read-only gallery shows, from the archives under
- * registry/packages. It fails when the feed that the CLI installs from (written by export-registry.mjs) does not have
- * exactly those archives: the site must not offer a package that cannot be installed.
+ * Writes what the read-only gallery shows, from the archives under registry/packages: registry/v3/query/packages.json, with the
+ * newest version of each package, and registry/v3/query/packages/ID.json, with all its versions and READMEs. It fails when the
+ * feed that the CLI installs from (written by export-registry.mjs) does not have exactly those archives: the site must not
+ * offer a package that cannot be installed.
  *
  * Another registry folder can be given as the first argument.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openArchive, readmeOf } from '../src/app/core/archive/read-archive.ts';
@@ -107,6 +108,13 @@ for (const { name, versions } of search) {
   }
 }
 
+const ids = new Map();
+for (const id of packages.keys()) {
+  const other = ids.get(id.toLowerCase());
+  if (other) problems.push(`registry/packages has ${other} and ${id}, which are the same package to the CLI and to the gallery`);
+  ids.set(id.toLowerCase(), id);
+}
+
 if (problems.length) {
   for (const problem of problems) console.error(`${process.env.GITHUB_ACTIONS ? '::error::' : ''}${problem}`);
   process.exit(1);
@@ -118,9 +126,20 @@ const data = [...packages].map(([id, unsorted]) => {
   const latest = visible.find((item) => !isPrerelease(item.version)) ?? visible[0] ?? versions[0];
   return { id, listed: visible.length > 0, latestVersion: latest.version, versions };
 });
-mkdirSync(join(feed, 'query'), { recursive: true });
+
+// Lists show one version of each package and no README, so they do not grow with every version that somebody publishes.
+const catalog = data.map(({ versions, ...item }) => {
+  const { version, listed, manifest } = versions.find((candidate) => candidate.version === item.latestVersion);
+  const { readme, releaseNotes, description, ...summary } = manifest;
+  return { ...item, versions: [{ version, listed, manifest: { ...summary, summary: manifest.summary ?? description } }] };
+});
+
+const details = join(feed, 'query', 'packages');
+rmSync(details, { recursive: true, force: true });
+mkdirSync(details, { recursive: true });
+for (const item of data) writeFileSync(join(details, `${item.id.toLowerCase()}.json`), JSON.stringify(item));
 writeFileSync(
   join(feed, 'query', 'packages.json'),
-  `${JSON.stringify({ count: data.length, rootFingerprint, data }, null, 2)}\n`,
+  `${JSON.stringify({ count: catalog.length, rootFingerprint, data: catalog }, null, 2)}\n`,
 );
 console.log(`${data.length} package(s) in registry/v3/query/packages.json; the feed is ${signed ? 'signed' : 'NOT signed'}.`);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -49,4 +49,73 @@ test('goes on to the other rules when the name and the version are valid', async
   const { status, stderr } = await index({ name: 'acme.math', version: '1.0.0' });
   assert.equal(status, 1);
   assert.match(stderr, /the archive says acme\.math 1\.0\.0, so it must be registry\/packages\/acme\.math\/1\.0\.0\/acme\.math\.1\.0\.0\.vpkg/);
+});
+
+/** Runs the script on a registry whose installable feed has the same archives, as export-registry.mjs leaves it. */
+async function complete(manifests, registry = join(mkdtempSync(join(work, 'case-')), 'registry')) {
+  const feed = join(registry, 'v3');
+  for (const { name, version, listed = true, ...project } of manifests) {
+    const table = Object.entries(project).map(([key, value]) => `${key} = ${JSON.stringify(value)}\n`);
+    const archive = await zip({
+      'vpkg.json': JSON.stringify({ name, version }),
+      'vela.toml': `[package]\n${table.join('')}`,
+      'README.md': `# ${name} ${version}\n`,
+    });
+    const bytes = Buffer.from(await archive.arrayBuffer());
+    const source = join(registry, 'packages', name, version);
+    const exported = join(feed, 'packages', name, version);
+    for (const folder of [source, exported]) mkdirSync(folder, { recursive: true });
+    writeFileSync(join(source, `${name}.${version}.vpkg`), bytes);
+    writeFileSync(join(source, 'manifest.json'), JSON.stringify({ listed }));
+    writeFileSync(join(exported, 'package.vlpkg'), bytes);
+    writeFileSync(join(exported, 'manifest.json'), JSON.stringify({ dependencies: [] }));
+  }
+  const { status, stderr } = spawnSync(process.execPath, [script, registry], { encoding: 'utf8' });
+  const read = (path) => JSON.parse(readFileSync(join(feed, 'query', path), 'utf8'));
+  return { registry, status, stderr, read, files: () => readdirSync(join(feed, 'query', 'packages')).sort() };
+}
+
+test('writes a short list, and one file for each package with all its versions', async () => {
+  const { status, read, files } = await complete([
+    { name: 'acme.math', version: '1.9.0', summary: 'Old' },
+    { name: 'acme.math', version: '1.10.0', summary: 'Sums', release_notes: 'Faster' },
+    { name: 'acme.math', version: '2.0.0-beta', summary: 'Soon' },
+    { name: 'Acme.Text', version: '1.0.0', description: 'Words' },
+  ]);
+  assert.equal(status, 0);
+
+  const { count, data } = read('packages.json');
+  assert.equal(count, 2);
+  assert.deepEqual(data.map(({ id, versions }) => [id, versions.map((item) => item.version)]), [['Acme.Text', ['1.0.0']], ['acme.math', ['1.10.0']]]);
+  assert.deepEqual(data.map(({ versions: [{ manifest }] }) => manifest.summary), ['Words', 'Sums']);
+  for (const { versions: [{ manifest }] } of data) assert.ok(!('readme' in manifest || 'releaseNotes' in manifest));
+
+  assert.deepEqual(files(), ['acme.math.json', 'acme.text.json']);
+  const { latestVersion, versions } = read('packages/acme.math.json');
+  assert.equal(latestVersion, '1.10.0');
+  assert.deepEqual(versions.map((item) => item.version), ['2.0.0-beta', '1.10.0', '1.9.0']);
+  assert.equal(versions[1].manifest.readme, '# acme.math 1.10.0\n');
+  assert.equal(versions[1].manifest.releaseNotes, 'Faster');
+});
+
+test('says that a package without listed versions is not listed', async () => {
+  const { read } = await complete([{ name: 'acme.math', version: '1.0.0', listed: false }]);
+  assert.equal(read('packages.json').data[0].listed, false);
+  assert.equal(read('packages/acme.math.json').versions[0].listed, false);
+});
+
+test('does not keep the file of a package that is no longer there', async () => {
+  const { registry } = await complete([{ name: 'acme.math', version: '1.0.0' }]);
+  for (const folder of ['packages', 'v3']) rmSync(join(registry, folder, ...(folder === 'v3' ? ['packages'] : []), 'acme.math'), { recursive: true });
+  const { status, files } = await complete([{ name: 'acme.text', version: '1.0.0' }], registry);
+  assert.equal(status, 0);
+  assert.deepEqual(files(), ['acme.text.json']);
+});
+
+test('refuses two packages that share an address', async (context) => {
+  const manifests = [{ name: 'Acme.Math', version: '1.0.0' }, { name: 'acme.math', version: '1.0.0' }];
+  const { registry, status, stderr } = await complete(manifests);
+  if (readdirSync(join(registry, 'packages')).length === 1) return context.skip('the disk does not tell apart the two folders');
+  assert.equal(status, 1);
+  assert.match(stderr, /registry\/packages has Acme\.Math and acme\.math, which are the same package/);
 });
