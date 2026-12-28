@@ -10,7 +10,10 @@ export function describeError(error: ApiError): string {
     case 'unauthenticated':
       return $localize`Your session has ended. Sign in again to continue.`;
     case 'invalid_credentials':
-      return $localize`The user name or password is not correct.`;
+      // With a field, the registry talks about the password that a signed-in person entered again.
+      return Object.keys(error.fields).length
+        ? $localize`The password is not correct.`
+        : $localize`The user name or password is not correct.`;
     case 'password_required':
       return $localize`Enter your password: some time has passed since you signed in.`;
     case 'two_factor_required':
@@ -32,6 +35,8 @@ export function describeError(error: ApiError): string {
       return $localize`This package id belongs to somebody else. Ask an owner to invite you, or rename your package.`;
     case 'prefix_reserved':
       return $localize`This id starts with a prefix reserved for another owner. Choose a different id.`;
+    case 'name_too_similar':
+      return $localize`This id is the same as the one of another package except for its dots, hyphens or underscores. Choose a different id.`;
     case 'scope':
       return $localize`This API key is not allowed to do that. Check its scopes and its package pattern.`;
     case 'version_exists':

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { apiPath } from './http-registry-client';
 import {
+  AccountSession,
   ApiKey,
   CreatedApiKey,
   Deprecation,
@@ -45,15 +46,28 @@ export class AccountClient {
     return this.http.post<TwoFactorSetup>(apiPath('account', 'two-factor', 'setup'), null);
   }
 
-  enableTwoFactor(code: string): Observable<{ recoveryCodes: readonly string[] }> {
+  /** The registry answers `password_required` when the person signed in some minutes ago. */
+  enableTwoFactor(
+    code: string,
+    password?: string,
+  ): Observable<{ recoveryCodes: readonly string[] }> {
     return this.http.post<{ recoveryCodes: string[] }>(
       apiPath('account', 'two-factor', 'enable'),
-      { code },
+      { code, password },
     );
   }
 
   disableTwoFactor(password: string, code: string): Observable<unknown> {
     return this.http.post(apiPath('account', 'two-factor', 'disable'), { password, code });
+  }
+
+  sessions(): Observable<readonly AccountSession[]> {
+    return this.http.get<AccountSession[]>(apiPath('account', 'sessions'));
+  }
+
+  /** The registry answers `password_required` when the person signed in some minutes ago. */
+  endSession(id: string, password?: string): Observable<unknown> {
+    return this.http.post(apiPath('account', 'sessions', id, 'end'), { password });
   }
 
   packages(): Observable<Page<PackageSummary>> {

@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 import { Session } from '../../core/auth/session';
 import { PasswordForm } from './password-form';
 import { ProfileForm } from './profile-form';
+import { Sessions } from './sessions';
 import { TwoFactor } from './two-factor';
 
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink, PasswordForm, ProfileForm, TwoFactor],
+  imports: [RouterLink, PasswordForm, ProfileForm, Sessions, TwoFactor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page__head">
@@ -18,8 +19,9 @@ import { TwoFactor } from './two-factor';
       </p>
     </header>
     <app-profile-form class="section" />
-    <app-password-form class="section" />
-    <app-two-factor class="section" />
+    <app-password-form class="section" (changed)="sessions.reload()" />
+    <app-two-factor class="section" (changed)="sessions.reload()" />
+    <app-sessions #sessions class="section" />
   `,
 })
 export class Settings {
