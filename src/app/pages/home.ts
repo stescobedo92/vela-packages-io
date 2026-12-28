@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { RegistryClient } from '../core/api/registry-client';
 import { isBundled } from '../core/bundled';
-import { Commands, PACK, compatibleWith } from '../core/commands';
+import { PACK, compatibleWith } from '../core/commands';
 import { SiteInfo } from '../core/site';
 import { load } from '../core/util/load';
 import { isPrerelease } from '../core/util/semver';
@@ -18,11 +18,8 @@ import { SearchBox } from '../shared/search-box';
 /** With this few packages, two lists would show the same ones twice. */
 const SMALL_GALLERY = 6;
 
-/** What a computer that never used the registry needs to run. */
-function firstInstall(commands: Commands, fingerprint: string | null, id: string, version: string): string {
-  const add = commands.add(id, compatibleWith(version));
-  return fingerprint ? `${commands.trust(fingerprint)}\n${add}` : add;
-}
+/** Keeps the room of the example while the registry has not answered. */
+const USUAL_PACKAGE = { id: 'vela.sample.hello', version: '0.1.0' };
 
 @Component({
   selector: 'app-home',
@@ -65,20 +62,32 @@ export class Home {
   protected readonly pending = computed(
     () => !this.recent.error() && !this.info.error() && (!this.recent.value() || this.info.pending()),
   );
-  /** Commands that work as they are, with a package of this registry. Null when it has none to install. */
+  /**
+   * Commands that work as they are, on a computer that never used this registry. Null when there is nothing to say.
+   * Anybody can publish on a server, so there the example has an id that is reserved for its owner.
+   */
   protected readonly install = computed(() => {
-    if (this.pending()) {
-      const { commands, fingerprint } = this.info.placeholder;
-      return firstInstall(commands, fingerprint, 'vela.std.cli', '0.1.0');
-    }
-    const example = this.recent
-      .value()
-      ?.items.find(({ id, version }) => !isBundled(id) && !isPrerelease(version));
-    const commands = this.info.commands();
-    return example && commands
-      ? firstInstall(commands, this.info.fingerprint(), example.id, example.version)
-      : null;
+    const pending = this.pending();
+    const { commands, fingerprint } = pending
+      ? this.info.placeholder
+      : { commands: this.info.commands(), fingerprint: this.info.fingerprint() };
+    const example = pending
+      ? USUAL_PACKAGE
+      : this.recent
+          .value()
+          ?.items.find(
+            ({ id, version, verified }) =>
+              !isBundled(id) && !isPrerelease(version) && (verified || !this.info.hasServer),
+          );
+    const lines = [
+      fingerprint && commands?.trust(fingerprint),
+      example && commands?.add(example.id, compatibleWith(example.version)),
+    ].filter(Boolean);
+    return lines.length ? lines.join('\n') : null;
   });
+  protected readonly trusts = computed(
+    () => this.quickTab() === 'install' && (this.pending() || !!this.info.fingerprint()),
+  );
   protected readonly quickTab = computed(() => (this.install() === null ? 'create' : this.pickedTab()));
   protected readonly quickText = computed(() =>
     this.quickTab() === 'install' ? this.install()! : `${this.newPackage}\ncd acme.math\n${PACK}`,

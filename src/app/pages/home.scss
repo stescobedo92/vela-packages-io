@@ -214,6 +214,16 @@
   }
 }
 
+.term-card__note {
+  padding: 0 var(--s4) var(--s3);
+  color: #b8c6e0;
+  font-size: var(--t-xs);
+
+  a {
+    color: #ffd766;
+  }
+}
+
 .telemetry {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

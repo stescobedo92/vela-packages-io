@@ -24,8 +24,6 @@ export function commandsFor(source: string) {
   };
 }
 
-export type Commands = ReturnType<typeof commandsFor>;
-
 /**
  * Enough for people who made this registry their default. A range is quoted: cmd.exe removes a bare `^`, and the
  * command would then ask for one exact version.

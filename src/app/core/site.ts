@@ -9,9 +9,11 @@ import { APP_CONFIG } from './config/app-config';
 @Injectable({ providedIn: 'root' })
 export class SiteInfo {
   private readonly client = inject(RegistryClient);
+  private readonly config = inject(APP_CONFIG);
+  private readonly base = inject(DOCUMENT).baseURI;
 
   /** Whether there is a registry server: accounts, uploads, download counts and statistics. */
-  readonly hasServer = inject(APP_CONFIG).feed === 'server';
+  readonly hasServer = this.config.feed === 'server';
 
   private readonly loaded = signal<Site | undefined>(undefined);
   readonly error = signal<ApiError | undefined>(undefined);
@@ -29,7 +31,12 @@ export class SiteInfo {
   readonly pending = computed(() => !this.loaded() && !this.error());
   /** Of the usual length, to keep the room of the real ones while `pending`. The pages must hide them. */
   readonly placeholder = {
-    commands: commandsFor(new URL('v3/index.json', inject(DOCUMENT).baseURI).href),
+    commands: commandsFor(
+      (this.hasServer
+        ? new URL('v3/index.json', this.base)
+        : new URL('../index.json', new URL(this.config.staticFeedUrl, this.base))
+      ).href,
+    ),
     fingerprint: '0'.repeat(64),
   };
 

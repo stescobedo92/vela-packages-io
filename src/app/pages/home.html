@@ -63,6 +63,12 @@
             <pre><code>{{ quickText() }}</code></pre>
             <app-copy [text]="quickText()" label="Copy quick start command" i18n-label [main]="true" />
           </div>
+          @if (trusts()) {
+            <p class="term-card__note" i18n>
+              <code>vela package trust</code> makes Vela accept the signing key of this registry, once per computer.
+              <a routerLink="/docs" fragment="trust">What it does</a>
+            </p>
+          }
         </div>
 
         @if (info.hasServer) {

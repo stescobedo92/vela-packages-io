@@ -81,10 +81,16 @@ describe('static gallery', () => {
       expect(text(page, '.term-card pre')).toBe(`vela package add "vela.std.cli@^0.2.0" --source ${source}`);
     });
 
-    it('teaches to create a package when there is none to install', async () => {
+    it('does not offer to install a module that the compiler contains', async () => {
       const page = await open('', { rootFingerprint: 'ab12', data: [CORE] });
+      expect(text(page, '.term-card pre')).toBe(`vela package trust --source ${source} --fingerprint ab12`);
+    });
+
+    it('teaches to create a package when there is nothing to trust or install', async () => {
+      const page = await open('', { data: [CORE] });
       expect(text(page, '.term-card pre')).toContain('vela new package');
       expect(page.querySelectorAll('.term-tabs button').length).toBe(1);
+      expect(page.querySelector('.term-card__note')).toBeNull();
     });
 
     it('lists first what a project can install, and does not offer to push', async () => {
