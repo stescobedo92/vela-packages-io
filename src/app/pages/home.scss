@@ -207,6 +207,11 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+
+  /* Not transparent: hidden commands cannot be read, selected or copied. */
+  &.is-pending > * {
+    visibility: hidden;
+  }
 }
 
 .telemetry {
@@ -347,7 +352,7 @@
     font-size: var(--t-xs);
   }
 
-  span {
+  span:first-child {
     display: inline-flex;
     align-items: center;
     justify-content: center;

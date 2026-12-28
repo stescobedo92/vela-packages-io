@@ -64,10 +64,8 @@ export class Search {
 
   protected readonly kinds = KINDS.map((value) => ({ value, label: KIND_LABELS[value] }));
   protected readonly targets = TARGETS.map((value) => ({ value, label: targetLabel(value) }));
-  /** The static feed knows neither downloads nor creation dates, so it cannot sort by them. */
-  protected readonly sorts = SORTS.filter(
-    (sort) => this.info.hasServer || sort === 'relevance' || sort === 'updated',
-  ).map((value) => ({ value, label: SORT_LABELS[value] }));
+  /** Only for a server: the static feed knows no downloads and seldom a date. */
+  protected readonly sorts = SORTS.map((value) => ({ value, label: SORT_LABELS[value] }));
 
   constructor() {
     const title = inject(SiteTitle);

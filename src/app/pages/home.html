@@ -37,27 +37,29 @@
           <div class="term-card__head">
             <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
             <div class="term-tabs" role="group" aria-label="Quick start commands" i18n-aria-label>
-              <button
-                type="button"
-                [class.is-on]="quickTab() === 'install'"
-                [attr.aria-pressed]="quickTab() === 'install'"
-                (click)="quickTab.set('install')"
-                i18n
-              >
-                Install
-              </button>
+              @if (install() !== null) {
+                <button
+                  type="button"
+                  [class.is-on]="quickTab() === 'install'"
+                  [attr.aria-pressed]="quickTab() === 'install'"
+                  (click)="pickTab('install')"
+                  i18n
+                >
+                  Install
+                </button>
+              }
               <button
                 type="button"
                 [class.is-on]="quickTab() === 'create'"
                 [attr.aria-pressed]="quickTab() === 'create'"
-                (click)="quickTab.set('create')"
+                (click)="pickTab('create')"
                 i18n
               >
                 Create &amp; pack
               </button>
             </div>
           </div>
-          <div class="term-card__body">
+          <div class="term-card__body" [class.is-pending]="pending() && quickTab() === 'install'" [attr.aria-busy]="pending()">
             <pre><code>{{ quickText() }}</code></pre>
             <app-copy [text]="quickText()" label="Copy quick start command" i18n-label [main]="true" />
           </div>
@@ -122,8 +124,10 @@
       <section class="section" aria-labelledby="recent-title">
         <div class="section__head">
           <div class="head-title">
-            <span class="head-badge"><app-icon name="clock" /></span>
-            @if (small()) {
+            <span class="head-badge"><app-icon [name]="info.hasServer ? 'clock' : 'package'" /></span>
+            @if (!info.hasServer) {
+              <h2 id="recent-title" i18n>Packages to start with</h2>
+            } @else if (small()) {
               <h2 id="recent-title" i18n>Published so far</h2>
             } @else {
               <h2 id="recent-title" i18n>Recently updated</h2>
@@ -131,9 +135,11 @@
           </div>
           @if (!small()) {
             <a class="see-all" routerLink="/packages" [queryParams]="{ sort: 'updated' }" i18n>See all by date</a>
+          } @else if (!info.hasServer) {
+            <a class="see-all" routerLink="/packages" i18n>See all packages</a>
           }
         </div>
-        <app-package-list [packages]="recent.value()?.items" [compact]="!small()" [expected]="small() ? 1 : 6" />
+        <app-package-list [packages]="recent.value()?.items" [compact]="!small()" [expected]="info.hasServer && small() ? 1 : 6" />
       </section>
     </div>
 
@@ -141,13 +147,23 @@
       <div class="publish-banner__copy">
         <span class="publish-banner__eyebrow" i18n>Ship to the ecosystem</span>
         <h2 id="publish-title" i18n>Publish your own package</h2>
-        <p class="soft" i18n>
-          Pack any Vela library into a signed <code>.vpkg</code> archive and publish from the web or your CI pipeline.
-        </p>
+        @if (info.hasServer) {
+          <p class="soft" i18n>
+            Pack any Vela library into a signed <code>.vpkg</code> archive and publish from the web or your CI pipeline.
+          </p>
+        } @else {
+          <p class="soft" i18n>
+            Pack any Vela library into a <code>.vpkg</code> archive and propose it with a pull request.
+          </p>
+        }
         <ol class="pipeline" aria-label="Publishing steps" i18n-aria-label>
           <li><span>1</span><code class="mono">vela new</code></li>
           <li><span>2</span><code class="mono">vela package pack</code></li>
-          <li><span>3</span><code class="mono">vela package push</code></li>
+          @if (info.hasServer) {
+            <li><span>3</span><code class="mono">vela package push</code></li>
+          } @else {
+            <li><span>3</span><span i18n>Pull request</span></li>
+          }
         </ol>
         <div class="publish-banner__actions">
           <a class="btn btn--main" routerLink="/upload">

@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { ApiError } from './api/api-error';
 import { Site } from './api/models';
 import { RegistryClient } from './api/registry-client';
@@ -24,6 +24,14 @@ export class SiteInfo {
   /** Null while unknown and when the registry does not sign its packages. */
   readonly fingerprint = computed(() => this.loaded()?.tufRootFingerprint || null);
   readonly unsigned = computed(() => !!this.loaded() && !this.fingerprint());
+
+  /** Neither the registry's answer nor an error has arrived. */
+  readonly pending = computed(() => !this.loaded() && !this.error());
+  /** Of the usual length, to keep the room of the real ones while `pending`. The pages must hide them. */
+  readonly placeholder = {
+    commands: commandsFor(new URL('v3/index.json', inject(DOCUMENT).baseURI).href),
+    fingerprint: '0'.repeat(64),
+  };
 
   constructor() {
     this.load();

@@ -85,7 +85,9 @@
       <dl class="fields">
         <div><dt><a routerLink="/packages" [queryParams]="{ q: 'id:http' }"><code>id:http</code></a></dt><dd i18n>Text in the id</dd></div>
         <div><dt><a routerLink="/packages" [queryParams]="{ q: 'tag:http' }"><code>tag:http</code></a></dt><dd i18n>An exact tag</dd></div>
-        <div><dt><code>owner:ana</code></dt><dd i18n>Packages that a user owns</dd></div>
+        @if (info.hasServer) {
+          <div><dt><code>owner:ana</code></dt><dd i18n>Packages that a user owns</dd></div>
+        }
         <div><dt><code>author:ana</code></dt><dd i18n>Text in the authors</dd></div>
       </dl>
       @if (commands(); as commands) {
