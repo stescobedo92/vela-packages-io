@@ -72,6 +72,15 @@ describe('static registry client', () => {
     expect(await ids({ skip: 1, take: 1 })).toEqual(['acme.math']);
   });
 
+  it('puts what a project can install before the modules that the compiler contains', async () => {
+    const feed = { data: ['vela.core.app', 'zeta.tool', 'vela.corelib', 'acme.math'].map((id) => ({ id, versions: [version('1.0.0')] })) };
+    for (const sort of ['relevance', 'updated'] as const) {
+      const { items } = await ask((c) => c.search({ sort }), feed);
+      expect(items.map((item) => item.id)).toEqual(['acme.math', 'vela.corelib', 'zeta.tool', 'vela.core.app']);
+      TestBed.inject(HttpTestingController).verify();
+    }
+  });
+
   it('finds the packages that use another one', async () => {
     expect((await ask((c) => c.dependents('acme.math', 0, 10))).items.map((item) => item.id)).toEqual(['acme.app']);
   });

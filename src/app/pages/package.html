@@ -61,6 +61,9 @@
               <app-icon name="verified" /><span i18n>Verified</span>
             </span>
           }
+          @if (bundled()) {
+            <span class="state" i18n>Included in Vela</span>
+          }
           <span class="meta-chip">{{ kind() }}</span>
           @if (license(); as lic) {
             <span class="meta-chip mono">{{ lic.id }}</span>
@@ -102,7 +105,16 @@
       </div>
     }
 
-    <app-install class="banner" [package]="shown" [follow]="!version()" />
+    @if (bundled(); as include) {
+      <section class="notice banner" aria-labelledby="bundled-title">
+        <h2 id="bundled-title" class="notice__title" i18n>Vela already includes this module</h2>
+        <p i18n>There is nothing to install, because the compiler contains it. Include it in your program:</p>
+        <app-command [text]="include" label="Copy the include line" i18n-label [main]="true" />
+        <p class="small soft" i18n>This package has only the reference of the module. Its version is the version of Vela that it describes.</p>
+      </section>
+    } @else {
+      <app-install class="banner" [package]="shown" [follow]="!version()" />
+    }
 
     <div class="columns">
       <div class="main">
