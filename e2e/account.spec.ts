@@ -351,8 +351,8 @@ for (const width of [1280, 390, 320]) {
     await expect(codes.getByRole('listitem')).toHaveCount(8);
     await expect(codes.getByRole('listitem').last()).toHaveText('test-code-0008-wxyz-wxyz-wxyz-wxyz');
 
-    // A code can take two lines, but no other one covers it and all of it is in the box.
-    const { hidden, covered } = await codes.evaluate((list) => {
+    // A code can take two lines, but no other one covers it, and all of it is in the box and in the window.
+    const layout = await codes.evaluate((list) => {
       const box = list.getBoundingClientRect();
       const parts = [...list.children].map((item) => {
         const range = document.createRange();
@@ -360,13 +360,14 @@ for (const width of [1280, 390, 320]) {
         return [...range.getClientRects()];
       });
       return {
-        hidden: parts.flat().filter((part) => part.left < box.left || part.right > box.right).length,
+        hidden: parts.flat().filter(({ left, right, top, bottom }) => left < box.left || right > box.right || top < box.top || bottom > box.bottom).length,
+        wide: box.right > document.documentElement.clientWidth,
         covered: parts.filter((own, i) =>
           parts.slice(i + 1).flat().some((b) => own.some((a) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)),
         ).length,
       };
     });
-    expect({ hidden, covered }).toEqual({ hidden: 0, covered: 0 });
+    expect(layout).toEqual({ hidden: 0, wide: false, covered: 0 });
   });
 }
 
