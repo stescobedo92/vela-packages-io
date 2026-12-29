@@ -335,6 +335,52 @@ test.describe('two-factor sign-in some time after signing in', () => {
   });
 });
 
+async function turnOnTwoFactor(page: Page): Promise<void> {
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Set up two-factor sign-in' }).click();
+  await page.getByLabel('Code that the app shows').fill('123456');
+  await page.getByRole('button', { name: 'Turn on' }).click();
+}
+
+for (const width of [1280, 390, 320]) {
+  test(`the recovery codes can be read in a window of ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await signIn(page);
+    await turnOnTwoFactor(page);
+    const codes = page.getByRole('list', { name: 'Recovery codes' });
+    await expect(codes.getByRole('listitem')).toHaveCount(8);
+    await expect(codes.getByRole('listitem').last()).toHaveText('test-code-0008-wxyz-wxyz-wxyz-wxyz');
+
+    // A code can take two lines, but no other one covers it and all of it is in the box.
+    const { hidden, covered } = await codes.evaluate((list) => {
+      const box = list.getBoundingClientRect();
+      const parts = [...list.children].map((item) => {
+        const range = document.createRange();
+        range.selectNodeContents(item);
+        return [...range.getClientRects()];
+      });
+      return {
+        hidden: parts.flat().filter((part) => part.left < box.left || part.right > box.right).length,
+        covered: parts.filter((own, i) =>
+          parts.slice(i + 1).flat().some((b) => own.some((a) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)),
+        ).length,
+      };
+    });
+    expect({ hidden, covered }).toEqual({ hidden: 0, covered: 0 });
+  });
+}
+
+test('the recovery codes are copied one on each line', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await signIn(page);
+  await turnOnTwoFactor(page);
+  await page.getByRole('button', { name: 'Copy the recovery codes' }).click();
+  await expect(page.getByText('Copied to the clipboard')).toBeAttached();
+  const copied = (await page.evaluate(() => navigator.clipboard.readText())).split('\n');
+  expect(copied).toEqual(await page.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem').allTextContents());
+  expect(copied).toHaveLength(8);
+});
+
 test('owners see the invitations of a package and can withdraw them', async ({ page }) => {
   await signIn(page);
   await page.goto('/account/packages/acme.math');
