@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -23,6 +24,9 @@ const registry = resolve(values.registry ?? join(root, 'registry'));
 const url = values.url ?? process.env.PAGES_FEED_URL ?? 'https://stescobedo92.github.io/vela-packages-io/registry/v3/';
 
 const temporary = [];
+// With a listener, a signal does not end this script, which deletes the key first.
+let stopped = null;
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => (stopped = signal));
 try {
   const keys = values.sign ? keysFromVariable() : values.keys && resolve(values.keys);
   const work = mkdtempSync(join(registry, '.export-'));
@@ -34,6 +38,9 @@ try {
   process.stdout.write(run.stdout ?? '');
   process.stderr.write(run.stderr ?? '');
   if (run.error || run.status !== 0) throw new Error(run.error?.message ?? 'export-static failed; nothing was changed.');
+  // The listeners wait until the script is free, and the tool may have ended well without the signal.
+  await setImmediate();
+  if (stopped) throw new Error(`${stopped} stopped the export; nothing was changed.`);
   const rootFingerprint = /Root fingerprint: ([0-9a-f]{64})/.exec(run.stdout)?.[1] ?? null;
   if (keys && !rootFingerprint) throw new Error('The feed was signed, but its fingerprint is missing from the output.');
 

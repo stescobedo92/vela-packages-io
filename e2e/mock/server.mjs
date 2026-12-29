@@ -250,7 +250,8 @@ async function api(request, url) {
       if (input.code !== CODE) throw new Problem(400, 'invalid_code', 'Wrong code.');
       needUser().twoFactorEnabled = true;
       replaceSessions();
-      return reply(200, { recoveryCodes: Array.from({ length: 8 }, (_, i) => `test-code-${i + 1}${i + 1}${i + 1}${i + 1}`) });
+      // As long as the ones of the registry: seven groups of four.
+      return reply(200, { recoveryCodes: Array.from({ length: 8 }, (_, i) => `test-code-000${i + 1}${'-wxyz'.repeat(4)}`) });
     case 'POST account/two-factor/disable':
       if (input.password !== needUser().password) throw wrongPassword('password');
       if (input.code !== CODE) throw new Problem(400, 'invalid_code', 'Wrong code.');

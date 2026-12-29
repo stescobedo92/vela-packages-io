@@ -21,9 +21,13 @@ import { TextField } from '../../shared/text-field';
         <p i18n>
           Save these recovery codes now; they are not shown again. Each one signs you in once if you lose your phone.
         </p>
-        <pre class="codes">{{ codes }}</pre>
+        <ul class="codes" aria-label="Recovery codes" i18n-aria-label>
+          @for (code of codes; track code) {
+            <li>{{ code }}</li>
+          }
+        </ul>
         <p class="form__actions">
-          <app-copy [text]="codes" label="Copy the recovery codes" i18n-label />
+          <app-copy [text]="codes.join('\n')" label="Copy the recovery codes" i18n-label />
           <button type="button" class="btn btn--small" (click)="recoveryCodes.set(null)" i18n>I saved them</button>
         </p>
       </div>
@@ -74,7 +78,10 @@ import { TextField } from '../../shared/text-field';
     .qr { width: 12rem; height: 12rem; background: #fff; }
     .qr path { fill: #000; }
     .key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
-    .codes { overflow-x: auto; line-height: 1.7; columns: 2; }
+    .codes {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(36ch, 100%), 1fr)); gap: var(--s2) var(--s4);
+      padding: 0; list-style: none; font: var(--t-s) / 1.55 var(--mono); overflow-wrap: anywhere;
+    }
     p { max-width: 44rem; }
   `,
 })
@@ -85,7 +92,7 @@ export class TwoFactor {
   readonly changed = output<void>();
 
   protected readonly setup = signal<TwoFactorSetup | null>(null);
-  protected readonly recoveryCodes = signal<string | null>(null);
+  protected readonly recoveryCodes = signal<readonly string[] | null>(null);
   protected readonly password = signal('');
   protected readonly code = signal('');
   protected readonly passwordAgain = new PasswordAgain();
@@ -122,7 +129,7 @@ export class TwoFactor {
     this.form.send(this.passwordAgain.watch(request), ({ recoveryCodes }) => {
       this.setup.set(null);
       this.code.set('');
-      this.recoveryCodes.set(recoveryCodes.join('\n'));
+      this.recoveryCodes.set(recoveryCodes);
       this.session.patch({ twoFactorEnabled: true });
       this.changed.emit();
     });

@@ -21,7 +21,7 @@ const FINGERPRINT = 'ab'.repeat(32);
  * Runs the export with a stand-in of vela-registry that writes down what it receives. TMPDIR is a folder of the test, so a key
  * that stays there is seen.
  */
-function sign({ key = KEY, roots = ['1.root.json', '2.root.json'], status = 0, fingerprint = FINGERPRINT } = {}) {
+function sign({ key = KEY, roots = ['1.root.json', '2.root.json'], status = 0, signal = '', to = [], fingerprint = FINGERPRINT } = {}) {
   const folder = mkdtempSync(join(work, 'case-'));
   const registry = join(folder, 'registry');
   const temporary = join(folder, 'tmp');
@@ -39,6 +39,7 @@ function sign({ key = KEY, roots = ['1.root.json', '2.root.json'], status = 0, f
       variable: process.env.TARGETS_KEY ?? null,
     }));
     if (${status}) process.exit(${status});
+    for (const target of ${JSON.stringify(to)}) process.kill({ script: process.ppid, tool: process.pid }[target], '${signal}');
     mkdirSync(option('--out') + '/tuf', { recursive: true });
     writeFileSync(option('--out') + '/tuf/targets.json', 'new');
     console.log('Signed until 2027-03-28. Root fingerprint: ${fingerprint}');`);
@@ -68,6 +69,20 @@ test('changes nothing and leaves no key when the signature fails', { skip: proce
   assert.equal(targets(registry), 'old targets.json');
   assert.deepEqual(left, []);
 });
+
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  // A terminal sends it to both, and "kill" to the script alone.
+  for (const to of [['script', 'tool'], ['script']]) {
+    test(`changes nothing and leaves no key when ${signal} stops the ${to.join(' and the ')}`, { skip: process.platform === 'win32' }, () => {
+      const { status, left, registry, seen, stderr } = sign({ signal, to });
+      assert.ok(seen, 'the key was there');
+      assert.equal(status, 1);
+      assert.match(stderr, /; nothing was changed\./);
+      assert.equal(targets(registry), 'old targets.json');
+      assert.deepEqual(left, []);
+    });
+  }
+}
 
 test('explains a missing key or a missing root', () => {
   assert.match(sign({ key: ' ' }).stderr, /The secret PAGES_TARGETS_KEY is empty/);

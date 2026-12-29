@@ -55,11 +55,7 @@ for (const path of archives) {
     problems.push(`${at}: ${JSON.stringify(id)} ${JSON.stringify(version)} is not a valid package name and version`);
     continue;
   }
-  // The site has the pages packages/ID.html and packages/ID/VERSION.html, and Pages serves them without the ".html".
-  if (id.toLowerCase() === 'index' || /\.html$/i.test(id) || /\.html$/i.test(version)) {
-    problems.push(`${at}: ${id} ${version} would take the address of another page. Do not use the name "index" or the ending ".html".`);
-    continue;
-  }
+  if (takesAnotherAddress(id, version, at)) continue;
   const expected = `registry/packages/${id}/${version}/${id}.${version}.vpkg`;
   if (at !== expected) {
     problems.push(`${at}: the archive says ${id} ${version}, so it must be ${expected}`);
@@ -96,6 +92,13 @@ for (const path of archives) {
       dependencies,
     },
   });
+}
+
+/** The site has the pages packages/ID.html and packages/ID/VERSION.html, and Pages serves them without the ".html". */
+function takesAnotherAddress(id, version, at) {
+  const taken = id.toLowerCase() === 'index' || /\.html$/i.test(id) || /\.html$/i.test(version);
+  if (taken) problems.push(`${at}: ${id} ${version} would take the address of another page. Do not use the name "index" or the ending ".html".`);
+  return taken;
 }
 
 /** What `[package]` of a vela.toml says, with the names that the gallery reads. */
@@ -149,6 +152,7 @@ if (process.env.VELA_COMPILER) {
       problems.push(`${join(folder, id)}: it must have a README.md, and a vela.toml with the name ${id} and a valid version`);
       continue;
     }
+    if (takesAnotherAddress(id, version, join(folder, id))) continue;
     const versions = packages.get(id) ?? [];
     packages.set(id, versions);
     // An archive that was published for the same version says the same, and it can be downloaded.

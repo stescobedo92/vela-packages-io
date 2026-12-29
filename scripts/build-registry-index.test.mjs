@@ -174,6 +174,8 @@ test('refuses a module of the compiler that has no files', async () => {
 for (const [what, packages, message] of [
   ['a folder without modules', { 'vela.std.log': moduleToml('vela.std.log', '0.1.0') }, /has no vela\.core\.\* package/],
   ['a module with another name', { 'vela.core.math': moduleToml('vela.core.text', '0.15.0') }, /with the name vela\.core\.math and a valid version/],
+  ['a module with the address of another page', { 'vela.core.math.html': moduleToml('vela.core.math.html', '0.15.0') }, /would take the address of another page/],
+  ['a version with the address of another page', { 'vela.core.math': moduleToml('vela.core.math', '0.15.0.html') }, /would take the address of another page/],
   ['a module without a valid version', { 'vela.core.math': moduleToml('vela.core.math', '../0.15') }, /with the name vela\.core\.math and a valid version/],
 ]) {
   test(`refuses ${what} in the compiler`, async () => {
