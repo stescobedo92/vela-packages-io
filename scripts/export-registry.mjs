@@ -23,6 +23,8 @@ const registry = resolve(values.registry ?? join(root, 'registry'));
 const url = values.url ?? process.env.PAGES_FEED_URL ?? 'https://stescobedo92.github.io/vela-packages-io/registry/v3/';
 
 const temporary = [];
+// Ctrl+C also stops the tool below. With a listener this script does not end with it, so it deletes the key first.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => {});
 try {
   const keys = values.sign ? keysFromVariable() : values.keys && resolve(values.keys);
   const work = mkdtempSync(join(registry, '.export-'));
